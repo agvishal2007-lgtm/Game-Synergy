@@ -2,15 +2,17 @@
 // The config values below are public identifiers, not secrets.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,OAuthProvider,EmailAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,linkWithPopup,linkWithCredential,unlink,reauthenticateWithPopup,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const auth=getAuth(initializeApp({
+const fb=initializeApp({
   apiKey:"AIzaSyCbj0r4pBA11rmSzQ50RyLbt0eeVvJ0n0w",
   authDomain:"game-synergy.firebaseapp.com",
   projectId:"game-synergy",
   storageBucket:"game-synergy.firebasestorage.app",
   messagingSenderId:"326114612590",
   appId:"1:326114612590:web:d71a99b3ae3d13492e5d7f"
-}));
+});
+const auth=getAuth(fb),db=getFirestore(fb);
 
 /* ---------- small helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -73,6 +75,7 @@ function remember(u){
  try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,5)))}catch{}
 }
 
+const box=$('#account');
 /* ---------- signed-in state ---------- */
 let ready=false,pending=null,opener=null;
 window.GS_USER=null;
@@ -100,7 +103,62 @@ async function providerSignIn(way,fail){
 getRedirectResult(auth).catch(e=>{const m=describe(e);if(m)say(m)});
 
 /* ---------- header button and menu ---------- */
-const box=$('#account');
+
+/* ---------- sync: settings follow the account, saved online in Firestore ---------- */
+const sync={phase:'off',last:0,pending:false};
+let unsub=null,timer=null,retry=null;
+const PHASE={syncing:'Syncing…',synced:'Synced',offline:'Offline',denied:'Not syncing',error:'Sync issue'};
+const LONG={syncing:'Syncing…',offline:'Offline, waiting to sync. Your settings are safe on this device and sync when you reconnect.',denied:'The server refused the sync, so your settings stay on this device for now. Try signing out and back in.',error:'Sync failed, retrying. Your settings are safe on this device, and Game Synergy will try again on its own.'};
+function ago(t){const s=Math.max(0,(Date.now()-t)/1000);if(s<45)return 'just now';const m=Math.round(s/60);if(m<60)return m===1?'a minute ago':m+' minutes ago';const hr=Math.round(m/60);return hr<24?(hr===1?'an hour ago':hr+' hours ago'):'a while ago'}
+function paintSync(){
+ const p=sync.phase,pill=$('.syncpill',box);
+ if(pill){pill.dataset.phase=p;pill.hidden=p==='off';pill.querySelector('.t').textContent=PHASE[p]||'';pill.setAttribute('aria-label','Sync status: '+(PHASE[p]||'off')+'. Open sync details')}
+ const l=$('#gs-sync-line');if(l)l.textContent=p==='synced'?'Synced '+ago(sync.last):p==='off'?'':(PHASE[p]||'');
+ document.querySelectorAll('[data-sync]').forEach(el=>{el.dataset.phase=p;el.textContent=p==='synced'?'Synced '+ago(sync.last)+'.':(LONG[p]||'')})}
+function setPhase(p){sync.phase=p;if(p==='synced')sync.last=Date.now();paintSync()}
+function failPhase(e){
+ const c=String((e&&e.code)||'');
+ if(!navigator.onLine||c.includes('unavailable')||c.includes('network')||c.includes('deadline')){sync.phase='offline';sync.pending=true}
+ else if(c.includes('permission-denied'))sync.phase='denied';
+ else sync.phase='error';
+ paintSync();clearTimeout(retry);
+ if(sync.phase!=='denied')retry=setTimeout(()=>{if(auth.currentUser)push()},20000)}
+async function push(force){
+ const u=auth.currentUser;if(!u)return;
+ if(!navigator.onLine){sync.pending=true;setPhase('offline');return}
+ setPhase('syncing');
+ try{
+  let t=GS_PREFS.stamp();
+  if(force||!t){t=Date.now();try{localStorage.setItem('gs-prefs-t',String(t))}catch{}}
+  await setDoc(doc(db,'users',u.uid),{settings:GS_PREFS.get(),t});
+  sync.pending=false;setPhase('synced');
+  if(force){const o=$('.sync-status');if(o)o.dataset.phase='synced'}
+ }catch(e){failPhase(e)}}
+function stopSync(){if(unsub){unsub();unsub=null}clearTimeout(timer);clearTimeout(retry);sync.phase='off';paintSync()}
+async function startSync(u){
+ stopSync();sync.phase='syncing';paintSync();
+ const ref=doc(db,'users',u.uid);
+ try{
+  const snap=await getDoc(ref),mine=GS_PREFS.stamp(),has=Object.keys(GS_PREFS.get()).length>0;
+  if(snap.exists()){
+   const d=snap.data(),theirs=Number(d.t)||0;
+   if(theirs>mine){GS_PREFS.replace(d.settings,theirs);refreshPage()}      /* another device is newer */
+   else if(mine>theirs)await push();                         /* this device is newer */
+  }else if(has)await push();                                 /* first device to sign in shares what it has */
+  if(sync.phase!=='offline'&&sync.phase!=='error'&&sync.phase!=='denied')setPhase('synced');
+ }catch(e){failPhase(e)}
+ unsub=onSnapshot(ref,s=>{
+  if(!s.exists()||s.metadata.hasPendingWrites)return;
+  const d=s.data(),theirs=Number(d.t)||0;
+  if(theirs>GS_PREFS.stamp()){GS_PREFS.replace(d.settings,theirs);setPhase('synced');refreshPage()}
+ },e=>failPhase(e))}
+/* Redraw a settings page when settings arrive from another device, unless someone is typing in it. */
+function refreshPage(){const k=pageKey();if(k&&k!=='privacy'&&k!=='terms'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app form')))renderPage(k)}
+addEventListener('gs-prefs',()=>{if(!auth.currentUser)return;clearTimeout(timer);sync.phase='syncing';paintSync();timer=setTimeout(()=>push(),500)});
+addEventListener('online',()=>{if(auth.currentUser&&(sync.pending||sync.phase==='offline'))push()});
+addEventListener('offline',()=>{if(auth.currentUser){sync.phase='offline';sync.pending=true;paintSync()}});
+setInterval(paintSync,30000);
+
 function paintHeader(u){
  window.GS_USER=u?{name:u.displayName||(u.email||'Player').split('@')[0],photo:photoOf(u),uid:u.uid}:null;
  box.textContent='';
@@ -111,11 +169,16 @@ function paintHeader(u){
   const name=window.GS_USER.name;
   const av=h('button',{class:'avatar',type:'button','aria-haspopup':'true','aria-expanded':'false','aria-label':'Account menu for '+name});
   if(photoOf(u))av.append(h('img',{src:photoOf(u),alt:'',referrerpolicy:'no-referrer'}));else av.textContent=name[0].toUpperCase();
+  const gear='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>';
+  const exit='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>';
+  const pic=h('span',{class:'menu-pic','aria-hidden':'true'});
+  if(photoOf(u))pic.append(h('img',{src:photoOf(u),alt:'',referrerpolicy:'no-referrer'}));else pic.textContent=name[0].toUpperCase();
   const menu=h('div',{class:'menu',hidden:true},
-   h('p',{},name),
-   h('a',{href:'#/settings/account',class:'menu-link'},'Settings'),
-   h('button',{type:'button',onclick:()=>signOut(auth)},'Sign out'));
-  box.append(h('div',{class:'me'},av,menu));
+   h('div',{class:'menu-head'},pic,h('div',{class:'menu-who'},h('strong',{},name),h('span',{class:'menu-mail'},u.email||''),h('span',{class:'menu-sync',id:'gs-sync-line'}))),
+   h('a',{href:'#/settings/account',class:'menu-item',html:gear+'<span>Settings</span>'}),
+   h('button',{type:'button',class:'menu-item out',html:exit+'<span>Sign out</span>',onclick:()=>signOut(auth)}));
+  const pill=h('a',{href:'#/settings/account',class:'syncpill','data-phase':sync.phase,hidden:sync.phase==='off',html:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="t"></span>'});
+  box.append(pill,h('div',{class:'me'},av,menu));paintSync();
   av.addEventListener('click',e=>{e.stopPropagation();menu.hidden=!menu.hidden;av.setAttribute('aria-expanded',String(!menu.hidden))});
   menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.hidden=true});
  }
@@ -254,10 +317,12 @@ function privacyView(){
   h('p',{},'Nothing about you is collected or saved by this site. The one outside request is Magic card search and card pictures, which ask Scryfall for the card name you type.'),
   h('h2',{},'With an account'),
   h('ul',{},li('Sign-in is handled by Firebase Authentication, a Google service. It stores your email address, a user ID and which sign-in methods you use.'),li('If you sign in with Google, Microsoft or Yahoo, it also receives your name and picture from them, which show in the header.'),li('If you use an email and password, Firebase stores the password in a scrambled form. This site never sees it.'),li('There are no ads, nothing is sold, and no analytics or tracking tools are added by this site.')),
+  h('h2',{},'Your synced settings'),
+  h('p',{},'While you are signed in, your settings (text size, colors, background, your greeting name, which page opens first and similar choices) are saved online in Cloud Firestore, a Google service, so they follow you to your other devices. They are stored under your account only, and the database rules let only you read or change them. They contain nothing about how you use the guides. Delete my online copy, in Settings, removes them, and deleting your account removes them too.'),
   h('h2',{},'In your browser'),
   h('p',{},'Firebase keeps you signed in using your browser\'s storage. This site also remembers up to five emails you used on this device, only on this device, to help with "Forgot which email you used?". You can clear them from that screen.'),
   h('h2',{},'Removing your data'),
-  h('p',{},'While signed in, open Account & sign-in and use Delete my account. That removes the account from Firebase. To stop Google, Microsoft or Yahoo sharing details, you can also remove Game Synergy in your account settings with them.'),
+  h('p',{},'While signed in, open Settings, then Account and sync, and use Delete my account. That removes the account and your synced settings from Firebase. To stop Google, Microsoft or Yahoo sharing details, you can also remove Game Synergy in your account settings with them.'),
   h('p',{class:'mut'},'Game Synergy is not affiliated with Wizards of the Coast, Bushiroad, Konami or Mattel.'));
 }
 
@@ -278,14 +343,38 @@ function termsView(){
   h('p',{},'How sign-in information is handled is explained in the ',h('a',{href:'#/privacy'},'Privacy Policy'),'.'));
 }
 
+/* ---------- small settings widgets ---------- */
+const P=()=>window.GS_PREFS;
+/* A button that has to be pressed twice, so nothing destructive happens by accident. */
+function twoStep(label,fn,cls){
+ const b=h('button',{type:'button',class:cls||'btn'},label);let armed=false,t;
+ b.addEventListener('click',()=>{
+  if(!armed){armed=true;b.textContent='Tap again to confirm';clearTimeout(t);t=setTimeout(()=>{armed=false;b.textContent=label},4000);return}
+  clearTimeout(t);armed=false;b.textContent=label;fn()});
+ return b}
+/* One setting: a heading, a row of choices, and a plain sentence saying what the current choice does. */
+function optRow(legend,options,current,pick,explain,note){
+ const say2=h('p',{class:'explain',role:'status'},explain[current]||'');
+ const row=h('div',{class:'opts',role:'radiogroup','aria-label':legend});
+ const btns=options.map(([v,t,sw])=>{
+  const b=h('button',{type:'button',role:'radio','aria-checked':String(v===current),onclick:()=>{btns.forEach(x=>x.setAttribute('aria-checked',String(x===b)));say2.textContent=explain[v]||'';pick(v)}},
+   sw?h('span',{class:'swatch',style:'background:'+sw}):null,t);return b});
+ row.append(...btns);
+ return h('div',{class:'group'},h('h3',{},legend),row,say2,note||null)}
+const ACC=[['','Game colors','conic-gradient(#ff9f43,#4cc9f0,#ff5a5f,#a78bfa,#ff9f43)'],['#3ddc97','Green','#3ddc97'],['#4cc9f0','Blue','#4cc9f0'],['#ff9f43','Orange','#ff9f43'],['#ff5a5f','Red','#ff5a5f'],['#a78bfa','Purple','#a78bfa'],['#ff7eb6','Rose','#ff7eb6'],['#ffd166','Amber','#ffd166']];
+const BGS=[['','Midnight navy','#0b1026'],['ink','Ink black','#07080d'],['pine','Pine','#0a1a16'],['warm','Warm','#17110d'],['lavender','Lavender','#14102a']];
+const GAMEOPTS=[['','All games'],['magic','Magic'],['vanguard','Vanguard'],['uno','Uno'],['yugioh','Yu-Gi-Oh!']];
+
+/* ---------- Account and sync ---------- */
 function accountSection(){
  const u=auth.currentUser;
  if(!ready)return h('div',{class:'account-stack'},h('h2',{},'Account'),h('p',{class:'mut'},'Checking how you sign in…'));
  if(!u){
   const b=h('button',{type:'button',class:'primary',onclick:()=>openDialog('login',b)},'Log in or sign up');
-  return h('div',{class:'account-stack'},h('h2',{},'Account'),
-   h('div',{class:'panel'},h('p',{},"You're using Game Synergy without an account. Every guide works."),
-    h('p',{class:'mut'},'Log in to get a profile, with a backup way to get in if one stops working. You can use Google, Microsoft, Yahoo, or an email and password.'),
+  return h('div',{class:'account-stack'},h('h2',{},'Account and sync'),
+   h('div',{class:'panel'},h('h3',{},"You're using Game Synergy without an account"),
+    h('p',{},'Every guide works. Your settings are kept on this device only.'),
+    h('p',{class:'mut'},'Log in to sync your settings to your other devices, with a backup way to get in if one stops working. Use Google, Microsoft, Yahoo, or an email and password.'),
     h('div',{class:'row'},b)),
    h('p',{class:'mut'},h('a',{href:'#/privacy'},'Privacy Policy'),' · ',h('a',{href:'#/terms'},'Terms of Use')));
  }
@@ -297,7 +386,7 @@ function accountSection(){
  const name=window.GS_USER.name;
  const av=h('span',{class:'av big'});if(photoOf(u))av.append(h('img',{src:photoOf(u),alt:'',referrerpolicy:'no-referrer'}));else av.textContent=name[0].toUpperCase();
 
- const list=h('ul',{class:'plain ways'},ways.map(w=>h('li',{},w==='password'?null:h('span',{class:'pm',html:MARK[w]}),h('span',{class:'wlabel'},h('strong',{},LABEL[w]),w==='password'?h('span',{class:'mut'},' · '+u.email):null),
+ const list=h('ul',{class:'plain ways'},ways.map(w=>h('li',{},w==='password'?null:h('span',{class:'pm',html:MARK[w]}),h('span',{class:'wlabel'},h('strong',{},w==='password'?'Email and password':LABEL[w]),w==='password'?h('span',{class:'mut'},' · '+u.email):null),
   ways.length>1?h('button',{type:'button',class:'linkbtn danger','aria-label':'Remove '+LABEL[w]+' sign-in',onclick:()=>run(()=>unlink(auth.currentUser,w==='password'?'password':PROV[w].id),LABEL[w]+' sign-in was removed.')},'Remove'):null)));
  const adds=Object.keys(PROV).filter(w=>!ways.includes(w)).map(w=>h('button',{type:'button',class:'btn',onclick:()=>run(()=>linkWithPopup(auth.currentUser,PROV[w].make()),PROV[w].label+' is connected. Either way now opens this account.',PROV[w].label)},h('span',{class:'pm',html:MARK[w]}),'Add '+PROV[w].label));
  let pwForm=null;
@@ -311,14 +400,18 @@ function accountSection(){
    if(a.value.length<MIN_PASSWORD){msg.textContent='Choose a password with at least '+MIN_PASSWORD+' characters.';return}
    if(a.value!==b.value){msg.textContent="The two passwords don't match.";return}
    run(()=>linkWithCredential(auth.currentUser,EmailAuthProvider.credential(u.email,a.value)),'You can now also log in with '+u.email+' and this password.')});
-  adds.push(h('button',{type:'button',class:'btn',onclick:()=>{pwForm.hidden=false;a.focus()}},'Add a password'));
+  adds.push(h('button',{type:'button',class:'btn',onclick:()=>{pwForm.hidden=false;a.focus()}},h('span',{class:'pm',html:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>'}),'Add email and password'));
  }
+ const withNote=h('p',{class:'mut'});
+ u.getIdTokenResult().then(r=>{const w=WAYS[r.signInProvider];if(w)withNote.textContent="You're signed in with "+(w==='password'?'your email and password':LABEL[w])+' right now.'}).catch(()=>{});
  const verify=(!u.emailVerified&&u.email&&ways.includes('password'))?h('div',{class:'note'},h('p',{},'Your email is not confirmed yet. Check your inbox for our message.'),h('button',{type:'button',class:'btn',onclick:async()=>{try{await sendEmailVerification(u);ok.textContent='Confirmation email sent to '+u.email+'.'}catch(e){msg.textContent=describe(e)}}},'Send it again')):null;
 
  const del=h('input',{type:'text',autocomplete:'off','aria-label':'Type DELETE to confirm'});
  const delBtn=h('button',{type:'button',class:'btn danger-solid',disabled:true},'Delete my account');
  del.addEventListener('input',()=>{delBtn.disabled=del.value.trim()!=='DELETE'});
  delBtn.addEventListener('click',async()=>{msg.textContent='';
+  stopSync();
+  try{await deleteDoc(doc(db,'users',u.uid))}catch{}
   const attempt=()=>deleteUser(auth.currentUser);
   try{await attempt();say('Your account was deleted.');location.hash='#/'}
   catch(e){
@@ -326,10 +419,13 @@ function accountSection(){
    if(String(e.code).includes('requires-recent-login')&&oauth){
     try{await reauthenticateWithPopup(auth.currentUser,PROV[oauth].make());await attempt();say('Your account was deleted.');location.hash='#/';return}catch(e2){e=e2}
    }
-   msg.textContent=describe(e)}
+   msg.textContent=describe(e);if(auth.currentUser)startSync(auth.currentUser)}
  });
 
  const resetBtn=ways.includes('password')?h('button',{type:'button',class:'btn',onclick:async()=>{msg.textContent='';ok.textContent='';try{await sendPasswordResetEmail(auth,u.email);ok.textContent='A password reset link is on its way to '+u.email+'.'}catch(e){msg.textContent=describe(e)}}},'Reset password'):null;
+ const status=h('p',{class:'sync-status',role:'status','data-sync':'1'});
+ const keep=twoStep('Remove my settings from this device',()=>{P().replace({},0);renderPage(location.hash.slice(2));const o=$('.ok');if(o)o.textContent='Settings removed from this device. Your online copy was not touched.'});
+ const wipe=twoStep('Delete my online copy',async()=>{msg.textContent='';try{stopSync();await deleteDoc(doc(db,'users',u.uid));ok.textContent='Your online copy was deleted. Settings on this device stay, and sync again the next time you change one.'}catch(e){msg.textContent=describe(e)}startSync(auth.currentUser)});
  return h('div',{class:'account-stack'},
   h('h2',{},'Account'),
   h('div',{class:'panel'},h('div',{class:'who'},av,h('div',{},h('strong',{},name),h('div',{class:'mut'},u.email||'No email on file')))),
@@ -339,74 +435,112 @@ function accountSection(){
    h('p',{class:'mut'},"Game Synergy can't show your current password. If you sign in with a password, you can get a reset link at this email. If you use Google, Microsoft or Yahoo, manage your password with that provider."),
    resetBtn?h('div',{class:'row'},resetBtn):null),
   h('div',{class:'panel',id:'ways'},h('h3',{},'Ways to sign in'),
-   h('p',{class:'mut'},'Every way here opens this same account. Add a backup so you can still get in if one way stops working.'),
+   h('p',{class:'mut'},'Every way here opens this same account and all your synced settings. Add a backup, so you can still get in if one way stops working.'),
    list,ways.length===1?h('p',{class:'mut'},'You have one way in right now. It cannot be removed until you add another.'):null,
-   h('div',{class:'row wrap'},adds),pwForm),
+   withNote,h('div',{class:'row wrap'},adds),pwForm),
+  h('div',{class:'panel',id:'syncing'},h('h3',{},'Syncing'),status,
+   h('p',{class:'mut'},'Your settings follow you automatically: text size, colors, your greeting name and which page opens first. They sync to every device and every way you sign in.'),
+   h('div',{class:'row'},h('button',{type:'button',class:'primary',onclick:()=>push(true)},'Save online now'))),
+  h('div',{class:'panel'},h('h3',{},'Remove or delete'),h('p',{class:'mut'},'Each of these asks first. Your Google, Microsoft or Yahoo account itself is never touched.'),
+   h('div',{class:'row wrap'},keep,wipe)),
   h('div',{class:'row'},h('button',{type:'button',class:'btn',onclick:()=>signOut(auth)},'Sign out')),
-  h('div',{class:'panel danger-zone'},h('h3',{},'Delete my account'),h('p',{class:'mut'},'This permanently deletes your Game Synergy account. The guides keep working without one. Type DELETE to confirm.'),h('div',{class:'row wrap'},del,delBtn)));
+  h('div',{class:'panel danger-zone'},h('h3',{},'Delete my account'),h('p',{class:'mut'},'This permanently deletes your Game Synergy account and its online settings. The guides keep working without one. Type DELETE to confirm.'),h('div',{class:'row wrap'},del,delBtn)));
 }
 
 /* ---------- Settings (modeled on Study Forge's, adapted) ---------- */
 const CATS=[
- {slug:'appearance',title:'Appearance',blurb:'Text size, motion, and the name in your greeting.'},
- {slug:'games',title:'Games',blurb:'Which page opens first when you visit.'},
- {slug:'account',title:'Account and sign-in',blurb:'Your profile, the ways you sign in, and your password.',grouped:true},
- {slug:'data',title:'Privacy and data',blurb:'What this device remembers, and where to read the rules.',grouped:true}
+ {slug:'appearance',title:'Appearance',blurb:'Colors, background, contrast, text size, spacing, links, reading and your greeting name.'},
+ {slug:'games',title:'Games',blurb:'Which page opens first, and how switching between games behaves.'},
+ {slug:'account',title:'Account and sync',blurb:'Signing in, the ways you can sign in, and syncing to your other devices.',grouped:true},
+ {slug:'storage',title:'Backups and storage',blurb:'Save or restore your settings, see what this device keeps, and reset.',grouped:true}
 ];
-const GAMEOPTS=[['','All games (home)'],['magic','Magic: The Gathering'],['vanguard','Cardfight!! Vanguard'],['uno','Uno'],['yugioh','Yu-Gi-Oh!']];
-const P=()=>window.GS_PREFS;
-
-function choiceGroup(name,legend,opts,current,onpick){
- return h('fieldset',{class:'choices'},h('legend',{},legend),opts.map(([v,t])=>{
-  const id='c-'+name+'-'+(v||'none'),r=h('input',{type:'radio',name,id,value:v});if(v===current)r.checked=true;
-  r.addEventListener('change',()=>onpick(v));return h('label',{class:'choice',for:id},r,h('span',{},t))}))
-}
 function appearanceSection(){
  const p=P().get();
- const nm=h('input',{type:'text',maxlength:'24',autocomplete:'off',placeholder:(window.GS_USER&&window.GS_USER.name)||'Your name',value:p.name||'','aria-label':'Name for the greeting'});
+ const nm=h('input',{type:'text',maxlength:'24',autocomplete:'off',placeholder:(window.GS_USER&&window.GS_USER.name)||'Your name',value:p.name||'','aria-label':'Greeting name'});
  const saved=h('p',{class:'ok',role:'status'});
- const calm=h('input',{type:'checkbox',id:'calm'});calm.checked=!!p.calm;calm.addEventListener('change',()=>P().set({calm:calm.checked}));
- const form=h('form',{class:'inline-form',novalidate:true},field('Name for the greeting',nm),h('div',{class:'row'},h('button',{type:'submit',class:'btn'},'Save name'),h('button',{type:'button',class:'btn',onclick:()=>{nm.value='';P().set({name:''});saved.textContent='Back to your account name.'}},'Use my account name')),saved);
+ const form=h('form',{class:'inline-form',novalidate:true},nm,h('div',{class:'row'},h('button',{type:'submit',class:'btn'},'Save name'),h('button',{type:'button',class:'btn',onclick:()=>{nm.value='';P().set({name:''});saved.textContent='Back to your account name.'}},'Clear name')),saved);
  form.addEventListener('submit',e=>{e.preventDefault();P().set({name:nm.value.trim()});saved.textContent=nm.value.trim()?'Saved. The home page will greet you as '+nm.value.trim()+'.':'Back to your account name.'});
+ const accExplain={'':'Each game keeps its own color: Magic orange, Vanguard blue, Uno red, Yu-Gi-Oh! purple.'};
+ ACC.slice(1).forEach(([v])=>accExplain[v]='One color for buttons, links and selected tabs on every page.');
  return h('div',{class:'account-stack'},
   h('h2',{},'Appearance'),
-  h('div',{class:'panel'},choiceGroup('size','Text size',[['','Normal'],['large','Large'],['xl','Extra large']],p.size||'',v=>P().set({size:v}))),
-  h('div',{class:'panel'},h('h3',{},'Motion'),h('label',{class:'chk',for:'calm'},calm,'Turn off animations'),h('p',{class:'mut'},"Cards stop fading in and the colors stop sliding. Your device's own reduce-motion setting is always respected too.")),
-  h('div',{class:'panel'},h('h3',{},'Greeting name'),h('p',{class:'mut'},'Shown on the home page. It is kept only on this device.'),form));
+  h('div',{class:'panel'},h('h3',{},'Live preview'),
+   h('div',{class:'preview'},h('p',{},'A good place to learn a game feels like yours. See how headings, buttons and reading text look together.'),h('button',{type:'button',class:'primary'},'Button preview'))),
+  h('div',{class:'panel'},h('h2',{class:'sub'},'Colors and visibility'),
+   optRow('Accent color',ACC,p.accent||'',v=>P().set({accent:v}),accExplain),
+   optRow('Background',BGS,p.bg||'',v=>P().set({bg:v}),{'':'Midnight navy, the original look.',ink:'Near-black, good in a dark room.',pine:'A deep green-black.',warm:'A dark brown-black, softer on the eyes.',lavender:'A deep purple-blue.'}),
+   optRow('Interface contrast',[['','Default contrast'],['strong','Stronger contrast']],p.contrast||'',v=>P().set({contrast:v}),{'':'Default borders and secondary text.',strong:'Strengthens borders, secondary text and keyboard focus without changing your colors.'}),
+   h('div',{class:'row'},h('button',{type:'button',class:'btn',onclick:()=>{P().set({accent:'',bg:'',contrast:''});renderPage(location.hash.slice(2))}},'Reset colors and contrast'))),
+  h('div',{class:'panel'},h('h2',{class:'sub'},'Page layout and reading'),
+   optRow('Reading line spacing',[['','Default lines'],['roomy','Roomy'],['double','Double']],p.lines||'',v=>P().set({lines:v}),{'':'Default line spacing in guides and rules.',roomy:'More space between lines.',double:'Double spacing, the easiest to read.'}),
+   optRow('Spacing',[['','Comfortable'],['compact','Compact']],p.space||'',v=>P().set({space:v}),{'':'Comfortable gives cards and pages room to breathe.',compact:'Compact fits more on the screen. Buttons stay large enough to tap.'}),
+   optRow('Links',[['','No underline'],['underline','Underlined']],p.links||'',v=>P().set({links:v}),{'':'Links are bold and in your accent color.',underline:'Links are underlined too, which can make them easier to spot.'})),
+  h('div',{class:'panel'},h('h2',{class:'sub'},'Your workspace'),
+   h('div',{class:'group'},h('h3',{},'Greeting name'),h('p',{class:'explain'},'Only used to greet you on the home page. If you are signed in, it follows your account.'),form),
+   optRow('Text size',[['','Standard'],['large','Large'],['xl','Larger']],p.size||'',v=>P().set({size:v}),{'':'Standard text size.',large:"Makes every page's text bigger, on top of your browser's own zoom.",xl:'The largest text. Everything grows to match.'}),
+   optRow('Motion',[['','Follow my device'],['calm','Reduce motion']],p.calm?'calm':'',v=>P().set({calm:v==='calm'}),{'':"Animations follow your device's own reduce-motion setting.",calm:'Stops cards fading in and colors sliding, even if your device allows them.'})));
 }
 function gamesSection(){
  const p=P().get();
+ const ex={'':'Opens All games, the home page.'};GAMEOPTS.slice(1).forEach(([v,t])=>ex[v]='Opens '+t+' when you visit the site with no page in the address. All games is always one tap away.');
  return h('div',{class:'account-stack'},h('h2',{},'Games'),
-  h('div',{class:'panel'},choiceGroup('start','Open this first when I visit',GAMEOPTS,p.start||'',v=>P().set({start:v})),
-   h('p',{class:'mut'},'This only applies when you open the site with no page in the address. All games is always one tap away in the switcher.')));
+  h('div',{class:'panel'},
+   optRow('Start page',GAMEOPTS,p.start||'',v=>P().set({start:v}),ex),
+   optRow('Coming-soon games',[['','Show them'],['hide','Hide them']],p.hideSoon?'hide':'',v=>P().set({hideSoon:v==='hide'}),{'':'The home page lists the games that are on the way.',hide:'The home page shows only games you can open now.'}),
+   optRow('When I switch games',[['','Keep my tab'],['fresh','Start on Learn']],p.fresh?'fresh':'',v=>P().set({fresh:v==='fresh'}),{'':'Going from Magic Combos to Vanguard opens Vanguard Combos, if it has one.',fresh:'Every game opens on its Learn tab.'})));
 }
-function dataSection(){
+function storageSection(){
  const list=known();
- const again=msg=>{renderPage(location.hash.slice(2));const o=$('.ok');if(o)o.textContent=msg};
- return h('div',{class:'account-stack'},h('h2',{},'Privacy and data'),
+ const msg=h('p',{class:'err',role:'alert'}),ok=h('p',{class:'ok',role:'status'});
+ const file=h('input',{type:'file',accept:'application/json,.json',hidden:true,'aria-label':'Choose a backup file'});
+ file.addEventListener('change',async()=>{msg.textContent='';ok.textContent='';const f=file.files[0];if(!f)return;
+  try{
+   if(f.size>200000)throw new Error('big');
+   const d=JSON.parse(await f.text());
+   if(!d||d.app!=='Game Synergy'||typeof d.settings!=='object')throw new Error('shape');
+   const c=P().clean(d.settings);P().put(c);
+   renderPage(location.hash.slice(2));const o=$('.ok');if(o)o.textContent='Restored '+Object.keys(c).length+' setting'+(Object.keys(c).length===1?'':'s')+' from your backup.'
+  }catch{msg.textContent="That isn't a Game Synergy settings backup. Choose a file you saved from this page."}
+  file.value=''});
+ const est=h('p',{class:'mut'},'Checking…');
+ (navigator.storage&&navigator.storage.estimate?navigator.storage.estimate():Promise.reject()).then(e=>{
+  const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
+  est.textContent='Using '+fmt(e.usage||0)+' of about '+fmt(e.quota||0)+' that this browser allows.'}).catch(()=>{est.textContent=''});
+ return h('div',{class:'account-stack'},h('h2',{},'Backups and storage'),
+  h('div',{class:'panel'},h('h3',{},'Backup'),
+   h('p',{class:'mut'},'Save your settings to one small file, and keep it somewhere safe. Restoring puts those settings back and replaces the ones you have now. Guides, and signing in, are not part of a backup.'),
+   h('div',{class:'row wrap'},
+    h('button',{type:'button',class:'primary',onclick:()=>{
+     const blob=new Blob([JSON.stringify({app:'Game Synergy',version:1,saved:new Date().toISOString(),settings:P().get()},null,1)],{type:'application/json'});
+     const a=h('a',{href:URL.createObjectURL(blob),download:'game-synergy-settings.json'});document.body.append(a);a.click();a.remove();ok.textContent='Backup saved to your Downloads.'}},'Create backup'),
+    h('button',{type:'button',class:'btn',onclick:()=>file.click()},'Restore from backup'),file),msg,ok),
+  h('div',{class:'panel'},h('h3',{},'Storage on this device'),
+   h('p',{},auth.currentUser?'Your settings are kept in this browser on this device, and sync to your account.':'Your settings are kept only in this browser on this device. Log in to sync them to your other devices.'),
+   h('p',{class:'mut'},"Clearing this browser's site data removes anything that isn't synced, so create a backup now and then."),est),
   h('div',{class:'panel'},h('h3',{},'Emails used on this device'),
    list.length?h('ul',{class:'plain'},list.map(k=>h('li',{},h('strong',{class:'wrapany'},k.email),' ',h('span',{class:'mut'},'· '+k.ways.map(w=>LABEL[w]).join(', '))))):h('p',{class:'mut'},'Nothing saved here.'),
    h('p',{class:'mut'},'These help with "Forgot which email you used?". They never leave this device.'),
-   list.length?h('div',{class:'row'},h('button',{type:'button',class:'btn',onclick:()=>{localStorage.removeItem(KEY);again('')}},'Forget these emails')):null),
-  h('div',{class:'panel'},h('h3',{},'Everything saved on this device'),
-   h('p',{class:'mut'},'Your settings and the emails above live in this browser. Clearing them does not sign you out or touch your account.'),
-   h('div',{class:'row'},h('button',{type:'button',class:'btn',onclick:()=>{localStorage.removeItem(KEY);localStorage.removeItem('gs-prefs');P().apply();again('Cleared. Settings are back to their defaults.')}},'Clear settings and saved emails')),h('p',{class:'ok',role:'status'})),
-  h('div',{class:'panel'},h('h3',{},'The rules'),h('p',{},h('a',{href:'#/privacy'},'Privacy Policy'),' · ',h('a',{href:'#/terms'},'Terms of Use')),h('p',{class:'mut'},'To delete your account, open Account and sign-in.')));
+   list.length?h('div',{class:'row'},h('button',{type:'button',class:'btn',onclick:()=>{localStorage.removeItem(KEY);renderPage(location.hash.slice(2))}},'Forget these emails')):null),
+  h('div',{class:'panel'},h('h3',{},'Reset'),
+   h('p',{class:'mut'},'Reset every setting to its default. If you are signed in, this also resets your synced copy. To clear only this device, use "Remove my settings from this device" under Account and sync.'),
+   h('div',{class:'row wrap'},twoStep('Reset every setting',()=>{P().reset();renderPage(location.hash.slice(2));const o=$('.ok');if(o)o.textContent='Every setting is back to its default.'}),
+    twoStep('Clear saved emails and settings on this device',()=>{localStorage.removeItem(KEY);P().replace({},0);renderPage(location.hash.slice(2));const o=$('.ok');if(o)o.textContent='Cleared from this device.'})),h('p',{class:'ok',role:'status'})),
+  h('div',{class:'panel'},h('h3',{},'The rules'),h('p',{},h('a',{href:'#/privacy'},'Privacy Policy'),' · ',h('a',{href:'#/terms'},'Terms of Use'))));
 }
-const SECTIONS={appearance:appearanceSection,games:gamesSection,account:accountSection,data:dataSection};
+const SECTIONS={appearance:appearanceSection,games:gamesSection,account:accountSection,storage:storageSection};
 
 function settingsView(slug){
  const everything=slug==='all',chosen=CATS.find(c=>c.slug===slug)||null;
  const showing=everything?CATS:chosen?[chosen]:[];
  const lnk=(href,text,on)=>h('a',{href,class:on?'active':null,'aria-current':on?'page':null},text);
  const sec=h('section',{class:'page-narrow settings-page enter'},
-  h('p',{class:'eyebrow ctr-left'},'Preferences'),h('h1',{},'Settings'),
-  h('p',{class:'mut'},chosen?chosen.blurb:everything?'Every setting on one page.':'Choose what you want to change.'));
+  h('div',{class:'settings-head'},h('p',{class:'eyebrow'},'Preferences'),h('h1',{},'Settings'),
+  h('p',{class:'mut'},chosen?chosen.blurb:everything?'Every setting on one page.':'Choose what you want to change.')));
  if(chosen||everything){
   sec.append(h('nav',{class:'settings-nav','aria-label':'Settings categories'},lnk('#/settings','All categories',false),CATS.map(c=>lnk('#/settings/'+c.slug,c.title,c===chosen)),lnk('#/settings/all','Everything',everything)));
  }else{
   sec.append(h('nav',{'aria-label':'Settings categories'},h('ul',{class:'settings-index'},CATS.map(c=>h('li',{},h('a',{href:'#/settings/'+c.slug},h('strong',{},c.title),h('span',{class:'mut'},c.blurb)))))),
-   h('p',{},h('a',{class:'btn',href:'#/settings/all'},'Show every setting on one page')));
+   h('p',{class:'ctr'},h('a',{class:'btn',href:'#/settings/all'},'Show every setting on one page')));
  }
  showing.forEach(c=>{const d=h('div',{class:'settings-category','data-category':c.slug});d.append(SECTIONS[c.slug]());sec.append(d)});
  sec.append(h('p',{class:'mut settings-legal'},h('a',{href:'#/terms'},'Terms of Use'),' · ',h('a',{href:'#/privacy'},'Privacy Policy')));
@@ -420,6 +554,7 @@ function renderPage(k){
  root.textContent='';
  root.append(seg[0]==='privacy'?privacyView():seg[0]==='terms'?termsView():settingsView(seg[1]||''));
  const cat=CATS.find(c=>c.slug===seg[1]);
+ paintSync();
  document.title=(seg[0]==='privacy'?'Privacy Policy':seg[0]==='terms'?'Terms of Use':cat?cat.title+' · Settings':'Settings')+' · Game Synergy';
 }
 const pageKey=()=>{const k=location.hash.slice(2);return ['account','privacy','terms','settings'].includes(k.split('/')[0])?k:''};
@@ -430,6 +565,6 @@ if(pageKey())renderPage(pageKey());
 /* ---------- start ---------- */
 onAuthStateChanged(auth,async u=>{
  ready=true;paintHeader(u);
- if(u){remember(u);if(pending)await finishLink(u)}
+ if(u){remember(u);startSync(u);if(pending)await finishLink(u)}else stopSync();
  if(pageKey()&&pageKey()!=='privacy'&&pageKey()!=='terms'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app form')))renderPage(pageKey());
 },()=>{ready=true;paintHeader(null)});

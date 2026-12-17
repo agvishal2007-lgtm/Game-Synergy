@@ -1,10 +1,34 @@
 const app=document.getElementById('app'),nav=document.getElementById('nav');
-function prefs(){try{return JSON.parse(localStorage.getItem('gs-prefs'))||{}}catch{return {}}}
-function applyPrefs(){const p=prefs(),c=document.documentElement.classList;c.toggle('calm',!!p.calm);c.remove('ts1','ts2');if(p.size==='large')c.add('ts1');if(p.size==='xl')c.add('ts2')}
-window.GS_PREFS={get:prefs,set(patch){const p={...prefs(),...patch};for(const k in p)if(p[k]===''||p[k]==null||p[k]===false)delete p[k];try{localStorage.setItem('gs-prefs',JSON.stringify(p))}catch{}applyPrefs();dispatchEvent(new CustomEvent('gs-auth'))},apply:applyPrefs};
+let cur=ALLC;
+const OPTS={size:['large','xl'],space:['compact'],links:['underline'],contrast:['strong'],lines:['roomy','double'],bg:['ink','pine','warm','lavender']};
+/* Only known settings with known values are ever kept, whether they come from this device, a backup file, or the online copy. */
+function clean(o){const r={};if(!o||typeof o!=='object')return r;
+ for(const k in OPTS)if(OPTS[k].includes(o[k]))r[k]=o[k];
+ for(const k of['calm','hideSoon','fresh'])if(o[k]===true)r[k]=true;
+ if(typeof o.name==='string'&&o.name.trim())r.name=o.name.trim().slice(0,24);
+ if(typeof o.start==='string'&&GAMES[o.start])r.start=o.start;
+ if(typeof o.accent==='string'&&/^#[0-9a-f]{6}$/i.test(o.accent))r.accent=o.accent.toLowerCase();
+ return r}
+function prefs(){try{return clean(JSON.parse(localStorage.getItem('gs-prefs')))}catch{return {}}}
+function applyPrefs(){const p=prefs(),r=document.documentElement,c=r.classList;
+ c.toggle('calm',!!p.calm);c.toggle('compact',p.space==='compact');c.toggle('ul',p.links==='underline');c.toggle('hc',p.contrast==='strong');
+ c.remove('ts1','ts2','l1','l2');if(p.size==='large')c.add('ts1');if(p.size==='xl')c.add('ts2');if(p.lines==='roomy')c.add('l1');if(p.lines==='double')c.add('l2');
+ if(p.bg)r.dataset.bg=p.bg;else delete r.dataset.bg;
+ r.style.setProperty('--accent',p.accent||cur)}
+const TKEY='gs-prefs-t';
+const store=(p,t)=>{try{localStorage.setItem('gs-prefs',JSON.stringify(p));localStorage.setItem(TKEY,String(t))}catch{}};
+window.GS_PREFS={get:prefs,apply:applyPrefs,clean,
+ stamp:()=>Number(localStorage.getItem(TKEY))||0,
+ /* A change made here: remember when, and tell sync. */
+ set(patch){store(clean({...prefs(),...patch}),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
+ /* Put a whole set of settings in place of the current ones (a restored backup). */
+ put(o){store(clean(o),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
+ reset(){store({},Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
+ /* A copy that arrived from another device: keep its time, and do not tell sync to send it back. */
+ replace(o,t){store(clean(o),t||0);applyPrefs();dispatchEvent(new CustomEvent('gs-auth'))}};
 applyPrefs();
 
-const setAccent=c=>document.documentElement.style.setProperty('--accent',c);
+const setAccent=c=>{cur=c;document.documentElement.style.setProperty('--accent',prefs().accent||c)};
 document.getElementById('mark').innerHTML=logoMark();
 const stats=k=>{let n=0;const t=GAMES[k].tabs;for(const v of Object.values(t))if(Array.isArray(v))n+=v.length;return[Object.keys(t).length,n]};
 let game='',tab,step=0,timer=null;
@@ -22,7 +46,7 @@ function home(){
  setAccent(ALLC);
  app.innerHTML=`<div class="enter"><section class="hero"><p class="eyebrow" id="eyebrow">Fan-made guides</p><h1 class="grad">Every game. Every rule. Every combo.</h1><p class="muted lead">Pick a game and go from never played it to comboing people out.</p></section>
  <h2>Pick your game</h2><div class="grid">${keys.map((k,i)=>{const[s,n]=stats(k);return `<a class="card gcard" href="#/${k}" style="--c:${GAMES[k].color};--i:${i}"><div class="gc-top">${gameIcon(k,56)}<span class="tag live">OPEN</span></div><h3>${GAMES[k].name}</h3><p class="muted">${GAMES[k].blurb}</p><p class="gmeta">${s} sections · ${n} cards</p></a>`}).join('')}
- ${SOON.map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
+ ${(prefs().hideSoon?[]:SOON).map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
  <h2>I play X, teach me Y</h2><div class="card"><p>If you know Magic, Vanguard in one minute:</p><ol class="steps">
  <li><b>20 life</b> becomes <b>6 damage</b>.</li><li><b>Lands and mana</b> become <b>riding up a grade</b> each turn.</li>
  <li><b>Blocking with creatures</b> becomes <b>guarding with cards from your hand</b>.</li><li><b>The five colors</b> become <b>the six nations</b>.</li>
@@ -59,7 +83,7 @@ function page(anim,focusKey){
 }
 function route(){
  stop();step=0;const k=location.hash.slice(2),prev=game;
- if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||!keys.includes(tab))tab=keys[0];page(true)}
+ if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||(prev!==k&&prefs().fresh)||!keys.includes(tab))tab=keys[0];page(true)}
  else if(['account','privacy','terms','settings'].includes(k.split('/')[0])){game='';tab=undefined;app.textContent='';setAccent(ALLC);dispatchEvent(new CustomEvent('gs-page',{detail:k}))}
  else{game='';tab=undefined;home()}
  setNav();scrollTo(0,0);
