@@ -220,7 +220,6 @@ function paintDialog(){
  const box=h('div',{class:'dialog',role:'dialog','aria-modal':'true','aria-labelledby':'gsdlg-h'});
  const close=h('button',{type:'button',class:'x','aria-label':'Close',onclick:closeDialog},'×');
  const back=h('button',{type:'button',class:'linkbtn',onclick:()=>go('login')},'← Back to log in');
- const privacy=h('p',{class:'tiny'},h('a',{href:'#/privacy',onclick:closeDialog},'Privacy Policy'),' · ',h('a',{href:'#/terms',onclick:closeDialog},'Terms of Use'));
 
  if(mode==='reset'){
   const em=h('input',{type:'email',autocomplete:'email',required:true});
@@ -297,11 +296,11 @@ function paintDialog(){
    }catch(e){err.textContent=describe(e);submit.disabled=false;lbl.textContent=signup?'Create account':'Log in'}
   });
   box.append(close,h('h2',{id:'gsdlg-h',class:'ctr'},signup?'Create your account':'Log in'),
+   h('p',{class:'agree'},'By continuing, you agree to our ',h('a',{href:'#/terms',onclick:closeDialog},'Terms of Use'),' and ',h('a',{href:'#/privacy',onclick:closeDialog},'Privacy Policy'),'.'),
    seg,provs,h('p',{class:'or'},h('span',{},'or use your email')),form,
    signup?null:h('div',{class:'links two'},
     h('button',{type:'button',class:'linkbtn',onclick:()=>go('reset')},'Forgot your password?'),
-    h('button',{type:'button',class:'linkbtn',onclick:()=>go('find')},'Forgot which email you used?')),
-   privacy);
+    h('button',{type:'button',class:'linkbtn',onclick:()=>go('find')},'Forgot which email you used?')));
  }
  dlg.append(box);
 }
@@ -466,6 +465,8 @@ function appearanceSection(){
   h('h2',{},'Appearance'),
   h('div',{class:'panel'},h('h3',{},'Live preview'),
    h('div',{class:'preview'},h('p',{},'A good place to learn a game feels like yours. See how headings, buttons and reading text look together.'),h('button',{type:'button',class:'primary'},'Button preview'))),
+  h('div',{class:'panel'},h('h2',{class:'sub'},'Light and dark'),
+   optRow('Theme',[['','Dark'],['light','Light'],['device','Match my device']],p.theme||'',v=>{P().set({theme:v});renderPage(location.hash.slice(2))},{'':'The original dark look, easy on the eyes at night.',light:'A bright look for daytime. The background colors below only apply in dark mode.',device:'Follows your phone or computer: light in the day, dark at night, if your device switches.'})),
   h('div',{class:'panel'},h('h2',{class:'sub'},'Colors and visibility'),
    optRow('Accent color',ACC,p.accent||'',v=>P().set({accent:v}),accExplain),
    optRow('Background',BGS,p.bg||'',v=>P().set({bg:v}),{'':'Midnight navy, the original look.',ink:'Near-black, good in a dark room.',pine:'A deep green-black.',warm:'A dark brown-black, softer on the eyes.',lavender:'A deep purple-blue.'}),

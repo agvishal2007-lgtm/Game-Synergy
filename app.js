@@ -1,6 +1,6 @@
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 let cur=ALLC;
-const OPTS={size:['large','xl'],space:['compact'],links:['underline'],contrast:['strong'],lines:['roomy','double'],bg:['ink','pine','warm','lavender']};
+const OPTS={size:['large','xl'],space:['compact'],links:['underline'],contrast:['strong'],lines:['roomy','double'],bg:['ink','pine','warm','lavender'],theme:['light','device']};
 /* Only known settings with known values are ever kept, whether they come from this device, a backup file, or the online copy. */
 function clean(o){const r={};if(!o||typeof o!=='object')return r;
  for(const k in OPTS)if(OPTS[k].includes(o[k]))r[k]=o[k];
@@ -10,7 +10,10 @@ function clean(o){const r={};if(!o||typeof o!=='object')return r;
  if(typeof o.accent==='string'&&/^#[0-9a-f]{6}$/i.test(o.accent))r.accent=o.accent.toLowerCase();
  return r}
 function prefs(){try{return clean(JSON.parse(localStorage.getItem('gs-prefs')))}catch{return {}}}
+const LQ=matchMedia('(prefers-color-scheme: light)');
+const effTheme=p=>p.theme==='light'||(p.theme==='device'&&LQ.matches)?'light':'dark';
 function applyPrefs(){const p=prefs(),r=document.documentElement,c=r.classList;
+ r.dataset.theme=effTheme(p);
  c.toggle('calm',!!p.calm);c.toggle('compact',p.space==='compact');c.toggle('ul',p.links==='underline');c.toggle('hc',p.contrast==='strong');
  c.remove('ts1','ts2','l1','l2');if(p.size==='large')c.add('ts1');if(p.size==='xl')c.add('ts2');if(p.lines==='roomy')c.add('l1');if(p.lines==='double')c.add('l2');
  if(p.bg)r.dataset.bg=p.bg;else delete r.dataset.bg;
@@ -28,12 +31,15 @@ window.GS_PREFS={get:prefs,apply:applyPrefs,clean,
  replace(o,t){store(clean(o),t||0);applyPrefs();dispatchEvent(new CustomEvent('gs-auth'))}};
 applyPrefs();
 
-/* Top bar quick buttons: Text size and Calm, kept in step with Settings. */
-{const tt=document.getElementById('tb-text'),tc=document.getElementById('tb-calm');
+/* Top bar quick buttons: Text size, Less motion and Light/Dark mode, kept in step with Settings. */
+{const tt=document.getElementById('tb-text'),tc=document.getElementById('tb-calm'),tm=document.getElementById('tb-theme');
  const paintBar=()=>{const p=prefs();tc.setAttribute('aria-pressed',p.calm?'true':'false');tt.dataset.size=p.size||'';
-  const n={large:'Large',xl:'Extra large'}[p.size]||'Normal';tt.title='Text size: '+n+'. Press to change.';tt.setAttribute('aria-label','Text size: '+n+'. Press to change.')};
+  const n={large:'Large',xl:'Extra large'}[p.size]||'Normal';tt.title='Text size: '+n+'. Press to change.';tt.setAttribute('aria-label','Text size: '+n+'. Press to change.');
+  const light=effTheme(p)==='light',go=light?'Switch to dark mode':'Switch to light mode';tm.title=go;tm.setAttribute('aria-label',go);tm.querySelector('.tb-t').textContent=light?'Dark mode':'Light mode'};
  tt.addEventListener('click',()=>{const o=['','large','xl'];const n=o[(o.indexOf(prefs().size||'')+1)%3];GS_PREFS.set({size:n||undefined})});
  tc.addEventListener('click',()=>GS_PREFS.set({calm:!prefs().calm}));
+ tm.addEventListener('click',()=>GS_PREFS.set({theme:effTheme(prefs())==='light'?'':'light'}));
+ LQ.addEventListener&&LQ.addEventListener('change',()=>{applyPrefs();paintBar()});
  addEventListener('gs-auth',paintBar);paintBar()}
 
 const setAccent=c=>{cur=c;document.documentElement.style.setProperty('--accent',prefs().accent||c)};
