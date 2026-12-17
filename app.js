@@ -1,20 +1,23 @@
 const app=document.getElementById('app'),nav=document.getElementById('nav');
+const setAccent=c=>document.documentElement.style.setProperty('--accent',c);
+document.getElementById('mark').innerHTML=logoMark();
+const stats=k=>{let n=0;const t=GAMES[k].tabs;for(const v of Object.values(t))if(Array.isArray(v))n+=v.length;return[Object.keys(t).length,n]};
 let game='',tab,step=0,timer=null;
 const stop=()=>{clearInterval(timer);timer=null};
 const idx=i=>`style="--i:${Math.min(i,12)}"`;
 const TL=['History','Generations'];
 const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>`<div class="card${x.x&&x.x.f?' span':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}</div>`).join('')}</div>`;
 // Game switcher: always visible, highlights where you are
-nav.innerHTML=`<a href="#/" data-k="">All games</a>`+Object.keys(GAMES).map(k=>`<a href="#/${k}" data-k="${k}" style="--c:${GAMES[k].color}">${GAMES[k].short}</a>`).join('');
+nav.innerHTML=`<a href="#/" data-k="" style="--c:${ALLC}">${gameIcon('all',30)}<span>All games</span></a>`+Object.keys(GAMES).map(k=>`<a href="#/${k}" data-k="${k}" style="--c:${GAMES[k].color}">${gameIcon(k,30)}<span>${GAMES[k].short}</span></a>`).join('');
 function setNav(){
  nav.querySelectorAll('a').forEach(a=>{const on=a.dataset.k===game;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(on)a.scrollIntoView({inline:'center',block:'nearest'})});
 }
 function home(){
  const keys=Object.keys(GAMES);
- app.style.setProperty('--accent','#f2c14e');
- app.innerHTML=`<div class="enter"><h1>Every game. Every rule. Every combo.</h1><p class="muted">Pick a game and go from never played it to comboing people out.</p>
- <h2>Pick your game</h2><div class="grid">${keys.map((k,i)=>`<a class="card" href="#/${k}" style="--c:${GAMES[k].color};--i:${i}"><span class="tag live">OPEN</span><h3>${GAMES[k].name}</h3><p class="muted">${GAMES[k].blurb}</p></a>`).join('')}
- ${SOON.map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><span class="tag">COMING SOON</span><h3>${n}</h3></div>`).join('')}</div>
+ setAccent(ALLC);
+ app.innerHTML=`<div class="enter"><section class="hero"><p class="eyebrow">Fan-made guides</p><h1 class="grad">Every game. Every rule. Every combo.</h1><p class="muted lead">Pick a game and go from never played it to comboing people out.</p></section>
+ <h2>Pick your game</h2><div class="grid">${keys.map((k,i)=>{const[s,n]=stats(k);return `<a class="card gcard" href="#/${k}" style="--c:${GAMES[k].color};--i:${i}"><div class="gc-top">${gameIcon(k,56)}<span class="tag live">OPEN</span></div><h3>${GAMES[k].name}</h3><p class="muted">${GAMES[k].blurb}</p><p class="gmeta">${s} sections · ${n} cards</p></a>`}).join('')}
+ ${SOON.map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
  <h2>I play X, teach me Y</h2><div class="card"><p>If you know Magic, Vanguard in one minute:</p><ol class="steps">
  <li><b>20 life</b> becomes <b>6 damage</b>.</li><li><b>Lands and mana</b> become <b>riding up a grade</b> each turn.</li>
  <li><b>Blocking with creatures</b> becomes <b>guarding with cards from your hand</b>.</li><li><b>The five colors</b> become <b>the six nations</b>.</li>
@@ -41,8 +44,8 @@ function paintCombo(){
 const search=()=>`<h2>Look up any Magic card</h2><form id="f"><input id="q" placeholder="Try: Lightning Bolt" aria-label="Card name" autocomplete="off"><button>Search</button></form><div id="out"></div>`;
 function page(anim,focusKey){
  const g=GAMES[game],t=g.tabs[tab],keep=app.querySelector('.tabs')?.scrollLeft||0;
- app.style.setProperty('--accent',g.color);
- app.innerHTML=`<div class="${anim?'enter':''}"><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="tabs">${Object.keys(g.tabs).map(k=>`<button data-tab="${k}" aria-pressed="${k==tab}">${k}</button>`).join('')}</div>
+ setAccent(g.color);const[sec,cnt]=stats(game);
+ app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div><div class="tabs" role="tablist">${Object.keys(g.tabs).map(k=>`<button data-tab="${k}" aria-pressed="${k==tab}">${tabIcon(k)}<span>${k}</span></button>`).join('')}</div>
  ${t=='combo'?combo():t=='search'?search():cards(t,TL.includes(tab))}</div>`;
  const tabs=app.querySelector('.tabs');tabs.scrollLeft=keep;
  const on=tabs.querySelector('[aria-pressed=true]');if(anim&&on)on.scrollIntoView({inline:'center',block:'nearest'});
@@ -63,6 +66,11 @@ app.addEventListener('click',e=>{
  if(a=='back'){stop();step=Math.max(0,step-1)}
  if(a=='play'){if(timer)stop();else{if(step==n-1)step=0;timer=setInterval(()=>{if(step<n-1)step++;else stop();paintCombo()},1800)}}
  paintCombo();
+});
+app.addEventListener('keydown',e=>{
+ if(!['ArrowRight','ArrowLeft'].includes(e.key)||!e.target.closest('.tabs'))return;
+ const bs=[...app.querySelectorAll('.tabs button')],i=bs.indexOf(e.target.closest('button'));if(i<0)return;
+ e.preventDefault();bs[(i+(e.key=='ArrowRight'?1:bs.length-1))%bs.length].click();
 });
 app.addEventListener('submit',async e=>{
  e.preventDefault();const out=document.getElementById('out'),q=document.getElementById('q').value.trim();if(!q)return;

@@ -1,8 +1,9 @@
 const c=(t,d,l,g,x)=>({t,d,l,g,x});
 const P=(n,col,m)=>({p:[n,col,m]}),K=(n,col,m)=>({k:[n,col,m]}),B=f=>({f}),M=(...n)=>({m:n});
 const U="Unverified";
+const ALLC="#3ddc97";
 const GAMES={
-magic:{short:"Magic",color:"#f2c14e",name:"Magic: The Gathering",blurb:"Five colors, endless combos.",
+magic:{short:"Magic",color:"#ff9f43",name:"Magic: The Gathering",blurb:"Five colors, endless combos.",
  tabs:{
  "Learn":[
   c("Level 1: How you win","You start at 20 life. Get your opponent to 0. Your deck is usually 60 cards and you start with 7 in hand."),
@@ -170,7 +171,7 @@ vanguard:{short:"Vanguard",color:"#4cc9f0",name:"Cardfight!! Vanguard",blurb:"Ri
   c("Nasty: Trigger funneling","When a drive check hits, give the power to a unit that hasn't attacked yet. They guarded for the old number and now have to deal with a new one.")],
  "Top Deck":[c("First deck","Buy a current Start Deck for the nation whose art you love. It's playable out of the box. Learn it for ten games before changing anything.")]
  }},
-uno:{short:"Uno",color:"#ff6b6b",name:"Uno",blurb:"Friendships end here.",
+uno:{short:"Uno",color:"#ff5a5f",name:"Uno",blurb:"Friendships end here.",
  tabs:{
  "Learn":[
   c("Level 1: How you win","7 cards each. Match the top card by color, number or symbol. First to empty their hand wins."),

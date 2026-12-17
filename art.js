@@ -75,3 +75,20 @@ function figure(x){
  const im=x.img?`<img class="photo" loading="lazy" alt="${(x.p||x.k||[''])[0]}" src="${x.img}" onerror="this.remove()">`:'';
  return a?`<div class="fig ${x.p?'pt':'ct'}">${a}${im}</div>`:'';
 }
+
+// Game icons: original badges drawn in code
+const GLYPH={
+ magic:c=>`<path d="M24 7 L38 19 L24 41 L10 19Z" fill="#fff" fill-opacity=".96"/><path d="M10 19 H38 M18 19 L24 7 L30 19 M18 19 L24 41 M30 19 L24 41" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>`,
+ vanguard:c=>`<path d="M24 6 L39 11 V24 Q39 36 24 43 Q9 36 9 24 V11Z" fill="#fff" fill-opacity=".96"/><circle cx="24" cy="23" r="8" fill="none" stroke="${c}" stroke-width="3.2"/><circle cx="24" cy="23" r="2.6" fill="${c}"/>`,
+ uno:c=>`<g transform="rotate(-14 24 24)"><rect x="12" y="8" width="22" height="31" rx="4.5" fill="#fff" fill-opacity=".55"/></g><g transform="rotate(10 24 24)"><rect x="14" y="8" width="22" height="31" rx="4.5" fill="#fff"/><ellipse cx="25" cy="23.5" rx="6" ry="10" transform="rotate(30 25 23.5)" fill="${c}"/></g>`,
+ yugioh:c=>`<path d="M24 6 L43 39 H5Z" fill="#fff" fill-opacity=".96" stroke-linejoin="round"/><path d="M13.5 31 Q24 21 34.5 31 Q24 40.5 13.5 31Z" fill="${c}"/><circle cx="24" cy="31" r="3.6" fill="#fff"/>`,
+ all:c=>`<rect x="9" y="9" width="13" height="13" rx="3.5" fill="#fff"/><rect x="26" y="9" width="13" height="13" rx="3.5" fill="#fff" fill-opacity=".7"/><rect x="9" y="26" width="13" height="13" rx="3.5" fill="#fff" fill-opacity=".7"/><rect x="26" y="26" width="13" height="13" rx="3.5" fill="#fff"/>`,
+ soon:c=>`<circle cx="14" cy="24" r="3.4" fill="#aab4dd"/><circle cx="24" cy="24" r="3.4" fill="#aab4dd"/><circle cx="34" cy="24" r="3.4" fill="#aab4dd"/>`
+};
+function gameIcon(key,px=32){
+ const col=key=='all'?ALLC:key=='soon'?'#2b376f':GAMES[key].color,id='i'+(++_gid);
+ return `<svg class="gi" width="${px}" height="${px}" viewBox="0 0 48 48" role="img" aria-label="${key} icon (original illustration)" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b1026" stop-opacity=".55"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="${col}"/><rect width="48" height="48" rx="13" fill="url(#${id})"/>${GLYPH[key](col)}</svg>`;
+}
+const TABM={Learn:'book',Rules:'gear','Card types':'book',Board:'star',Field:'star',Generations:'moon',History:'moon',Lore:'eye',Characters:'crown',Clans:'wing',Nations:'wing',Decks:'blade','Anime Decks':'bolt','Famous Decks':'flame',Colors:'drop','The Stack':'gear',Combos:'bolt',Cards:'eye','Top Deck':'flame','Legendary Moments':'crown',Strategy:'blade','House Rules':'gear',Variants:'star'};
+const tabIcon=n=>`<svg viewBox="0 0 120 120" width="18" height="18" aria-hidden="true">${mot(TABM[n]||'star','currentColor')}</svg>`;
+const logoMark=()=>`<svg class="mark" viewBox="0 0 80 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${[['#ff9f43',-30,16],['#4cc9f0',-10,6],['#ff5a5f',10,6],['#a78bfa',30,16]].map(([c,r,y])=>`<g transform="rotate(${r} 40 62)"><rect x="28" y="${y-6}" width="24" height="38" rx="5" fill="${c}" stroke="#0b1026" stroke-width="2"/></g>`).join('')}</svg>`;
