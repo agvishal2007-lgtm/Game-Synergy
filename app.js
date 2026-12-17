@@ -42,7 +42,7 @@ applyPrefs();
 const setAccent=c=>{cur=c;document.documentElement.style.setProperty('--accent',prefs().accent||c)};
 document.getElementById('mark').innerHTML=logoMark();
 const stats=k=>{let n=0;const t=GAMES[k].tabs;for(const v of Object.values(t))if(Array.isArray(v))n+=v.length;return[Object.keys(t).length,n]};
-let game='',tab,step=0,timer=null;
+let game='',tab,step=0,timer=null,pendingTab=null;
 const stop=()=>{clearInterval(timer);timer=null};
 const idx=i=>`style="--i:${Math.min(i,12)}"`;
 const TL=['History','Generations'];
@@ -94,7 +94,7 @@ function page(anim,focusKey){
 }
 function route(){
  stop();step=0;const k=location.hash.slice(2),prev=game;
- if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||(prev!==k&&prefs().fresh)||!keys.includes(tab))tab=keys[0];page(true)}
+ if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||(prev!==k&&prefs().fresh)||!keys.includes(tab))tab=keys[0];if(pendingTab&&keys.includes(pendingTab))tab=pendingTab;pendingTab=null;page(true)}
  else if(['account','privacy','terms','settings'].includes(k.split('/')[0])){game='';tab=undefined;app.textContent='';setAccent(ALLC);dispatchEvent(new CustomEvent('gs-page',{detail:k}))}
  else{game='';tab=undefined;home()}
  setNav();scrollTo(0,0);
@@ -128,3 +128,75 @@ function greet(){const e=document.getElementById('eyebrow');if(!e)return;const n
 addEventListener('gs-auth',greet);
 try{if(!location.hash.slice(2)&&prefs().start&&GAMES[prefs().start])location.replace('#/'+prefs().start)}catch{}
 addEventListener('hashchange',route);route();
+
+/* ---- Search and Help windows (top bar) ---- */
+const GS_GO=(k,t)=>{pendingTab=t||null;if(location.hash==='#/'+k)route();else location.hash='#/'+k};
+function openOverlay(){
+ const opener=document.activeElement,ov=document.createElement('div');ov.className='overlay';
+ const box=document.createElement('div');box.className='dialog wide';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ const x=document.createElement('button');x.type='button';x.className='x';x.setAttribute('aria-label','Close');x.textContent='\u00d7';
+ box.append(x);ov.append(box);document.body.append(ov);document.body.classList.add('noscroll');
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
+ const close=()=>{ov.remove();document.body.classList.remove('noscroll');removeEventListener('keydown',key,true);if(opener&&opener.isConnected)opener.focus()};
+ addEventListener('keydown',key,true);x.addEventListener('click',close);ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
+ return{box,close}}
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const strip=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&[a-z#0-9]+;/gi,' ');
+let SIDX=null;
+function searchIndex(){
+ if(SIDX)return SIDX;const out=[];
+ for(const k in GAMES){const g=GAMES[k];out.push({k,title:g.name,where:'Game',text:g.blurb});
+  for(const tn in g.tabs){out.push({k,tab:tn,title:tn,where:g.short||g.name,text:''});const v=g.tabs[tn];
+   if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' '))})}}
+ for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
+ return SIDX=out}
+function runSearch(q){
+ const w=q.toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return[];
+ const res=[];for(const e of searchIndex()){const ti=e.title.toLowerCase(),tx=e.text.toLowerCase(),wh=e.where.toLowerCase();
+  if(!w.every(x=>ti.includes(x)||tx.includes(x)||wh.includes(x)))continue;
+  let s=0;if(ti.includes(q.toLowerCase()))s+=10;for(const x of w){if(ti.includes(x))s+=4;if(wh.includes(x))s+=1;if(tx.includes(x))s+=1}res.push({e,s})}
+ return res.sort((a,b)=>b.s-a.s).slice(0,24).map(r=>r.e)}
+function hl(text,words){
+ const f=document.createDocumentFragment();if(!words.length){f.append(text);return f}
+ const re=new RegExp('('+words.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','ig');
+ text.split(re).forEach((p,i)=>{if(i%2)f.append(el('mark','',p));else if(p)f.append(p)});return f}
+function openSearch(){
+ if(document.querySelector('.overlay:not([hidden])'))return;
+ const{box,close}=openOverlay();
+ const h2=el('h2','','Search');h2.id='gs-search-h';box.setAttribute('aria-labelledby','gs-search-h');
+ const inp=el('input');inp.type='search';inp.placeholder='Search games, rules, decks, combos\u2026';inp.setAttribute('aria-label','Search Game Synergy');inp.autocomplete='off';
+ const list=el('ul','results');list.setAttribute('aria-live','polite');list.style.listStyle='none';
+ const go=e=>{close();if(e.href)location.hash=e.href;else GS_GO(e.k,e.tab)};
+ const row=(e,words)=>{const li=el('li'),b=el('button','res');b.type='button';
+  const t=el('strong');t.append(hl(e.title,words));const wh=el('span','where',e.where);b.append(t,wh);
+  if(e.text&&words.length){const i=Math.max(0,e.text.toLowerCase().indexOf(words[0])-30);const sn=el('span','snip');sn.append((i?'\u2026':'')+'');sn.append(hl(e.text.slice(i,i+140),words));b.append(sn)}
+  else if(e.text&&!words.length){b.append(el('span','snip',e.text))}
+  b.addEventListener('click',()=>go(e));li.append(b);return li};
+ const paint=()=>{const q=inp.value.trim(),words=q.toLowerCase().split(/\s+/).filter(Boolean);list.textContent='';
+  if(!q){list.append(el('li','mut','Jump to a game, or start typing.'));for(const k of Object.keys(GAMES))list.append(row({k,title:GAMES[k].name,where:'Game',text:GAMES[k].blurb},[]));return}
+  const r=runSearch(q);if(!r.length){list.append(el('li','mut','Nothing found. Try a shorter word, like "combo" or "deck".'));return}
+  r.forEach(e=>list.append(row(e,words)))};
+ inp.addEventListener('input',paint);
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=list.querySelector('.res');if(f){e.preventDefault();f.click()}}else if(e.key==='ArrowDown'){const f=list.querySelector('.res');if(f){e.preventDefault();f.focus()}}});
+ list.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=[...list.querySelectorAll('.res')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();if(e.key==='ArrowUp'&&i===0)inp.focus();else bs[Math.min(bs.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))].focus()});
+ box.append(h2,inp,list);paint();inp.focus()}
+function openHelp(){
+ if(document.querySelector('.overlay:not([hidden])'))return;
+ const{box}=openOverlay();box.classList.add('help');
+ const h2=el('h2','','Help');h2.id='gs-help-h';box.setAttribute('aria-labelledby','gs-help-h');
+ const sec=(t,...c)=>{const d=el('div');d.append(el('h3','',t));c.forEach(x=>d.append(x));return d};
+ const p=(...parts)=>{const e=el('p');parts.forEach(x=>e.append(x));return e};
+ const kbd=t=>el('kbd','',t);
+ const a=(href,t)=>{const e=el('a','',t);e.href=href;e.addEventListener('click',()=>box.querySelector('.x').click());return e};
+ box.append(h2,
+  sec('Pick a game',p('Start on All games and tap a game, or use the buttons under the logo to jump between games. Open a game, then start with the ',el('strong','','Learn'),' tab and work to the right.')),
+  sec('Find anything',p('Press ',kbd('/'),' or the Search button to look through every game, rule, deck and combo at once.')),
+  sec('Move around',p('With a tab selected, press ',kbd('\u2190'),' and ',kbd('\u2192'),' to switch tabs. ',kbd('Esc'),' closes a window.')),
+  sec('Accounts and sync',p('You never need an account to learn. Signing in saves your settings online, so they follow you to your other devices, whichever way you sign in.')),
+  sec('Make it yours',p('Use the sun or moon button to switch between light and dark. Text size, colors and motion are in ',a('#/settings/appearance','Settings'),'.')),
+  p(el('span','mut','Game Synergy is fan-made and not affiliated with the game companies. '),a('#/privacy','Privacy Policy'),' \u00b7 ',a('#/terms','Terms of Use')));
+ box.querySelector('.x').focus()}
+{const s=document.getElementById('tb-search'),q=document.getElementById('tb-help');
+ s.addEventListener('click',openSearch);q.addEventListener('click',openHelp);
+ addEventListener('keydown',e=>{const t=e.target,typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if((e.key==='/'&&!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')){e.preventDefault();openSearch()}})}
