@@ -1,6 +1,6 @@
 const c=(t,d)=>({t,d});
 const GAMES={
-magic:{name:"Magic: The Gathering",blurb:"Five colors, endless combos.",
+magic:{short:"Magic",color:"#f2c14e",name:"Magic: The Gathering",blurb:"Five colors, endless combos.",
  tabs:{
  "Learn":[
   c("Level 1: How you win","You start at 20 life. Get your opponent to 0. Your deck is usually 60 cards and you start with 7 in hand."),
@@ -24,7 +24,9 @@ magic:{name:"Magic: The Gathering",blurb:"Five colors, endless combos.",
   c("Last in, first out","You cast Giant Growth. They respond with a counterspell. The counterspell happens first, so your Giant Growth never does."),
   c("Removal in response","They try to pump their creature, you kill it in response. Their pump fizzles because its target is gone."),
   c("State-based actions","A creature with lethal damage dies before anyone gets to cast anything else."),
-  c("Official rules","<a style='color:#f2c14e' href='https://magic.wizards.com/en/rules' target='_blank' rel='noopener'>Read the Comprehensive Rules</a>")],
+  c("Turn order cheat sheet","Beginning (untap, upkeep, draw), main phase 1, combat, main phase 2, end step. Play a land once per turn, cast spells in either main phase."),
+  c("How you lose","Life hits 0, you try to draw from an empty library, or you get 10 poison counters. Some cards also say you lose."),
+  c("Mulligan","Start with 7 cards. If you don't like your hand you may shuffle and draw a new 7, then put cards on the bottom to get down to the right size.")],
  "Combos":"combo",
  "Cards":"search",
  "Top Deck":[
@@ -33,7 +35,7 @@ magic:{name:"Magic: The Gathering",blurb:"Five colors, endless combos.",
  "Legendary Moments":[
   c("The Lightning Helix topdeck","Pro Tour Honolulu 2006. Craig Jones needed a miracle against Olivier Ruel, drew Lightning Helix off the top at the critical moment, and burned him out. One of the most replayed draws in Magic history.")]
  }},
-vanguard:{name:"Cardfight!! Vanguard",blurb:"Ride your avatar. Check your triggers. Believe.",
+vanguard:{short:"Vanguard",color:"#4cc9f0",name:"Cardfight!! Vanguard",blurb:"Ride your avatar. Check your triggers. Believe.",
  tabs:{
  "Learn":[
   c("Level 1: How you win","Deal 6 damage to the other player, or have them run out of deck. Main deck is 50 cards, plus a ride deck in current rules."),
@@ -50,14 +52,16 @@ vanguard:{name:"Cardfight!! Vanguard",blurb:"Ride your avatar. Check your trigge
   c("Orders","One-shot or set effects, a bit like spells."),c("Sentinels","Perfect guards that can stop a big attack cold.")],
  "The Stack":[
   c("No Magic-style stack","You generally can't chain instant responses like in Magic. Defense happens mainly in the guard step."),
-  c("Official rules","<a style='color:#f2c14e' href='https://en.cf-vanguard.com/howto/' target='_blank' rel='noopener'>Bushiroad's how to play</a>")],
+  c("Phase cheat sheet","Stand, Draw, Ride, Main, Battle, End. Ride by discarding a card of the next grade, call rear-guards in the Main phase, then attack."),
+  c("Damage","Each hit that connects sends a card from your deck to your damage zone. At 6 damage you lose, so pick when to guard and when to take it."),
+  c("How you lose","6 damage, or you can't draw because your deck is empty.")],
  "Combos":[
   c("Easy: Boost math","Put a booster behind an attacker so the combined power forces them to spend an extra card guarding."),
   c("Medium: Small, big, small","Attack with a rear-guard first to drain their hand, swing your vanguard second, save a rear-guard last for any trigger power."),
   c("Nasty: Trigger funneling","When a drive check hits, give the power to a unit that hasn't attacked yet. They guarded for the old number and now have to deal with a new one.")],
  "Top Deck":[c("First deck","Buy a current Start Deck for the nation whose art you love. It's playable out of the box. Learn it for ten games before changing anything.")]
  }},
-uno:{name:"Uno",blurb:"Friendships end here.",
+uno:{short:"Uno",color:"#ff6b6b",name:"Uno",blurb:"Friendships end here.",
  tabs:{
  "Learn":[
   c("Level 1: How you win","7 cards each. Match the top card by color, number or symbol. First to empty their hand wins."),
@@ -68,7 +72,7 @@ uno:{name:"Uno",blurb:"Friendships end here.",
  "The Stack":[c("Can you stack +2s?","Not in the official rules. It's a house rule, so agree before you start.")],
  "Combos":[c("Two-player lockout","With two players, Skip and Reverse both give you another turn. Chain them and they never play.")]
  }},
-yugioh:{name:"Yu-Gi-Oh!",blurb:"It's time to duel. Summon big, chain smart.",
+yugioh:{short:"Yu-Gi-Oh!",color:"#a78bfa",name:"Yu-Gi-Oh!",blurb:"It's time to duel. Summon big, chain smart.",
  tabs:{
  "Learn":[
   c("Level 1: How you win","Start at 8000 Life Points and bring your opponent to 0. Main deck is 40 to 60 cards, you start with 5 in hand, and you can add up to 15 cards in an Extra Deck."),
@@ -89,7 +93,8 @@ yugioh:{name:"Yu-Gi-Oh!",blurb:"It's time to duel. Summon big, chain smart.",
  "The Stack":[
   c("Chains: last in, first out","Chain Link 1 is the first card. Whatever is added after it resolves first, so the newest effect happens before the one you started with."),
   c("Spell Speed","Speed 1: most monster effects and Normal Spells. Speed 2: Quick-Play Spells, Traps, quick effects. Speed 3: Counter Traps. You can only respond with equal or higher speed."),
-  c("Official rules","<a style='color:#f2c14e' href='https://www.yugioh-card.com/' target='_blank' rel='noopener'>Konami's official Yu-Gi-Oh! site</a>")],
+  c("Phase cheat sheet","Draw, Standby, Main 1, Battle, Main 2, End. You can't attack on the very first turn of the duel."),
+  c("How you lose","Life Points hit 0, you have to draw and your deck is empty, or the opponent meets a special win condition like Exodia.")],
  "Combos":[
   c("Easy: Tribute Summon","Summon a Level 4 on turn one. Next turn Tribute it for a Level 5 or 6 monster, bigger ATK than anything they have."),
   c("Medium: Polymerization","Hold Polymerization with the right two monsters in hand. Both go away and you get a Fusion Monster from your Extra Deck that is usually much stronger."),
