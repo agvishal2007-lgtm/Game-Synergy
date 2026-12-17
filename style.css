@@ -64,3 +64,15 @@ form{display:flex;gap:8px}form input{flex:1}
  form{flex-wrap:wrap}form button{flex:1}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.fig{margin:0 0 12px;position:relative}
+.fig .art{width:100%;height:auto;display:block;border-radius:14px}
+.fig.pt,.fig.ct{width:104px}.fig.ct{width:84px}
+.fig .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px}
+.card.span{grid-column:1/-1}.fig.wide{max-width:560px;margin-left:auto;margin-right:auto}
+.mc{display:flex;gap:8px;overflow-x:auto;margin:8px 0;padding-bottom:4px;scrollbar-width:thin}
+.mc img{height:150px;width:auto;border-radius:8px;flex:none}
+.cr{font-size:12px;margin:0 0 8px}
+.grid.timeline{grid-template-columns:1fr;border-left:3px solid var(--accent);margin-left:8px;padding-left:16px;gap:16px}
+.timeline .card{overflow:visible}
+.timeline .card::after{content:"";position:absolute;left:-27px;top:22px;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}

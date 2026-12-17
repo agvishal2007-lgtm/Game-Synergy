@@ -2,7 +2,8 @@ const app=document.getElementById('app'),nav=document.getElementById('nav');
 let game='',tab,step=0,timer=null;
 const stop=()=>{clearInterval(timer);timer=null};
 const idx=i=>`style="--i:${Math.min(i,12)}"`;
-const cards=l=>`<div class="grid">${l.map((x,i)=>`<div class="card" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}</div>`).join('')}</div>`;
+const TL=['History','Generations'];
+const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>`<div class="card${x.x&&x.x.f?' span':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}</div>`).join('')}</div>`;
 // Game switcher: always visible, highlights where you are
 nav.innerHTML=`<a href="#/" data-k="">All games</a>`+Object.keys(GAMES).map(k=>`<a href="#/${k}" data-k="${k}" style="--c:${GAMES[k].color}">${GAMES[k].short}</a>`).join('');
 function setNav(){
@@ -42,7 +43,7 @@ function page(anim,focusKey){
  const g=GAMES[game],t=g.tabs[tab],keep=app.querySelector('.tabs')?.scrollLeft||0;
  app.style.setProperty('--accent',g.color);
  app.innerHTML=`<div class="${anim?'enter':''}"><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="tabs">${Object.keys(g.tabs).map(k=>`<button data-tab="${k}" aria-pressed="${k==tab}">${k}</button>`).join('')}</div>
- ${t=='combo'?combo():t=='search'?search():cards(t)}</div>`;
+ ${t=='combo'?combo():t=='search'?search():cards(t,TL.includes(tab))}</div>`;
  const tabs=app.querySelector('.tabs');tabs.scrollLeft=keep;
  const on=tabs.querySelector('[aria-pressed=true]');if(anim&&on)on.scrollIntoView({inline:'center',block:'nearest'});
  if(focusKey){const el=[...app.querySelectorAll('[data-tab],[data-a]')].find(e=>(e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}

@@ -1,0 +1,77 @@
+// Original illustrations drawn in code. No official art is copied.
+const MOTIF={
+ flame:"M60 8 C70 30 90 40 84 64 C80 84 40 84 36 64 C32 44 52 34 60 8Z",
+ blade:"M58 6 L62 6 L67 76 L53 76Z M42 76 L78 76 L78 83 L42 83Z M56 83 L64 83 L64 108 L56 108Z",
+ star:"M60 8 L72 44 L110 44 L80 66 L91 102 L60 80 L29 102 L40 66 L10 44 L48 44Z",
+ moon:"M80 14 A46 46 0 1 0 100 90 A38 38 0 1 1 80 14Z",
+ wing:"M60 90 C30 80 10 50 8 20 C30 30 45 40 60 60 C75 40 90 30 112 20 C110 50 90 80 60 90Z",
+ gear:"M52 14 H68 L70 26 L82 31 L91 22 L102 33 L93 42 L98 54 L110 56 V72 L98 74 L93 86 L102 95 L91 106 L82 97 L70 102 L68 114 H52 L50 102 L38 97 L29 106 L18 95 L27 86 L22 74 L10 72 V56 L22 54 L27 42 L18 33 L29 22 L38 31 L50 26Z",
+ book:"M16 26 L60 18 L104 26 V96 L60 88 L16 96Z",
+ eye:"M6 60 Q60 8 114 60 Q60 112 6 60Z M60 44 A16 16 0 1 0 60.1 44Z",
+ bolt:"M72 6 L28 66 L54 66 L44 114 L94 50 L66 50Z",
+ crown:"M14 92 L22 36 L44 62 L60 28 L76 62 L98 36 L106 92Z",
+ drop:"M60 8 C84 40 96 58 96 76 A36 36 0 0 1 24 76 C24 58 36 40 60 8Z",
+ leaf:"M16 100 C16 40 54 12 104 14 C106 64 80 100 16 100Z",
+ skull:"M60 12 C32 12 18 34 22 58 C24 70 30 76 34 80 V98 H86 V80 C90 76 96 70 98 58 C102 34 88 12 60 12Z"
+};
+const mot=(m,fill,extra='')=>`<path d="${MOTIF[m]||MOTIF.star}" fill="${fill}" ${extra}/>`;
+const svg=(vb,inner,label,cls='')=>`<svg class="art ${cls}" viewBox="${vb}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+let _gid=0;
+function portrait(name,color,m){
+ const id='g'+(++_gid);
+ return svg('0 0 120 120',`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="#0b1026"/></linearGradient></defs>
+ <rect width="120" height="120" rx="18" fill="url(#${id})"/>
+ <g transform="translate(10 6) scale(.83)" opacity=".28">${mot(m,'#fff')}</g>
+ <circle cx="60" cy="52" r="19" fill="#0b1026" opacity=".88"/>
+ <path d="M18 118 Q18 80 60 80 Q102 80 102 118Z" fill="#0b1026" opacity=".88"/>
+ <g transform="translate(78 8) scale(.28)">${mot(m,'#fff')}</g>`,name+' portrait (original illustration)','portrait');
+}
+function crest(name,color,m){
+ return svg('0 0 100 120',`<path d="M8 8 H92 V62 Q92 102 50 116 Q8 102 8 62Z" fill="${color}" stroke="#eef1ff" stroke-width="3" opacity=".95"/>
+ <g transform="translate(22 22) scale(.5)">${mot(m,'#0b1026')}</g>`,name+' crest (original illustration)','crest');
+}
+const ci=(cx,cy,r,l,st='#3b4a9c',sub)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1b255a" stroke="${st}" stroke-width="2.5"/><text x="${cx}" y="${cy+4}" text-anchor="middle" fill="#eef1ff" font-size="12" font-weight="700">${l}</text>${sub?`<text x="${cx}" y="${cy+r+13}" text-anchor="middle" fill="#aab4dd" font-size="10">${sub}</text>`:''}`;
+const bx=(x,y,w,h,l,st='#3b4a9c',fs=11)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#1b255a" stroke="${st}" stroke-width="2.5"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" fill="#eef1ff" font-size="${fs}" font-weight="700">${l}</text>`;
+function boardVanguard(){
+ return svg('0 0 400 290',`<rect width="400" height="290" rx="16" fill="#080c1f"/>
+ <text x="200" y="22" text-anchor="middle" fill="#aab4dd" font-size="12">Your side of the field</text>
+ ${bx(14,70,56,100,'Damage','#ff6b6b')}
+ ${ci(130,95,26,'R')}${ci(200,95,32,'V','#f2c14e')}${ci(270,95,26,'R')}
+ ${ci(130,195,26,'R')}${ci(200,195,26,'R')}${ci(270,195,26,'R')}
+ <text x="150" y="142" text-anchor="middle" fill="#f2c14e" font-size="10">Soul sits under V</text>
+ <line x1="200" y1="169" x2="200" y2="131" stroke="#4cc9f0" stroke-width="3" stroke-dasharray="5 4"/><text x="222" y="152" fill="#4cc9f0" font-size="10">boost</text>
+ ${bx(330,70,56,48,'Guard')}${bx(330,126,56,44,'Order')}${bx(330,178,56,52,'Deck')}${bx(14,178,56,52,'Drop')}
+ <text x="200" y="250" text-anchor="middle" fill="#aab4dd" font-size="11">Front row: R V R. Back row: R R R.</text>
+ <text x="200" y="268" text-anchor="middle" fill="#aab4dd" font-size="11">V = vanguard, R = rear-guard</text>`,'Vanguard field diagram (original illustration)','board');
+}
+function boardYugioh(){
+ const mz=[0,1,2,3,4].map(i=>bx(74+i*52,70,46,58,'M'+(i+1))).join('');
+ const st=[0,1,2,3,4].map(i=>bx(74+i*52,134,46,58,'S/T')).join('');
+ return svg('0 0 400 270',`<rect width="400" height="270" rx="16" fill="#080c1f"/>
+ <text x="200" y="22" text-anchor="middle" fill="#aab4dd" font-size="12">Your side of the field</text>
+ ${bx(126,34,46,30,'EMZ','#f2c14e',10)}${bx(230,34,46,30,'EMZ','#f2c14e',10)}
+ ${bx(14,70,52,58,'Field')}${mz}${bx(338,70,50,58,'Grave')}
+ ${bx(14,134,52,58,'Extra Deck')}${st}${bx(338,134,50,58,'Deck')}
+ <text x="200" y="216" text-anchor="middle" fill="#aab4dd" font-size="11">Monsters go in the top row, Spells and Traps below.</text>
+ <text x="200" y="234" text-anchor="middle" fill="#aab4dd" font-size="11">EMZ = Extra Monster Zones, shared by both players.</text>
+ <text x="200" y="252" text-anchor="middle" fill="#aab4dd" font-size="11">Banished cards sit off to the side.</text>`,'Yu-Gi-Oh! field diagram (original illustration)','board');
+}
+function boardMagic(){
+ return svg('0 0 400 270',`<rect width="400" height="270" rx="16" fill="#080c1f"/>
+ <text x="200" y="22" text-anchor="middle" fill="#aab4dd" font-size="12">Your side of the table</text>
+ ${bx(14,34,372,64,'Battlefield: creatures, planeswalkers, enchantments','#f2c14e')}
+ ${bx(14,104,372,52,'Battlefield: your lands (tap them for mana)','#3b4a9c')}
+ ${bx(14,164,84,56,'Library')}${bx(106,164,84,56,'Hand')}${bx(198,164,84,56,'Graveyard')}${bx(290,164,96,56,'Exile')}
+ <text x="200" y="244" text-anchor="middle" fill="#aab4dd" font-size="11">Spells wait on the stack in the middle before they resolve.</text>
+ <text x="200" y="260" text-anchor="middle" fill="#aab4dd" font-size="11">Commander games add a command zone.</text>`,'Magic table diagram (original illustration)','board');
+}
+const BOARDS={vanguard:boardVanguard,yugioh:boardYugioh,magic:boardMagic};
+// x: {f:'vanguard'} board | {p:[name,color,motif]} portrait | {k:[name,color,motif]} crest | {m:[card names]} Magic card pictures | {img:'images/x.jpg'} optional real picture
+function figure(x){
+ if(!x)return'';
+ if(x.f&&BOARDS[x.f])return `<div class="fig wide">${BOARDS[x.f]()}</div>`;
+ if(x.m)return `<div class="mc">${x.m.map(n=>`<img loading="lazy" alt="${n}" title="${n}" src="https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=small" onerror="this.style.display='none'">`).join('')}</div><p class="muted cr">Card images from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.</p>`;
+ const a=x.p?portrait(...x.p):x.k?crest(...x.k):'';
+ const im=x.img?`<img class="photo" loading="lazy" alt="${(x.p||x.k||[''])[0]}" src="${x.img}" onerror="this.remove()">`:'';
+ return a?`<div class="fig ${x.p?'pt':'ct'}">${a}${im}</div>`:'';
+}
