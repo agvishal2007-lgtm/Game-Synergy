@@ -67,9 +67,43 @@ uno:{name:"Uno",blurb:"Friendships end here.",
  "Card types":[c("Number","0 to 9, just match it."),c("Skip","Next player loses their turn."),c("Reverse","Direction flips."),c("Draw Two","Next player draws 2 and is skipped."),c("Wild","Choose the color."),c("Wild Draw Four","Choose the color, they draw 4. Official rule: only if you have no card of the current color.")],
  "The Stack":[c("Can you stack +2s?","Not in the official rules. It's a house rule, so agree before you start.")],
  "Combos":[c("Two-player lockout","With two players, Skip and Reverse both give you another turn. Chain them and they never play.")]
+ }},
+yugioh:{name:"Yu-Gi-Oh!",blurb:"It's time to duel. Summon big, chain smart.",
+ tabs:{
+ "Learn":[
+  c("Level 1: How you win","Start at 8000 Life Points and bring your opponent to 0. Main deck is 40 to 60 cards, you start with 5 in hand, and you can add up to 15 cards in an Extra Deck."),
+  c("Level 2: Your turn","Draw, Standby, Main 1, Battle, Main 2, End. You can Normal Summon or Set one monster per turn, and that limit does not apply to Special Summons."),
+  c("Level 3: Tributes","Level 5 or 6 monsters need 1 Tribute. Level 7 or higher need 2. Tribute means sending your own monsters from the field to the graveyard."),
+  c("Level 4: Battle","Attack with a monster and compare ATK to their monster's ATK or DEF. The loser is destroyed, and ATK vs ATK also deals the difference as damage to its controller. With no monster on their side, you hit them directly."),
+  c("Level 5: Chains","Cards and effects can respond to each other in a chain. Learn Spell Speed and when to hold a trap or hand effect until the right moment.")],
+ "Card types":[
+  c("Normal and Effect monsters","Normal ones are just stats. Effect monsters add text that does something."),
+  c("Ritual","Summoned with a Ritual Spell plus the right Tributes."),
+  c("Fusion","Extra Deck. Combine the listed materials, usually with Polymerization."),
+  c("Synchro","Extra Deck. One Tuner plus other monsters, with Levels adding up to the Synchro's Level."),
+  c("Xyz","Extra Deck. Overlay two or more monsters of the same Level. Detach materials to use effects."),
+  c("Pendulum","Can sit in a Pendulum Zone for a scale effect, or be summoned as a monster."),
+  c("Link","Extra Deck. Has no DEF and points at zones. Link Rating is the number of materials needed."),
+  c("Spells","Normal, Quick-Play (playable on their turn if Set), Continuous, Equip, Field, Ritual."),
+  c("Traps","Normal, Continuous and Counter. Set them face-down, then flip on a later turn.")],
+ "The Stack":[
+  c("Chains: last in, first out","Chain Link 1 is the first card. Whatever is added after it resolves first, so the newest effect happens before the one you started with."),
+  c("Spell Speed","Speed 1: most monster effects and Normal Spells. Speed 2: Quick-Play Spells, Traps, quick effects. Speed 3: Counter Traps. You can only respond with equal or higher speed."),
+  c("Official rules","<a style='color:#f2c14e' href='https://www.yugioh-card.com/' target='_blank' rel='noopener'>Konami's official Yu-Gi-Oh! site</a>")],
+ "Combos":[
+  c("Easy: Tribute Summon","Summon a Level 4 on turn one. Next turn Tribute it for a Level 5 or 6 monster, bigger ATK than anything they have."),
+  c("Medium: Polymerization","Hold Polymerization with the right two monsters in hand. Both go away and you get a Fusion Monster from your Extra Deck that is usually much stronger."),
+  c("Nasty: Synchro math","A Level 3 Tuner plus a Level 4 monster gives you a Level 7 Synchro. If the monsters came from effects and not your Normal Summon, you still have your Normal Summon left.")],
+ "Top Deck":[
+  c("First deck","Pick a structure deck whose art you love. Play it as printed for ten duels before you start swapping cards."),
+  c("Beatdown","Big monsters, simple plan. Attack until they cannot keep up."),
+  c("Control","Traps and removal first. Win after they run out of answers."),
+  c("Combo","Chain several effects to build a board in one turn. Powerful, but needs practice.")],
+ "Legendary Moments":[
+  c("Exodia the Forbidden One","Get all five pieces in your hand at once and you win on the spot. It is the most famous win condition in the game.")]
  }}
 };
-const SOON=["Yu-Gi-Oh!","Bakugan","Future Card Buddyfight","One Piece Card Game","Disney Lorcana","Flesh and Blood"];
+const SOON=["Bakugan","Future Card Buddyfight","One Piece Card Game","Disney Lorcana","Flesh and Blood"];
 const COMBO={cards:["Exquisite Blood","Sanguine Bond"],steps:[
  {on:-1,me:20,them:20,say:"Both of these are on your battlefield. Right now nothing is happening."},
  {on:-1,me:21,them:20,say:"You gain 1 life from anything at all. That's the spark."},
