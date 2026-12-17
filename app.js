@@ -1,4 +1,9 @@
 const app=document.getElementById('app'),nav=document.getElementById('nav');
+function prefs(){try{return JSON.parse(localStorage.getItem('gs-prefs'))||{}}catch{return {}}}
+function applyPrefs(){const p=prefs(),c=document.documentElement.classList;c.toggle('calm',!!p.calm);c.remove('ts1','ts2');if(p.size==='large')c.add('ts1');if(p.size==='xl')c.add('ts2')}
+window.GS_PREFS={get:prefs,set(patch){const p={...prefs(),...patch};for(const k in p)if(p[k]===''||p[k]==null||p[k]===false)delete p[k];try{localStorage.setItem('gs-prefs',JSON.stringify(p))}catch{}applyPrefs();dispatchEvent(new CustomEvent('gs-auth'))},apply:applyPrefs};
+applyPrefs();
+
 const setAccent=c=>document.documentElement.style.setProperty('--accent',c);
 document.getElementById('mark').innerHTML=logoMark();
 const stats=k=>{let n=0;const t=GAMES[k].tabs;for(const v of Object.values(t))if(Array.isArray(v))n+=v.length;return[Object.keys(t).length,n]};
@@ -15,7 +20,7 @@ function setNav(){
 function home(){
  const keys=Object.keys(GAMES);
  setAccent(ALLC);
- app.innerHTML=`<div class="enter"><section class="hero"><p class="eyebrow">Fan-made guides</p><h1 class="grad">Every game. Every rule. Every combo.</h1><p class="muted lead">Pick a game and go from never played it to comboing people out.</p></section>
+ app.innerHTML=`<div class="enter"><section class="hero"><p class="eyebrow" id="eyebrow">Fan-made guides</p><h1 class="grad">Every game. Every rule. Every combo.</h1><p class="muted lead">Pick a game and go from never played it to comboing people out.</p></section>
  <h2>Pick your game</h2><div class="grid">${keys.map((k,i)=>{const[s,n]=stats(k);return `<a class="card gcard" href="#/${k}" style="--c:${GAMES[k].color};--i:${i}"><div class="gc-top">${gameIcon(k,56)}<span class="tag live">OPEN</span></div><h3>${GAMES[k].name}</h3><p class="muted">${GAMES[k].blurb}</p><p class="gmeta">${s} sections · ${n} cards</p></a>`}).join('')}
  ${SOON.map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
  <h2>I play X, teach me Y</h2><div class="card"><p>If you know Magic, Vanguard in one minute:</p><ol class="steps">
@@ -23,7 +28,7 @@ function home(){
  <li><b>Blocking with creatures</b> becomes <b>guarding with cards from your hand</b>.</li><li><b>The five colors</b> become <b>the six nations</b>.</li>
  <li><b>Combat tricks</b> become <b>trigger checks</b>, except the deck decides.</li></ol><p class="muted">More pairings unlock as games are added.</p></div>
  <h2>What just happened?</h2><div class="card"><span class="tag">COMING SOON</span><p>Type a situation from your game and get the ruling, with the actual rule cited.</p></div></div>`;
- document.title='Game Synergy';
+ document.title='Game Synergy';greet();
 }
 function combo(){
  const s=COMBO.steps[step];
@@ -55,6 +60,7 @@ function page(anim,focusKey){
 function route(){
  stop();step=0;const k=location.hash.slice(2),prev=game;
  if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||!keys.includes(tab))tab=keys[0];page(true)}
+ else if(['account','privacy','terms','settings'].includes(k.split('/')[0])){game='';tab=undefined;app.textContent='';setAccent(ALLC);dispatchEvent(new CustomEvent('gs-page',{detail:k}))}
  else{game='';tab=undefined;home()}
  setNav();scrollTo(0,0);
 }
@@ -83,4 +89,7 @@ app.addEventListener('submit',async e=>{
   const x=document.createElement('div');x.textContent=[d.name,d.type_line,f.oracle_text].filter(Boolean).join('\n\n');w.append(x);out.append(w);
  }catch{out.textContent="Couldn't reach card search. Check your connection."}
 });
+function greet(){const e=document.getElementById('eyebrow');if(!e)return;const n=(prefs().name||(window.GS_USER&&window.GS_USER.name)||'').trim().split(' ')[0];e.textContent=n?'Welcome back, '+n:'Fan-made guides'}
+addEventListener('gs-auth',greet);
+try{if(!location.hash.slice(2)&&prefs().start&&GAMES[prefs().start])location.replace('#/'+prefs().start)}catch{}
 addEventListener('hashchange',route);route();

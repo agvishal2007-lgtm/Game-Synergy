@@ -9,14 +9,18 @@
 </head>
 <body>
 <header class="brand">
+<a id="gear" class="gear" href="#/settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></a>
+<div id="account"></div>
 <a class="logo" href="#/" aria-label="Game Synergy home"><span id="mark"></span><span class="word"><span class="l1">GAME</span> <span class="l2">SYNERGY</span></span></a>
-<p class="tagline">Learn any card game. Beat anyone.</p>
+<p class="tagline">Learn any game. Beat anyone.</p>
 </header>
 <div class="navbar"><nav id="nav" aria-label="Switch game"></nav></div>
 <main id="app"></main>
-<footer>Game Synergy is a fan-made learning site. It is not affiliated with or endorsed by Wizards of the Coast, Bushiroad, Konami or Mattel. Game names, card names and characters belong to their owners. All icons and illustrations here are original drawings.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer><a href="#/settings">Settings</a> · <a href="#/privacy">Privacy Policy</a> · <a href="#/terms">Terms of Use</a> · Game Synergy is a fan-made learning site. It is not affiliated with or endorsed by Wizards of the Coast, Bushiroad, Konami or Mattel. Game names, card names and characters belong to their owners. All icons and illustrations here are original drawings.</footer>
 <script src="data.js"></script>
 <script src="art.js"></script>
 <script src="app.js"></script>
+<script type="module" src="auth.js"></script>
 </body>
 </html>
