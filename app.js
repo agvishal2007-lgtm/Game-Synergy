@@ -2,7 +2,7 @@ const app=document.getElementById('app'),nav=document.getElementById('nav');
 let game='',tab,step=0,timer=null;
 const stop=()=>{clearInterval(timer);timer=null};
 const idx=i=>`style="--i:${Math.min(i,12)}"`;
-const cards=l=>`<div class="grid">${l.map((x,i)=>`<div class="card" ${idx(i)}><h3>${x.t}</h3><p>${x.d}</p></div>`).join('')}</div>`;
+const cards=l=>`<div class="grid">${l.map((x,i)=>`<div class="card" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}</div>`).join('')}</div>`;
 // Game switcher: always visible, highlights where you are
 nav.innerHTML=`<a href="#/" data-k="">All games</a>`+Object.keys(GAMES).map(k=>`<a href="#/${k}" data-k="${k}" style="--c:${GAMES[k].color}">${GAMES[k].short}</a>`).join('');
 function setNav(){

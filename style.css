@@ -25,6 +25,8 @@ a.card{padding-left:22px}
 a.card:hover{transform:translateY(-3px);border-color:var(--c,var(--accent));box-shadow:0 10px 30px #0006;background:#1a2450}
 a.card:active{transform:translateY(0) scale(.99)}
 .card.dim{opacity:.7}
+.card ul{margin:6px 0 0;padding-left:20px}.card li{margin:4px 0}
+.tag.warn{background:#5a3b0a;color:#ffd48a}
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--line);margin-bottom:8px}
 .tag.live{background:var(--c,var(--accent));color:#0b1026}
 .tabs{display:flex;gap:8px;margin:20px 0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:3px;margin-left:-3px;margin-right:-3px}
