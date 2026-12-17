@@ -372,3 +372,27 @@ kbd{font:inherit;font-size:13px;font-weight:700;padding:1px 7px;border:1px solid
 @media(prefers-reduced-motion:reduce){.deck-btn,.ctile{transition:none}}
 .ctile.has-img .ct-g,.ctile.has-img .ct-p{visibility:hidden}
 .dv-art img{background:#0000}
+
+/* Season tabs inside a person card */
+.stabs{display:flex;gap:6px;margin:14px -2px 4px;padding:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stabs::-webkit-scrollbar{display:none}
+.stab{flex:none;min-height:38px;padding:7px 14px;border-radius:999px;font-weight:700;font-size:14px;color:var(--mut);background:var(--s2);border:1px solid var(--line);transition:background .15s,color .15s,border-color .15s,transform .15s}
+.stab:hover{color:var(--text);border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.stab[aria-selected="true"]{color:#0b1026;background:var(--accent);border-color:var(--acc-t);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 40%,transparent)}
+.spanel{padding-top:8px;animation:spIn .25s ease both}
+.spanel[hidden]{display:none}
+@keyframes spIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.spanel{animation:none}}
+
+/* Person cards: portrait beside the name, tabs under it */
+.card.person{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding-bottom:16px}
+.card.person .tag{grid-column:1/-1;justify-self:start}
+.card.person .fig{margin:0;grid-row:2/4}
+.card.person .fig.pt{width:84px}
+.card.person h3{margin:0;align-self:end;font-size:20px}
+.card.person>p{margin:0;align-self:start;font-size:14px;color:var(--mut)}
+.card.person .stabs,.card.person .spanel{grid-column:1/-1}
+.card.person .stabs{margin-top:16px;padding-bottom:6px;border-top:1px solid var(--line);padding-top:14px}
+.spanel>p{margin-top:6px}
+.spanel .deck-btn{margin-top:14px}
+@media (min-width:760px){.card.person{grid-column:span 1}}

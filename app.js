@@ -47,7 +47,8 @@ const stop=()=>{clearInterval(timer);timer=null};
 const idx=i=>`style="--i:${Math.min(i,12)}"`;
 const TL=['History','Generations'];
 const deckFor=t=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[];return L.find(d=>(d.from===t&&d.tab===tab)||(d.also||[]).includes(t))};
-const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>`<div class="card${x.x&&x.x.f?' span':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${deckFor(x.t)?`<button type="button" class="deck-btn" data-deck="${deckFor(x.t).id}">View decklist &rsaquo;</button>`:''}</div>`).join('')}</div>`;
+const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>`<div class="card${x.x&&x.x.f?' span':''}${x.s?' person':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${deckFor(x.t)&&!x.s?`<button type="button" class="deck-btn" data-deck="${deckFor(x.t).id}">View decklist &rsaquo;</button>`:''}${x.s?seasons(x.s):''}</div>`).join('')}</div>`;
+const seasons=s=>`<div class="stabs" role="tablist">${s.map((p,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${p.n}</button>`).join('')}</div>${s.map((p,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}>${p.t?`<p>${p.t}</p>`:''}${p.l?`<ul>${p.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${p.k&&deckFor(p.k)?`<button type="button" class="deck-btn" data-deck="${deckFor(p.k).id}">View decklist &rsaquo;</button>`:''}</div>`).join('')}`;
 // Game switcher: always visible, highlights where you are
 nav.innerHTML=`<a href="#/" data-k="" style="--c:${ALLC}">${gameIcon('all',30)}<span>All games</span></a>`+Object.keys(GAMES).map(k=>`<a href="#/${k}" data-k="${k}" style="--c:${GAMES[k].color}">${gameIcon(k,30)}<span>${GAMES[k].short}</span></a>`).join('');
 function setNav(){
@@ -102,6 +103,7 @@ function route(){
 }
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});return}
  if(b.dataset.deck){openDeck(b.dataset.deck);return}
  if(b.dataset.tab){stop();step=0;tab=b.dataset.tab;page(true,tab);return}
  const a=b.dataset.a,n=COMBO.steps.length;if(!a)return;
@@ -149,7 +151,7 @@ function searchIndex(){
  if(SIDX)return SIDX;const out=[];
  for(const k in GAMES){const g=GAMES[k];out.push({k,title:g.name,where:'Game',text:g.blurb});
   for(const tn in g.tabs){out.push({k,tab:tn,title:tn,where:g.short||g.name,text:''});const v=g.tabs[tn];
-   if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' '))})}}
+   if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' ')+' '+(c.s||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' '))})}}
  for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
  return SIDX=out}
 function runSearch(q){
