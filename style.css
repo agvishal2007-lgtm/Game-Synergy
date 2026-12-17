@@ -370,3 +370,5 @@ kbd{font:inherit;font-size:13px;font-weight:700;padding:1px 7px;border:1px solid
 .ctile.nf{opacity:.7}
 @media(max-width:560px){.dv-detail{gap:12px;padding:10px}.dv-art{flex-basis:96px;padding:4px}.dv-ph{font-size:12px}.ct-g.big{font-size:18px}.ct-p.big{font-size:12px}.dv-text h3{font-size:17px}.dv-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}}
 @media(prefers-reduced-motion:reduce){.deck-btn,.ctile{transition:none}}
+.ctile.has-img .ct-g,.ctile.has-img .ct-p{visibility:hidden}
+.dv-art img{background:#0000}

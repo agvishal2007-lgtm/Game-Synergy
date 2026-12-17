@@ -46,7 +46,7 @@ let game='',tab,step=0,timer=null,pendingTab=null;
 const stop=()=>{clearInterval(timer);timer=null};
 const idx=i=>`style="--i:${Math.min(i,12)}"`;
 const TL=['History','Generations'];
-const deckFor=t=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[];return L.find(d=>d.from===t||(d.also||[]).includes(t))};
+const deckFor=t=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[];return L.find(d=>(d.from===t&&d.tab===tab)||(d.also||[]).includes(t))};
 const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>`<div class="card${x.x&&x.x.f?' span':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${deckFor(x.t)?`<button type="button" class="deck-btn" data-deck="${deckFor(x.t).id}">View decklist &rsaquo;</button>`:''}</div>`).join('')}</div>`;
 // Game switcher: always visible, highlights where you are
 nav.innerHTML=`<a href="#/" data-k="" style="--c:${ALLC}">${gameIcon('all',30)}<span>All games</span></a>`+Object.keys(GAMES).map(k=>`<a href="#/${k}" data-k="${k}" style="--c:${GAMES[k].color}">${gameIcon(k,30)}<span>${GAMES[k].short}</span></a>`).join('');
@@ -205,6 +205,8 @@ function openHelp(){
 
 /* ---------- Deck viewer ---------- */
 const CARDC={};
+const ygoImg=n=>'images/ygo/'+String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.jpg';
+const vgImg=n=>'images/vg/'+String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.webp';
 const FRAMES={normal:'#c9a95a',effect:'#b8693a',ritual:'#4a78b4',fusion:'#7a3fa0',synchro:'#d8d8d8',xyz:'#2a2a33',link:'#1a5fa0',spell:'#1d9e74',trap:'#a5307f',token:'#8a8a8a',skill:'#6b6bb5',normal_pendulum:'#b58a3c',effect_pendulum:'#9a6a3a',ritual_pendulum:'#4a78b4',fusion_pendulum:'#7a3fa0',synchro_pendulum:'#9aa6b0',xyz_pendulum:'#2f3040'};
 const ck=(g,n)=>g+':'+String(n).toLowerCase();
 async function loadInfo(g,names){
@@ -228,7 +230,7 @@ async function loadInfo(g,names){
     const t=c.humanReadableCardType||c.type||'';
     const lv=c.linkval!=null?'Link '+c.linkval:c.level!=null?(/xyz/i.test(c.type)?'Rank ':'Level ')+c.level:'';
     const stat=c.atk!=null?'ATK '+c.atk+(c.def!=null?' / DEF '+c.def:''):'';
-    CARDC[ck(g,c.name)]={name:c.name,line:[t,c.attribute,c.race].filter(Boolean).join(' · '),cost:lv,text:c.desc,stat,extra:c.archetype||'',frame:c.frameType}}}
+    CARDC[ck(g,c.name)]={name:c.name,line:[t,c.attribute,c.race].filter(Boolean).join(' · '),cost:lv,text:c.desc,stat,extra:c.archetype||'',frame:c.frameType,small:ygoImg(c.name),big:ygoImg(c.name)}}}
  }
 }
 function tileFrame(g,d,info,meta){
@@ -257,19 +259,19 @@ function openDeck(id){
    const b=el('button','ctile');b.type='button';b.dataset.name=name;b.title=name;b.setAttribute('aria-label',cnt+' copies of '+name);
    b.style.setProperty('--fc',tileFrame(g,d,null,meta));
    const art=el('span','ct-art');
-   if(g==='vanguard'){art.append(el('span','ct-g','G'+meta.g));if(meta.p)art.append(el('span','ct-p',String(meta.p)))}
+   if(g==='vanguard'){art.append(el('span','ct-g','G'+meta.g));if(meta.p)art.append(el('span','ct-p',String(meta.p)));const im=el('img');im.alt='';im.loading='lazy';im.src=vgImg(name);im.addEventListener('load',()=>b.classList.add('has-img'));im.addEventListener('error',()=>im.remove());art.append(im)}
    b.append(art,el('span','ct-n',name),el('span','ct-c','×'+cnt));
    b.addEventListener('click',()=>showCard(b,cnt,name,meta));grid.append(b);tiles.push({b,name,art})});
   sec.append(grid);box.append(sec)});
- const src={magic:'Card pictures and text from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.',yugioh:'Card text from YGOPRODeck. Yu-Gi-Oh! is owned by Konami.',vanguard:'Card stats from the fan-run Cardfight!! Vanguard Wiki. Vanguard is owned by Bushiroad.'}[g];
+ const src={magic:'Card pictures and text from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.',yugioh:'Card pictures and text from YGOPRODeck, with pictures stored on this site. Yu-Gi-Oh! is owned by Konami.',vanguard:'Card pictures and stats from the fan-run Cardfight!! Vanguard Wiki, with pictures stored on this site. Vanguard is owned by Bushiroad.'}[g];
  box.append(el('p','muted cr',(d.note?d.note+' ':'')+src));
  let shown=null;
  function showCard(btn,cnt,name,meta){
   tiles.forEach(t=>t.b.removeAttribute('aria-pressed'));btn.setAttribute('aria-pressed','true');shown=name;
   const info=CARDC[ck(g,name)];detail.replaceChildren();
   const art=el('div','dv-art');art.style.setProperty('--fc',tileFrame(g,d,info,meta));
-  if(g==='magic'&&info&&info.big){const im=el('img');im.alt=name;im.src=info.big;im.addEventListener('error',()=>{im.remove();art.append(el('span','dv-ph',name))});art.append(im)}
-  else if(g==='vanguard'){art.append(el('span','ct-g big','Grade '+meta.g));if(meta.p)art.append(el('span','ct-p big',meta.p+' power'))}
+  if((g==='magic'||g==='yugioh')&&info&&info.big){const im=el('img');im.alt=name;im.src=info.big;im.addEventListener('error',()=>{im.remove();art.append(el('span','dv-ph',name))});art.append(im)}
+  else if(g==='vanguard'){const im=el('img');im.alt=name;im.src=vgImg(name);im.addEventListener('error',()=>{im.remove();art.append(el('span','ct-g big','Grade '+meta.g));if(meta.p)art.append(el('span','ct-p big',meta.p+' power'))});art.append(im)}
   else art.append(el('span','dv-ph',name));
   const txt=el('div','dv-text');txt.append(el('h3',null,name),el('p','dv-copies','×'+cnt+' in this deck'));
   if(g==='vanguard'){const bits=['Grade '+meta.g,meta.p?'Power '+meta.p:'',meta.s!=null&&meta.g<3?'Shield '+meta.s:'',meta.t?meta.t+' trigger':''].filter(Boolean);txt.append(el('p','dv-line',bits.join(' · ')));if(meta.n)txt.append(el('p',null,meta.n));else txt.append(el('p','muted','No skill. It is all about its stats.'))}
@@ -282,8 +284,8 @@ function openDeck(id){
    status.textContent='';
    tiles.forEach(t=>{const info=CARDC[ck(g,t.name)];if(!info){t.b.classList.add('nf');return}
     t.b.style.setProperty('--fc',tileFrame(g,d,info));
-    if(g==='magic'&&info.small){const im=el('img');im.alt='';im.loading='lazy';im.src=info.small;im.addEventListener('error',()=>im.remove());t.art.append(im);t.b.classList.add('has-img')}
-    else if(g==='yugioh'){t.art.append(el('span','ct-l',info.cost||''))}});
+    if((g==='magic'||g==='yugioh')&&info.small){const im=el('img');im.alt='';im.loading='lazy';im.src=info.small;im.addEventListener('error',()=>im.remove());t.art.append(im);t.b.classList.add('has-img')}
+    });
    if(shown){const t=tiles.find(x=>x.name===shown);if(t)t.b.click()}
   }).catch(()=>{status.dataset.fail='1';status.textContent='Card pictures and text could not load. You may be offline. The decklist still works.'});
  }
