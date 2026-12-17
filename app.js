@@ -240,11 +240,12 @@ function openDeck(id){
  const g=game,d=((typeof DECKS!=='undefined'&&DECKS[g])||[]).find(x=>x.id===id);if(!d)return;
  const{box}=openOverlay();box.classList.add('deck');
  const names=d.groups.flatMap(x=>x[1].map(c=>c[1]));
- const total=d.groups.filter(x=>x[0]!=='Extra Deck').reduce((a,x)=>a+x[1].reduce((y,c)=>y+c[0],0),0);
- const extra=d.groups.filter(x=>x[0]==='Extra Deck').reduce((a,x)=>a+x[1].reduce((y,c)=>y+c[0],0),0);
+ const SIDE=['Extra Deck','Ride deck'],sideG=d.groups.filter(x=>SIDE.includes(x[0]));
+ const total=d.groups.filter(x=>!SIDE.includes(x[0])).reduce((a,x)=>a+x[1].reduce((y,c)=>y+c[0],0),0);
+ const extra=sideG.reduce((a,x)=>a+x[1].reduce((y,c)=>y+c[0],0),0),sideLbl=sideG.length&&sideG[0][0]==='Ride deck'?'ride':'Extra';
  const diff=new Set(names).size;
  const head=el('div','dv-head');head.append(el('h2',null,d.name));
- const chips=el('div','chips');[d.tag,total+' cards'+(extra?' + '+extra+' Extra':''),diff+' different'].forEach(t=>chips.append(el('span','chip',t)));head.append(chips);
+ const chips=el('div','chips');[d.tag,total+' cards'+(extra?' + '+extra+' '+sideLbl:''),diff+' different'].forEach(t=>chips.append(el('span','chip',t)));head.append(chips);
  const cp=el('button','btn dv-copy','Copy list');cp.type='button';
  cp.addEventListener('click',async()=>{const txt=d.groups.map(x=>x[0]+'\n'+x[1].map(c=>c[0]+' '+c[1]).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);cp.textContent='Copied';}catch{cp.textContent='Could not copy'}setTimeout(()=>cp.textContent='Copy list',1800)});
  head.append(cp);box.append(head);
