@@ -362,7 +362,7 @@ function optRow(legend,options,current,pick,explain,note){
  return h('div',{class:'group'},h('h3',{},legend),row,say2,note||null)}
 const ACC=[['','Game colors','conic-gradient(#ff9f43,#4cc9f0,#ff5a5f,#a78bfa,#ff9f43)'],['#3ddc97','Green','#3ddc97'],['#4cc9f0','Blue','#4cc9f0'],['#ff9f43','Orange','#ff9f43'],['#ff5a5f','Red','#ff5a5f'],['#a78bfa','Purple','#a78bfa'],['#ff7eb6','Rose','#ff7eb6'],['#ffd166','Amber','#ffd166']];
 const BGS=[['','Midnight navy','#0b1026'],['ink','Ink black','#07080d'],['pine','Pine','#0a1a16'],['warm','Warm','#17110d'],['lavender','Lavender','#14102a']];
-const GAMEOPTS=[['','All games'],['magic','Magic'],['vanguard','Vanguard'],['uno','Uno'],['yugioh','Yu-Gi-Oh!']];
+const GAMEOPTS=[['','All games'],['magic','Magic'],['vanguard','Vanguard'],['uno','Uno'],['yugioh','Yu-Gi-Oh!'],['bakugan','Bakugan']];
 
 /* ---------- Account and sync ---------- */
 function accountSection(){
@@ -459,7 +459,7 @@ function appearanceSection(){
  const saved=h('p',{class:'ok',role:'status'});
  const form=h('form',{class:'inline-form',novalidate:true},nm,h('div',{class:'row'},h('button',{type:'submit',class:'btn'},'Save name'),h('button',{type:'button',class:'btn',onclick:()=>{nm.value='';P().set({name:''});saved.textContent='Back to your account name.'}},'Clear name')),saved);
  form.addEventListener('submit',e=>{e.preventDefault();P().set({name:nm.value.trim()});saved.textContent=nm.value.trim()?'Saved. The home page will greet you as '+nm.value.trim()+'.':'Back to your account name.'});
- const accExplain={'':'Each game keeps its own color: Magic orange, Vanguard blue, Uno red, Yu-Gi-Oh! purple.'};
+ const accExplain={'':'Each game keeps its own color: Magic orange, Vanguard blue, Uno red, Yu-Gi-Oh! purple, Bakugan pink.'};
  ACC.slice(1).forEach(([v])=>accExplain[v]='One color for buttons, links and selected tabs on every page.');
  return h('div',{class:'account-stack'},
   h('h2',{},'Appearance'),

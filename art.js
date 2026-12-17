@@ -65,7 +65,20 @@ function boardMagic(){
  <text x="200" y="244" text-anchor="middle" fill="#aab4dd" font-size="11">Spells wait on the stack in the middle before they resolve.</text>
  <text x="200" y="260" text-anchor="middle" fill="#aab4dd" font-size="11">Commander games add a command zone.</text>`,'Magic table diagram (original illustration)','board');
 }
-const BOARDS={vanguard:boardVanguard,yugioh:boardYugioh,magic:boardMagic};
+function boardBakugan(){
+ const gate=(x,c,l)=>`<rect x="${x}" y="46" width="86" height="86" rx="10" fill="#1b255a" stroke="${c}" stroke-width="3"/><rect x="${x+30}" y="76" width="26" height="26" rx="5" fill="${c}" fill-opacity=".35"/><text x="${x+43}" y="124" text-anchor="middle" fill="#eef1ff" font-size="11" font-weight="700">${l}</text>`;
+ const ball=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="#eef1ff" stroke-width="2"/><path d="M${x-12} ${y-3} Q${x} ${y-11} ${x+12} ${y-3}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+ return svg('0 0 400 270',`<rect width="400" height="270" rx="16" fill="#080c1f"/>
+ <text x="200" y="22" text-anchor="middle" fill="#aab4dd" font-size="12">The play surface</text>
+ ${gate(22,'#f2c14e','Gold Gate')}${gate(157,'#cbd5e1','Silver Gate')}${gate(292,'#c2773a','Bronze Gate')}
+ ${ball(53,89,'#22c55e')}${ball(187,86,'#ef4444')}${ball(214,94,'#3b82f6')}
+ <path d="M335 148 Q346 142 335 136" fill="none" stroke="#aab4dd" stroke-width="2" stroke-dasharray="4 4"/>${ball(335,162,'#facc15')}
+ <text x="200" y="196" text-anchor="middle" fill="#aab4dd" font-size="11">Two opposing Bakugan on one Gate Card start a battle.</text>
+ <text x="200" y="214" text-anchor="middle" fill="#aab4dd" font-size="11">Highest G-Power wins the Gate Card.</text>
+ <text x="200" y="232" text-anchor="middle" fill="#aab4dd" font-size="11">A Bakugan that does not stand is a miss.</text>
+ <text x="200" y="250" text-anchor="middle" fill="#aab4dd" font-size="11">First to capture three Gate Cards wins.</text>`,'Bakugan play surface diagram (original illustration)','board');
+}
+const BOARDS={vanguard:boardVanguard,yugioh:boardYugioh,magic:boardMagic,bakugan:boardBakugan};
 // x: {f:'vanguard'} board | {p:[name,color,motif]} portrait | {k:[name,color,motif]} crest | {m:[card names]} Magic card pictures | {img:'images/x.jpg'} optional real picture
 function figure(x){
  if(!x)return'';
@@ -82,6 +95,7 @@ const GLYPH={
  vanguard:c=>`<path d="M24 6 L39 11 V24 Q39 36 24 43 Q9 36 9 24 V11Z" fill="#fff" fill-opacity=".96"/><circle cx="24" cy="23" r="8" fill="none" stroke="${c}" stroke-width="3.2"/><circle cx="24" cy="23" r="2.6" fill="${c}"/>`,
  uno:c=>`<g transform="rotate(-14 24 24)"><rect x="12" y="8" width="22" height="31" rx="4.5" fill="#fff" fill-opacity=".55"/></g><g transform="rotate(10 24 24)"><rect x="14" y="8" width="22" height="31" rx="4.5" fill="#fff"/><ellipse cx="25" cy="23.5" rx="6" ry="10" transform="rotate(30 25 23.5)" fill="${c}"/></g>`,
  yugioh:c=>`<path d="M24 6 L43 39 H5Z" fill="#fff" fill-opacity=".96" stroke-linejoin="round"/><path d="M13.5 31 Q24 21 34.5 31 Q24 40.5 13.5 31Z" fill="${c}"/><circle cx="24" cy="31" r="3.6" fill="#fff"/>`,
+ bakugan:c=>`<circle cx="24" cy="24" r="14" fill="#fff" fill-opacity=".96"/><path d="M10.5 22 Q24 12 37.5 22" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M12 30 Q24 38 36 30" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="3.4" fill="${c}"/>`,
  all:c=>`<rect x="9" y="9" width="13" height="13" rx="3.5" fill="#fff"/><rect x="26" y="9" width="13" height="13" rx="3.5" fill="#fff" fill-opacity=".7"/><rect x="9" y="26" width="13" height="13" rx="3.5" fill="#fff" fill-opacity=".7"/><rect x="26" y="26" width="13" height="13" rx="3.5" fill="#fff"/>`,
  soon:c=>`<circle cx="14" cy="24" r="3.4" fill="#aab4dd"/><circle cx="24" cy="24" r="3.4" fill="#aab4dd"/><circle cx="34" cy="24" r="3.4" fill="#aab4dd"/>`
 };
@@ -89,6 +103,6 @@ function gameIcon(key,px=32){
  const col=key=='all'?ALLC:key=='soon'?'#2b376f':GAMES[key].color,id='i'+(++_gid);
  return `<svg class="gi" width="${px}" height="${px}" viewBox="0 0 48 48" role="img" aria-label="${key} icon (original illustration)" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b1026" stop-opacity=".55"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="${col}"/><rect width="48" height="48" rx="13" fill="url(#${id})"/>${GLYPH[key](col)}</svg>`;
 }
-const TABM={Learn:'book',Rules:'gear','Card types':'book',Board:'star',Field:'star',Generations:'moon',History:'moon',Lore:'eye',Characters:'crown',Teams:'star',Clans:'wing',Nations:'wing',Decks:'blade','Anime Decks':'bolt','Famous Decks':'flame',Colors:'drop','The Stack':'gear',Combos:'bolt',Cards:'eye','Top Deck':'flame','Legendary Moments':'crown',Strategy:'blade','House Rules':'gear',Variants:'star'};
+const TABM={Learn:'book',Rules:'gear','Card types':'book',Board:'star',Field:'star',Generations:'moon',History:'moon',Lore:'eye',Characters:'crown',Teams:'star',Attributes:'drop','Gate Cards':'star','Ability Cards':'bolt','Traps and Gear':'gear',Brawlers:'crown',Clans:'wing',Nations:'wing',Decks:'blade','Anime Decks':'bolt','Famous Decks':'flame',Colors:'drop','The Stack':'gear',Combos:'bolt',Cards:'eye','Top Deck':'flame','Legendary Moments':'crown',Strategy:'blade','House Rules':'gear',Variants:'star'};
 const tabIcon=n=>`<svg viewBox="0 0 120 120" width="18" height="18" aria-hidden="true">${mot(TABM[n]||'star','currentColor')}</svg>`;
 const logoMark=()=>`<svg class="mark" viewBox="0 0 80 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${[['#ff9f43',-30,16],['#4cc9f0',-10,6],['#ff5a5f',10,6],['#a78bfa',30,16]].map(([c,r,y])=>`<g transform="rotate(${r} 40 62)"><rect x="28" y="${y-6}" width="24" height="38" rx="5" fill="${c}" stroke="#0b1026" stroke-width="2"/></g>`).join('')}</svg>`;
