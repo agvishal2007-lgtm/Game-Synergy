@@ -76,7 +76,17 @@ magic:[
  note:'A learning list from memory, not a copy of one tournament list. Check a deck database before building it for real. Card pictures and text load live from Scryfall.',
  groups:[['Elves',[[4,'Llanowar Elves'],[4,'Elvish Mystic'],[4,'Fyndhorn Elves'],[4,'Heritage Druid'],[4,'Nettle Sentinel'],[4,'Elvish Archdruid'],[4,'Elvish Visionary'],[4,'Wirewood Symbiote'],[2,'Craterhoof Behemoth']]],
   ['Spells',[[4,'Glimpse of Nature'],[4,'Green Sun\'s Zenith']]],
-  ['Lands',[[18,'Forest']]]]}
+  ['Lands',[[18,'Forest']]]]},
+{id:'krenko-commander',name:'Krenko, Mob Boss (Commander)',tab:'Decks',from:'Krenko, Mob Boss (Commander)',tag:'Commander',key:['Krenko, Mob Boss','Goblin Chieftain','Impact Tremors'],
+ note:'A learning list built from memory for the Commander format: one commander plus 99 other cards, no card twice except basic lands, all red. I checked every card on Scryfall for red color identity and Commander legality, but not for power level or price. Check the current banned list before you build it. Card pictures and text load live from Scryfall.',
+ groups:[['Commander',[[1,'Krenko, Mob Boss']]],
+  ['Goblins',[[1,'Goblin Chieftain'],[1,'Goblin Warchief'],[1,'Goblin Matron'],[1,'Goblin Recruiter'],[1,'Goblin Ringleader'],[1,'Goblin Piledriver'],[1,'Goblin Rabblemaster'],[1,'Goblin Trashmaster'],[1,'Goblin Chainwhirler'],[1,'Goblin Instigator'],[1,'Mogg War Marshal'],[1,'Siege-Gang Commander'],[1,'Skirk Prospector'],[1,'Legion Warboss'],[1,'Goblin Bushwhacker'],[1,'Goblin Sharpshooter'],[1,'Goblin Cratermaker'],[1,'Goblin King'],[1,'Hobgoblin Bandit Lord'],[1,'Beetleback Chief'],[1,'Mogg Fanatic'],[1,'Battle Cry Goblin']]],
+  ['Token makers',[[1,'Dragon Fodder'],[1,'Hordeling Outburst'],[1,'Krenko\'s Command'],[1,'Goblin Offensive']]],
+  ['Engines and finishers',[[1,'Impact Tremors'],[1,'Purphoros, God of the Forge'],[1,'Goblin Bombardment'],[1,'Skullclamp'],[1,'Torbran, Thane of Red Fell'],[1,'Furnace of Rath'],[1,'Warstorm Surge'],[1,'Lightning Greaves'],[1,'Swiftfoot Boots'],[1,'Inferno Titan'],[1,'Terror of the Peaks'],[1,'Thundermaw Hellkite'],[1,'Zealous Conscripts']]],
+  ['Ramp',[[1,'Sol Ring'],[1,'Arcane Signet'],[1,'Mind Stone'],[1,'Thought Vessel'],[1,'Fire Diamond'],[1,'Wayfarer\'s Bauble'],[1,'Commander\'s Sphere']]],
+  ['Card flow',[[1,'Reckless Impulse'],[1,'Light Up the Stage'],[1,'Wheel of Fortune'],[1,'Jeska\'s Will'],[1,'Tormenting Voice'],[1,'Thrill of Possibility'],[1,'Big Score']]],
+  ['Removal and sweepers',[[1,'Lightning Bolt'],[1,'Chain Lightning'],[1,'Blasphemous Act'],[1,'Anger of the Gods'],[1,'Fiery Confluence'],[1,'Burn Down the House'],[1,'Abrade'],[1,'Chaos Warp'],[1,'Vandalblast'],[1,'Searing Spear'],[1,'Starstorm']]],
+  ['Lands',[[1,'Command Tower'],[1,'Rogue\'s Passage'],[1,'Castle Embereth'],[1,'Myriad Landscape'],[31,'Mountain']]]]},
 ],
 yugioh:[
 {id:'dark-magician',name:'Dark Magician',tab:'Decks',from:'Dark Magician',also:['Yugi, Battle City','Yugi Mutou'],tag:'Spellcasters',key:['Dark Magician','Dark Magician Girl','Magic Cylinder'],
