@@ -31,13 +31,10 @@ window.GS_PREFS={get:prefs,apply:applyPrefs,clean,
  replace(o,t){store(clean(o),t||0);applyPrefs();dispatchEvent(new CustomEvent('gs-auth'))}};
 applyPrefs();
 
-/* Top bar quick buttons: Text size, Less motion and Light/Dark mode, kept in step with Settings. */
-{const tt=document.getElementById('tb-text'),tc=document.getElementById('tb-calm'),tm=document.getElementById('tb-theme');
- const paintBar=()=>{const p=prefs();tc.setAttribute('aria-pressed',p.calm?'true':'false');tt.dataset.size=p.size||'';
-  const n={large:'Large',xl:'Extra large'}[p.size]||'Normal';tt.title='Text size: '+n+'. Press to change.';tt.setAttribute('aria-label','Text size: '+n+'. Press to change.');
-  const light=effTheme(p)==='light',go=light?'Switch to dark mode':'Switch to light mode';tm.title=go;tm.setAttribute('aria-label',go);tm.querySelector('.tb-t').textContent=light?'Dark mode':'Light mode'};
- tt.addEventListener('click',()=>{const o=['','large','xl'];const n=o[(o.indexOf(prefs().size||'')+1)%3];GS_PREFS.set({size:n||undefined})});
- tc.addEventListener('click',()=>GS_PREFS.set({calm:!prefs().calm}));
+/* Top bar: the Light/Dark button, kept in step with Settings. */
+{const tm=document.getElementById('tb-theme');
+ const paintBar=()=>{const light=effTheme(prefs())==='light',go=light?'Switch to dark mode':'Switch to light mode';
+  tm.title=go;tm.setAttribute('aria-label',go);tm.querySelector('.tb-t').textContent=light?'Dark mode':'Light mode'};
  tm.addEventListener('click',()=>GS_PREFS.set({theme:effTheme(prefs())==='light'?'':'light'}));
  LQ.addEventListener&&LQ.addEventListener('change',()=>{applyPrefs();paintBar()});
  addEventListener('gs-auth',paintBar);paintBar()}

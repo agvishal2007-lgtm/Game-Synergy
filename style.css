@@ -291,8 +291,6 @@ html[data-bg=lavender]{--bg:#14102a;--panel:#1e1a3e;--line:#3a3478}
 .tb-btn:hover{background:var(--s2);border-color:var(--accent);color:var(--acc-t)}
 .tb-btn svg{flex:none}
 .tb-btn[aria-pressed=true]{border-color:var(--accent);color:var(--acc-t);background:color-mix(in srgb,var(--accent) 16%,var(--s1))}
-.tb-a{font-weight:800;font-size:17px;line-height:1}.tb-a small{font-size:11px}
-.tb-btn[data-size=large] .tb-a,.tb-btn[data-size=xl] .tb-a{color:var(--acc-t)}
 .tb-sun,.tb-moon{display:none}
 html:not([data-theme=light]) .tb-sun{display:inline-flex}
 html[data-theme=light] .tb-moon{display:inline-flex}
