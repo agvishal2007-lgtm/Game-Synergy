@@ -12,15 +12,15 @@ main{width:100%;max-width:1040px;margin:auto;padding:8px 18px 40px;flex:1}
 .tagline{margin:12px 0 0;color:var(--mut);font-size:15px;letter-spacing:.04em}
 /* account */
 .brand{position:relative}
-#account{position:absolute;top:14px;right:16px;z-index:12;display:flex;align-items:center;gap:8px}
+#account{position:relative;z-index:12;display:flex;align-items:center;gap:8px}
 .signin{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px;border-radius:99px;background:#121a3d;border:1px solid var(--line);color:var(--text);font-size:14px}
 .signin:hover{background:#18214a;border-color:var(--accent)}
 .me{position:relative}
-.avatar{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;overflow:hidden;border:2px solid var(--accent);background:#18214a;font-weight:800;color:var(--text)}
+.avatar{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;overflow:hidden;border:0;background:#18214a;font-weight:800;color:var(--text)}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .menu{position:absolute;right:0;top:52px;width:min(290px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 14px 38px #000a;text-align:left;animation:rise .2s var(--ease)}
 .menu-head{display:flex;align-items:center;gap:12px;padding:8px 8px 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
-.menu-pic{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#18214a;border:2px solid var(--accent);font-weight:800}
+.menu-pic{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#18214a;border:0;font-weight:800}
 .menu-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .menu-who{min-width:0}
 .menu-who strong{display:block;line-height:1.25;overflow-wrap:anywhere}
@@ -215,9 +215,6 @@ footer a{color:inherit}
 .tiny{margin:12px 0 0;color:var(--mut);font-size:14px}.tiny a{color:var(--mut)}.page-narrow a{color:var(--accent)}
 
 /* settings */
-.gear{position:absolute;top:14px;left:16px;z-index:12;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#121a3d;border:1px solid var(--line);color:var(--text)}
-.gear:hover{border-color:var(--accent);color:var(--accent)}
-.gear svg{transition:transform .4s var(--ease)}.gear:hover svg{transform:rotate(60deg)}
 .page-narrow.settings-page{max-width:720px}
 .ctr-left{text-align:left;margin:6px 0 0;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--accent);font-weight:800}
 .settings-index{list-style:none;margin:18px 0;padding:0;display:grid;gap:10px}
@@ -285,3 +282,14 @@ html[data-bg=ink]{--bg:#07080d;--panel:#12141c;--line:#2a2f3f}
 html[data-bg=pine]{--bg:#0a1a16;--panel:#10261f;--line:#25493c}
 html[data-bg=warm]{--bg:#17110d;--panel:#241a14;--line:#4a3527}
 html[data-bg=lavender]{--bg:#14102a;--panel:#1e1a3e;--line:#3a3478}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-30px -18px 22px;padding:10px 16px;background:color-mix(in srgb,#0b1030 70%,transparent);border-bottom:1px solid #2b376f88;text-align:left}
+.tb-left{display:flex;align-items:center;gap:8px;min-width:0}
+.tb-btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px;border-radius:99px;background:#121a3d;border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease)}
+.tb-btn:hover{background:#18214a;border-color:var(--accent);color:var(--accent)}
+.tb-btn svg{flex:none}
+.tb-btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,#121a3d)}
+.tb-a{font-weight:800;font-size:17px;line-height:1}.tb-a small{font-size:11px}
+.tb-btn[data-size=large] .tb-a{color:var(--accent)}.tb-btn[data-size=xl] .tb-a{color:var(--accent);text-shadow:0 0 8px var(--accent)}
+@media (max-width:620px){.tb-btn .tb-t{display:none}.tb-btn{padding:6px 11px}}

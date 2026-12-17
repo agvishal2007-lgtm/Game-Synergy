@@ -28,6 +28,14 @@ window.GS_PREFS={get:prefs,apply:applyPrefs,clean,
  replace(o,t){store(clean(o),t||0);applyPrefs();dispatchEvent(new CustomEvent('gs-auth'))}};
 applyPrefs();
 
+/* Top bar quick buttons: Text size and Calm, kept in step with Settings. */
+{const tt=document.getElementById('tb-text'),tc=document.getElementById('tb-calm');
+ const paintBar=()=>{const p=prefs();tc.setAttribute('aria-pressed',p.calm?'true':'false');tt.dataset.size=p.size||'';
+  const n={large:'Large',xl:'Extra large'}[p.size]||'Normal';tt.title='Text size: '+n+'. Press to change.';tt.setAttribute('aria-label','Text size: '+n+'. Press to change.')};
+ tt.addEventListener('click',()=>{const o=['','large','xl'];const n=o[(o.indexOf(prefs().size||'')+1)%3];GS_PREFS.set({size:n||undefined})});
+ tc.addEventListener('click',()=>GS_PREFS.set({calm:!prefs().calm}));
+ addEventListener('gs-auth',paintBar);paintBar()}
+
 const setAccent=c=>{cur=c;document.documentElement.style.setProperty('--accent',prefs().accent||c)};
 document.getElementById('mark').innerHTML=logoMark();
 const stats=k=>{let n=0;const t=GAMES[k].tabs;for(const v of Object.values(t))if(Array.isArray(v))n+=v.length;return[Object.keys(t).length,n]};
