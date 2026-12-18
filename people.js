@@ -167,3 +167,5 @@ const PNICK={vanguard:{kenji:'Koutei'},yugioh:{zane:'Kaiser',shark:'Reginald Kas
  bakugan:{spectra:'Keith Fermin',barodius:'Mag Mel'},buddyfight:{rouga:'Wolf',kuguru:'The Library',yuga:'Ace of Games',subaru:'Ace of Study',masato:'Ace of Sports',ranma:'Vile Ranma',ikazuchi:'Bolt Fuchigami'}};
 for(const k in VILLAINS)for(const v of VILLAINS[k]){if(v.who)(PWHO[k]=PWHO[k]||{})[v.id]=v.who;if(v.nick)(PNICK[k]=PNICK[k]||{})[v.id]=v.nick}
 for(const [M,f] of [[PWHO,'who'],[PNICK,'nick']])for(const k in M)for(const p of PEOPLE[k].list)if(M[k][p.id])p[f]=M[k][p.id];
+// Buddies and partner Bakugan from the wikis, for everyone who had none listed.
+if(typeof XP!=='undefined')for(const k in XP)for(const p of PEOPLE[k].list)if(XP[k][p.id]&&!p.partner.length)p.partner=XP[k][p.id];
