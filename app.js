@@ -102,18 +102,32 @@ function paintCombo(){
 /* ---- Character dex and profile pages ---- */
 let pq='',pf='';
 const MVIL=['Nicol Bolas, Planeswalker','Tezzeret the Seeker','Ob Nixilis Reignited'];
+// Which group each character sits in. Anyone not listed is a friend; villains are tagged in the data.
+const PGROUP={vanguard:{h:['aichi','chrono'],r:['kai','kenji']},yugioh:{h:['yugi','jaden','yusei','yuma','yuya','yusaku'],r:['kaiba']},bakugan:{h:['dan'],r:[]},buddyfight:{h:['gao','yuga'],r:['tasuku','noboru','gaito','kanata']}};
+const isVil=p=>p.role==='Villain'||MVIL.includes(p.name);
+const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||PGROUP[k].h.includes(p.id)?'Heroes':PGROUP[k].r.includes(p.id)?'Rivals':'Friends';
+const PORDER=['Heroes','Planeswalkers','Friends','Rivals','Villains'];
+if(typeof PEOPLE!=='undefined')for(const k in PEOPLE)PEOPLE[k].list.sort((a,b)=>PORDER.indexOf(pgroup(k,a))-PORDER.indexOf(pgroup(k,b)));
+// Profile links: sort each one into friends, rivals or villains.
+const ALLY=/friend|team|classmate|helped|boss|right hand|worked|served|servant|master|part of her|pushed|former|father|his son/i;
+function relGroup(p,r,l){
+ if(isVil(p)){if(isVil(r))return /enemy|rival|bigger threat|opponent/i.test(l)||l==='Villain'?'Rivals and enemies':'Allies';return ALLY.test(l)?'Allies':'Rivals and enemies'}
+ if(/villain|enemy|corrupted/i.test(l))return 'Villains';
+ if(/rival/i.test(l))return 'Rivals';
+ return isVil(r)&&!ALLY.test(l)?'Villains':'Friends'}
 const pthumb=p=>p.x&&p.x.img?`<img alt="" loading="lazy" src="${p.x.img}">`:(p.x&&p.x.p?portrait(...p.x.p):'');
 function people(){
- const P=PEOPLE[game],roles=[...new Set([...P.list.map(p=>p.role),game==='magic'?'Villain':''].filter(Boolean))];
+ const P=PEOPLE[game],groups=PORDER.map(n=>[n,P.list.filter(p=>pgroup(game,p)===n)]).filter(x=>x[1].length),roles=game==='magic'?[...new Set([...P.list.map(p=>p.role),'Villains'].filter(Boolean))]:groups.map(x=>x[0]);let ci=0;
  return `${P.intro.length?cards(P.intro):''}<div class="pbar"><label class="inp psearch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Search ${P.tab.toLowerCase()}…" aria-label="Search ${P.tab.toLowerCase()}" autocomplete="off" value="${pq.replace(/"/g,'&quot;')}"></label>
  ${roles.length>1?`<div class="pchips" role="group" aria-label="Filter">${['',...roles].map(r=>`<button type="button" class="pchip" data-pf="${r}" aria-pressed="${pf===r}">${r||'All'}</button>`).join('')}</div>`:''}</div>
  <p class="muted pcount" id="pcount" role="status"></p>
- <div class="pgrid">${P.list.map((p,i)=>`<a class="card pcard" href="#/${game}/c/${p.id}" data-r="${p.role||''}"${MVIL.includes(p.name)?' data-v="1"':''} data-n="${(p.name+' '+p.sub+' '+p.team+' '+p.role+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}" ${idx(i)}><div class="pimg">${pthumb(p)}</div>${isFav('c:'+game+':'+p.id)?`<span class="pfav" title="Favorite" aria-label="Favorite">\u2605</span>`:''}${p.role?`<span class="tag">${p.role}</span>`:''}<h3>${p.name}</h3>${p.sub?`<p class="muted">${p.sub}</p>`:''}<span class="pmore">Open profile &rsaquo;</span></a>`).join('')}</div>
+ ${groups.map(([n,L])=>`<section class="pgroup"><h2>${n} <small>${L.length}</small></h2><div class="pgrid">${L.map(p=>`<a class="card pcard" href="#/${game}/c/${p.id}" data-r="${p.role||''}" data-g="${n}" data-n="${(p.name+' '+p.sub+' '+p.team+' '+p.role+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}" ${idx(ci++)}><div class="pimg">${pthumb(p)}</div>${isFav('c:'+game+':'+p.id)?`<span class="pfav" title="Favorite" aria-label="Favorite">\u2605</span>`:''}${p.role?`<span class="tag">${p.role}</span>`:''}<h3>${p.name}</h3>${p.sub?`<p class="muted">${p.sub}</p>`:''}<span class="pmore">Open profile &rsaquo;</span></a>`).join('')}</div></section>`).join('')}
  ${P.notes.length?`<h2 class="psrc">Sources</h2>${cards(P.notes)}`:''}`}
 function filterPeople(){
- const g=app.querySelector('.pgrid');if(!g)return;const w=pq.toLowerCase().split(/\s+/).filter(Boolean);let n=0;
- g.querySelectorAll('.pcard').forEach(c=>{const ok=(!pf||c.dataset.r===pf||(pf==='Villain'&&c.dataset.v))&&w.every(x=>c.dataset.n.includes(x));c.hidden=!ok;if(ok)n++});
- const pc=document.getElementById('pcount');if(pc)pc.textContent=n===g.children.length?'':n?`Showing ${n} of ${g.children.length}`:'Nobody matches. Try a shorter word or pick All.';
+ const C=[...app.querySelectorAll('.pcard')];if(!C.length)return;const w=pq.toLowerCase().split(/\s+/).filter(Boolean);let n=0;
+ C.forEach(c=>{const ok=(!pf||c.dataset.r===pf||c.dataset.g===pf)&&w.every(x=>c.dataset.n.includes(x));c.hidden=!ok;if(ok)n++});
+ app.querySelectorAll('.pgroup').forEach(s=>{s.hidden=!s.querySelector('.pcard:not([hidden])')});
+ const pc=document.getElementById('pcount');if(pc)pc.textContent=n===C.length?'':n?`Showing ${n} of ${C.length}`:'Nobody matches. Try a shorter word or pick All.';
  app.querySelectorAll('.pchip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pf===pf)))}
 const pdecks=(k,p)=>{const L=(typeof DECKS!=='undefined'&&DECKS[k])||[],ids=new Set(p.decks);const w1=k==='magic'?p.name.split(/[ ,]/)[0]:'';L.forEach(d=>{const al=d.also||[];if(w1&&d.groups.some(g=>g[1].some(c=>c[1].startsWith(w1+' ')||c[1].startsWith(w1+','))))ids.add(d.id);if(al.includes(p.name)||(p.seasons||[]).some(s=>(s.k&&al.includes(s.k))||(s.x||[]).includes(d.id)))ids.add(d.id)});return L.filter(d=>ids.has(d.id))};
 function profile(id){
@@ -133,7 +147,7 @@ function profile(id){
  ${p.about.length?`<section class="card psec"><h2>About</h2><ul>${p.about.map(y=>`<li>${y}</li>`).join('')}</ul></section>`:''}
  ${p.seasons?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Deck journey'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?p.seasons.map(s=>({...s,b:BUDS[p.name][s.n]})):p.seasons)}</section>`:''}
  ${ds.length?`<section class="card psec"><h2>${game==='magic'?'Decks that play this card':p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">${game==='magic'?'Decklists on this site that run a version of this planeswalker.':'Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.'}</p><div class="pdecks">${ds.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${d.name} &rsaquo;</button>`).join('')}</div></section>`:''}
- ${rel.length?`<section class="card psec" id="related"><h2>${rel.some(([r,l])=>r.role==='Villain')&&p.role!=='Villain'?'Friends, rivals and villains':'Friends and rivals'}</h2><div class="prel">${rel.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${r.name}</b><small>${l}</small></span></a>`).join('')}</div></section>`:''}
+ ${rel.length?`<section class="card psec" id="related">${['Allies','Friends','Rivals','Rivals and enemies','Villains'].map(n=>[n,rel.filter(([r,l])=>relGroup(p,r,l)===n)]).filter(x=>x[1].length).map(([n,L])=>`<div class="prelg"><h2>${n}</h2><div class="prel">${L.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${r.name}</b><small>${l}</small></span></a>`).join('')}</div></div>`).join('')}</section>`:''}
  <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
  ${src?`<p class="muted cr psrcnote">${src}</p>`:''}</div>`;
  document.title=p.name+' · '+g.name+' · Game Synergy'}
