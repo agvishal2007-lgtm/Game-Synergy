@@ -510,13 +510,13 @@ function openDeck(id){
  cp.addEventListener('click',async()=>{const txt=d.groups.map(x=>x[0]+'\n'+x[1].map(c=>c[0]+' '+c[1]).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);cp.textContent='Copied';}catch{cp.textContent='Could not copy'}setTimeout(()=>cp.textContent='Copy list',1800)});
  const tbtn=el('button','btn dv-copy','Test hand');tbtn.type='button';tbtn.setAttribute('aria-expanded','false');const sbtn=el('button','btn dv-copy','Deck stats');sbtn.type='button';sbtn.setAttribute('aria-expanded','false');if(d.anime)head.append(cp);else{head.append(cp,tbtn,sbtn);const fv=document.createElement('span');fv.innerHTML=favBtn('d:'+g+':'+d.id,d.name);head.append(fv.firstElementChild)}box.append(head);
  const stats=deckStats(g,d,SIDE);stats.hidden=true;box.append(stats);sbtn.addEventListener('click',()=>{const open=stats.hidden;stats.hidden=!open;sbtn.setAttribute('aria-expanded',String(open));sbtn.textContent=open?'Hide stats':'Deck stats'});
- {const rl=rideOf(g,d);if(rl)box.append(rideStrip(rl))}box.append(el('p','muted','Tap any card to see it big, with its exact text.'));const metas={};d.groups.forEach(x=>x[1].forEach(c=>metas[c[1]]={c:c[0],n:c[2]&&c[2].n}));
+ {const rl=rideOf(g,d);if(rl)box.append(rideStrip(rl))}box.append(el('p','muted',d.anime?(d.eps?'Ep = the episodes of '+SERN[d.ser]+' where they played it, earliest first. ':'')+(g==='vanguard'?'Out = the month the card came out, when no episode is recorded. ':'')+'Tap a card for its full text.':'Tap any card to see it big, with its exact text.'));const metas={};d.groups.forEach(x=>x[1].forEach(c=>metas[c[1]]={c:c[0],n:c[2]&&c[2].n,w:c[2]&&c[2].w}));
  const status=el('p','dv-status muted');status.setAttribute('role','status');box.append(status);
  const test=el('section','dv-test');test.hidden=true;box.append(test);
  const tiles=[];
  d.groups.forEach(([gn,list])=>{
   const sec=el('section','dv-group');const n=list.reduce((a,c)=>a+c[0],0);
-  sec.append(el('h3',null,gn+' · '+n));
+  const gh=el('h3',null,gn);gh.append(el('small',null,n+(n===1?' card':' cards')));sec.append(gh);
   const grid=el('div','dv-grid');
   list.forEach(([cnt,name,meta])=>{
    const b=el('button','ctile');b.type='button';b.dataset.name=name;b.title=name;b.setAttribute('aria-label',cnt+' copies of '+name);
@@ -524,8 +524,8 @@ function openDeck(id){
    const art=el('span','ct-art');
    if(g==='vanguard'){art.append(el('span','ct-g','G'+meta.g));if(meta.p)art.append(el('span','ct-p',String(meta.p)));const im=el('img');im.alt='';im.loading='lazy';im.src=vgImg(name);im.addEventListener('load',()=>b.classList.add('has-img'));im.addEventListener('error',()=>im.remove());art.append(im)}
    if(g==='buddyfight'){art.append(el('span','ct-g',(meta.t||'?')[0]));if(meta.p)art.append(el('span','ct-p',String(meta.p)));const im=el('img');im.alt='';im.loading='lazy';im.src=bfImg(name);im.addEventListener('load',()=>b.classList.add('has-img'));im.addEventListener('error',()=>im.remove());art.append(im)}
-   b.append(art,el('span','ct-n',name),el('span','ct-c','×'+cnt));
-   b.addEventListener('click',()=>openCard(name,names,{g,meta:metas}));grid.append(b);tiles.push({b,name,art})});
+   b.append(art,el('span','ct-n',name),el('span','ct-c','×'+cnt));if(d.anime){const ws=epShort(meta.w);if(ws||d.eps)b.append(el('span','ct-e'+(Array.isArray(meta.w)?'':' out'),ws||'Not recorded'))}
+   b.addEventListener('click',()=>openCard(name,names,{g,meta:metas,anime:d.anime,ser:d.ser}));grid.append(b);tiles.push({b,name,art})});
   sec.append(grid);box.append(sec)});
  const src={magic:'Card pictures and text from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.',yugioh:'Card pictures and text from YGOPRODeck, with pictures stored on this site. Yu-Gi-Oh! is owned by Konami.',vanguard:'Card pictures and stats from the fan-run Cardfight!! Vanguard Wiki, with pictures stored on this site. Vanguard is owned by Bushiroad.',buddyfight:'Card pictures and text from the fan-run Future Card Buddyfight Wiki, with pictures stored on this site. Future Card Buddyfight is owned by Bushiroad.'}[g];
  box.append(el('p','muted cr',(d.note?d.note+' ':'')+src));

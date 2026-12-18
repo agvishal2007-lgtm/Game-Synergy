@@ -6,12 +6,6 @@ const cardText=g=>getJson(CTX,g,'cards');
 const UNOT={Number:'Play it on the same color or the same number. It scores its number when someone else goes out.',Skip:'The next player loses their turn. Worth 20 points.',Reverse:'Play goes the other way. With two players it works like a Skip. Worth 20 points.','Draw Two':'The next player draws 2 cards and loses their turn. Worth 20 points.',Wild:'Play it on anything, then name the next color. Worth 50 points.','Wild Draw Four':'Name the next color. The next player draws 4 and loses their turn. Only allowed when you have no card of the color in play. Worth 50 points.'};
 const unoInfo=n=>{if(n.startsWith('Wild'))return[['Wild card','50 points'],UNOT[n],''];const[c,...k]=n.split(' '),v=k.join(' '),num=/^\d$/.test(v);return[[c,num?'Number card':'Action card',num?(v==='1'?'1 point':v+' points'):'20 points'],UNOT[num?'Number':v],'']};
 const CSRC={vanguard:'Text from the fan-run Cardfight!! Vanguard Wiki. Vanguard is owned by Bushiroad.',yugioh:'Text from YGOPRODeck and the fan-run Yu-Gi-Oh! Wiki. Yu-Gi-Oh! is owned by Konami.',magic:'Picture and text from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.',buddyfight:'Text from the fan-run Future Card Buddyfight Wiki. Buddyfight is owned by Bushiroad.',bakugan:'Text from the fan-run Bakugan Wiki. Bakugan is owned by Spin Master.',uno:'Drawn for this site, with the rules in our own words. UNO is owned by Mattel.'};
-// Card rules are long, so each ability gets its own block, with the bracketed words picked out.
-function ruleText(t){
- const f=document.createDocumentFragment();
- t.split(/\n+/).filter(x=>x.trim()).forEach(p=>{const e=el('p','cv-rule');
-  p.split(/(\[[^\[\]]{1,40}\])/).forEach((s,i)=>{if(i%2)e.append(el('b','cv-k'+(/^\[(AUTO|ACT|CONT)\]$/.test(s)?' '+s.slice(1,-1).toLowerCase():''),s.replace(/^\[(AUTO|ACT|CONT|Power|Critical|Shield|Drive)\]$/,'$1')));else if(s)e.append(s)});f.append(e)});
- return f}
 function openCard(name,list,opt){
  const g=(opt&&opt.g)||game,L=(list&&list.length?list:[name]).filter((x,i,a)=>a.indexOf(x)===i);let i=Math.max(0,L.indexOf(name));
  const{box}=openOverlay();box.classList.add('cardv');box.setAttribute('aria-label','Card');
@@ -32,12 +26,12 @@ function openCard(name,list,opt){
    if(!c){if(!art.firstChild)art.append(el('div','cv-none',n));txt.append(el('p','muted','No text is saved for this card yet.'));return}
    const x=c[3]||{};if(g==='magic')pic(x.u);if(!art.firstChild)art.append(el('div','cv-none',n));
    if(meta&&meta.c)txt.append(el('p','dv-copies','×'+meta.c+' in this deck'));
-   const st=el('ul','cv-stats');c[0].forEach(s=>st.append(el('li',null,s)));txt.append(st);
+   if(opt&&opt.anime)txt.append(epBox(meta&&meta.w,opt.ser,g));
+   txt.append(statRows(g,c[0]));
    if(meta&&meta.n)txt.append(Object.assign(el('p','cv-short'),{innerHTML:'<b>In short:</b> '}));
    if(meta&&meta.n)txt.lastChild.append(meta.n);
    txt.append(el('h3',null,g==='uno'?'What it does':'Ability'));
-   if(c[1])txt.append(ruleText(c[1]));else txt.append(el('p','muted','No ability. It is all about its stats.'));
-   if(g==='vanguard'&&c[1]){const K=Object.entries({'(VC)':'vanguard circle','(RC)':'rear-guard circle','(GC)':'guardian circle'}).filter(([k])=>c[1].includes(k));if(K.length)txt.append(el('p','muted cv-key',K.map(([k,v])=>k.slice(1,3)+' = '+v).join(' · ')))}
+   if(c[1]){txt.append(ruleText(c[1],g));const wl=wordList(g,c[1]);if(wl)txt.append(wl)}else txt.append(el('p','muted','No ability. It is all about its stats.'));
    if(c[2]){txt.append(el('h3',null,'Flavor text'),el('p','cv-flavor',c[2]))}
    if(x.an)txt.append(el('p','muted','This card was only in the anime or manga, so there is no real card to buy.'));
    txt.append(el('p','muted cr',CSRC[g]||''))
@@ -53,7 +47,7 @@ function rideStrip(line){
  c.forEach((n,i)=>{if(!n)return;const li=el('li'),b=el('button','ride-c');b.type='button';b.setAttribute('aria-label','Grade '+i+': '+n+'. Open the card');
   const im=el('img');im.alt='';im.src=vgImg(n);im.addEventListener('error',()=>im.remove());b.append(im,el('b',null,'Grade '+i),el('span',null,n));b.addEventListener('click',()=>openCard(n,c.filter(Boolean),{g:'vanguard'}));li.append(b);o.append(li)});
  w.append(o,el('p','muted',RIDEN[line[4]]));return w}
-const adeckBtn=(id,i)=>{const[n,ace,c,g0]=ADK[game][id][i],rl=game==='vanguard'&&ARIDE[id]&&ARIDE[id][i];return `<button type="button" class="deck-btn adk" data-adeck="${id}:${i}"><b>${n}</b><small>${[ace?'Ace: '+ace:'',c+' cards seen'].filter(Boolean).join(' · ')}</small>${rl?`<small class="adk-r">${rl.slice(0,4).filter(Boolean).join(' <i>→</i> ')}</small>`:''}</button>`};
+const adeckBtn=(id,i)=>{const[n,ace,c,,,d5]=ADK[game][id][i],rl=game==='vanguard'&&ARIDE[id]&&ARIDE[id][i];return `<button type="button" class="deck-btn adk" data-adeck="${id}:${i}"><b>${n}</b><small>${[ace?'Ace: '+ace:'',c+' cards seen',d5?'From '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ')}</small>${rl?`<small class="adk-r">${rl.slice(0,4).filter(Boolean).join(' <i>→</i> ')}</small>`:''}</button>`};
 const sKey=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/s\b/g,'').trim();
 // Which of a character's real decks belong to one season tab
 function adeckFor(id,season){
@@ -66,8 +60,8 @@ async function openAdeck(ref){
  const[id,j]=ref.split(':'),i=+j,g=game,p=PEOPLE[g].list.find(x=>x.id===id),d=ADK[g][id][i];
  try{
   const[A,C]=await Promise.all([getJson(ADX,g,'adecks'),cardText(g)]);
-  const groups=A[id][i].map(([n,l])=>[n,l.map(([c,name])=>{const s=(C[name]||[[]])[0],f=k=>(s.find(x=>x.startsWith(k))||'').slice(k.length);return[c,name,g==='vanguard'?{g:f('Grade '),p:f('Power ')}:{}]})]);
-  openDeck({id:'anime',anime:1,name:p.name+': '+d[0],tag:d[1]?'Ace: '+d[1]:'From the show',color:(p.x&&p.x.p&&p.x.p[1])||'',note:ADNOTE,groups,ride:g==='vanguard'?ARIDE[id][i]:null})
+  const groups=A[id][i].map(([n,l])=>[n,l.map(([c,name,w])=>{const s=(C[name]||[[]])[0],f=k=>(s.find(x=>x.startsWith(k))||'').slice(k.length);return[c,name,{...(g==='vanguard'?{g:f('Grade '),p:f('Power ')}:{}),w}]})]);
+  openDeck({id:'anime',anime:1,ser:d[4],eps:d[5],name:p.name+': '+d[0],tag:d[1]?'Ace: '+d[1]:'From the show',color:(p.x&&p.x.p&&p.x.p[1])||'',note:ADNOTE,groups,ride:g==='vanguard'?ARIDE[id][i]:null})
  }catch(e){const{box}=openOverlay();box.append(el('h2',null,'This deck could not load'),el('p','muted','You may be offline. Try again in a moment.'))}}
 // Decks that no season tab already shows
 function adeckRest(id,seasons){
