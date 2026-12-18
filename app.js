@@ -105,8 +105,8 @@ const MVIL=['Nicol Bolas, Planeswalker','Tezzeret the Seeker','Ob Nixilis Reigni
 // Which group each character sits in. Anyone not listed is a friend; villains are tagged in the data.
 const PGROUP={vanguard:{h:['aichi','chrono'],r:['kai','kenji']},yugioh:{h:['yugi','jaden','yusei','yuma','yuya','yusaku'],r:['kaiba']},bakugan:{h:['dan'],r:[]},buddyfight:{h:['gao','yuga'],r:['tasuku','noboru','gaito','kanata']}};
 const isVil=p=>p.role==='Villain'||MVIL.includes(p.name);
-const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||PGROUP[k].h.includes(p.id)?'Heroes':PGROUP[k].r.includes(p.id)?'Rivals':'Friends';
-const PORDER=['Heroes','Planeswalkers','Friends','Rivals','Villains'];
+const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||PGROUP[k].h.includes(p.id)?'Main characters':PGROUP[k].r.includes(p.id)?'Rivals':'Friends';
+const PORDER=['Main characters','Planeswalkers','Friends','Rivals','Villains'];
 if(typeof PEOPLE!=='undefined')for(const k in PEOPLE)PEOPLE[k].list.sort((a,b)=>PORDER.indexOf(pgroup(k,a))-PORDER.indexOf(pgroup(k,b)));
 // Profile links: sort each one into friends, rivals or villains.
 const ALLY=/friend|team|classmate|helped|boss|right hand|worked|served|servant|master|part of her|pushed|former|father|his son/i;
