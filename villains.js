@@ -222,7 +222,10 @@ vanguard:[
   rel:[['am','Singing partner and friend','Singing partner and friend'],['chrono','Friend, he taught her to play','Friend, learned to play from him'],['tokoha','Friend','Friend'],['kumi','Friend','Friend'],['shion','Friend','Friend']]}
 ]};
 for(const k in CAST)VILLAINS[k].push(...CAST[k]);
+// The larger cast (cast.js), turned into the same shape.
+for(const k in MORE)for(const [id,n,g,c,m,sub,team,who,d,l,s,rel,decks,nick] of MORE[k]){const none=id.endsWith('-'),[key,file]=id.replace(/-$/,'').split('@');
+ VILLAINS[k].push({n,g:{M:'Main character',F:'Friend',R:'Rival',V:'Villain'}[g],id:key,i:none?'':file||key,c,m,sub,team,who,nick,d,l:l&&l.length?l:null,s:s&&s.length?s.map(([a,t])=>({n:a,t})):null,rel:rel||[],decks:decks||[],grp:g})}
 (function(){const tab={buddyfight:'Characters',vanguard:'Characters',yugioh:'Characters',bakugan:'Characters'};
  for(const k in VILLAINS){const T=GAMES[k].tabs;let L=T[tab[k]];if(!Array.isArray(L))L=Object.values(T).find(t=>Array.isArray(t)&&t.some(x=>x.x&&x.x.p));
   let at=0;L.forEach((x,i)=>{if(x.x&&x.x.p)at=i+1});
-  L.splice(at,0,...VILLAINS[k].map(v=>({t:v.n,d:v.d,l:v.l||null,g:v.g||'Villain',x:{p:[v.n.split(' ')[0],v.c,v.m],img:iv('images/char/'+v.i+'.webp'+(v.fx?'#'+v.fx:''))}})))}})();
+  L.splice(at,0,...VILLAINS[k].map(v=>({t:v.n,d:v.d,l:v.l||null,g:v.g||'Villain',x:{p:[v.n.split(' ')[0],v.c,v.m],img:v.i?iv('images/char/'+v.i+'.webp'+(v.fx?'#'+v.fx:'')):''}})))}})();

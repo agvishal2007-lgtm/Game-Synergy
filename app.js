@@ -2,7 +2,7 @@
 const TMERGE={
  magic:[['Board','Rules'],['The Stack','Rules'],['Legendary Moments','Lore']],
  vanguard:[['Board','Rules'],['The Stack','Rules'],['Top Deck','Decks']],
- uno:[['Colors','Card types'],['The Stack','House Rules'],['Combos','Strategy']],
+ uno:[['Colors','Card types'],['The Stack','House Rules']],
  yugioh:[['Field','Rules'],['The Stack','Rules'],['Legendary Moments','Lore']],
  bakugan:[['Board','Rules'],['Legendary Moments','Lore']],
  buddyfight:[['Board','Rules'],['Legendary Moments','Lore']]};
@@ -79,7 +79,21 @@ const stop=()=>{clearInterval(timer);timer=null};
 const idx=i=>`style="--i:${Math.min(i,12)}"`;
 const TL=['History','Generations'];
 const deckFor=t=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[];return L.find(d=>(d.from===t&&d.tab===tab)||(d.also||[]).includes(t))};
-const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>`<div class="card${x.x&&x.x.f?' span':''}${x.s?' person':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${deckFor(x.t)&&!x.s?`<button type="button" class="deck-btn" data-deck="${deckFor(x.t).id}">View decklist &rsaquo;</button>`:''}${x.s?seasons(x.s):''}</div>`).join('')}</div>`;
+/* ---- Extras a card can carry: pictures of real cards, what you pay and get back, steps, a tip, videos and guides ---- */
+const slug=n=>String(n).toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const CDIR={vanguard:['vg','webp'],yugioh:['ygo','jpg'],buddyfight:['bf','webp'],bakugan:['bk','webp']};
+const shotSrc=(g,n)=>CDIR[g]?iv(`images/${CDIR[g][0]}/${slug(n)}.${CDIR[g][1]}`):g==='magic'?(typeof MTGIMG!=='undefined'&&MTGIMG[n])||'':'';
+/* Uno cards are drawn here. Names: "Red 7", "Blue Skip", "Green Reverse", "Yellow Draw Two", "Wild", "Wild Draw Four". */
+const UNOC={Red:'#e5383b',Blue:'#2563eb',Green:'#2f9e44',Yellow:'#f2b705'};
+function unoCard(n){const[c,...k]=n.split(' '),w=c==='Wild',v=w?(k.length?'+4':''):k.join(' ')==='Draw Two'?'+2':k[0]==='Skip'?'\u2298':k[0]==='Reverse'?'\u21c4':k[0],q=Object.values(UNOC);
+ return `<svg class="ucard" viewBox="0 0 80 120" aria-hidden="true"><rect width="80" height="120" rx="10" fill="#fff"/><rect x="5" y="5" width="70" height="110" rx="7" fill="${w?'#15171f':UNOC[c]}"/>${w?`<g transform="rotate(20 40 60)">${[['M40 60V22A21 38 0 0 1 61 60Z',0],['M40 60H61A21 38 0 0 1 40 98Z',1],['M40 60V98A21 38 0 0 1 19 60Z',2],['M40 60H19A21 38 0 0 1 40 22Z',3]].map(([d,i])=>`<path d="${d}" fill="${q[i]}"/>`).join('')}</g>`:'<ellipse cx="40" cy="60" rx="24" ry="42" fill="#fff" transform="rotate(20 40 60)"/>'}<text x="40" y="${v.length>1?71:75}" text-anchor="middle" font-size="${v.length>1?30:42}" font-weight="900" fill="${w?'#fff':UNOC[c]}" ${w?'stroke="#15171f" stroke-width="1.5"':''}>${v}</text><text x="10" y="21" font-size="13" font-weight="900" fill="#fff">${v}</text></svg>`}
+const shotRow=n=>`<div class="shots">${n.map(y=>{const[name,cap]=Array.isArray(y)?y:[y,''],src=shotSrc(game,name),in_=`${game==='uno'?unoCard(name):`<img loading="lazy" alt="" src="${src}" onerror="this.closest('.shot').classList.add('nopic')">`}<span>${name}</span>${cap?`<small>${cap}</small>`:''}`;
+ return game==='uno'?`<div class="shot">${in_}</div>`:`<button type="button" class="shot" data-shot="${name.replace(/"/g,'&quot;')}" aria-label="See ${name.replace(/"/g,'&quot;')} bigger">${in_}</button>`}).join('')}</div>`;
+const vidBox=v=>`<figure class="vid"><button type="button" class="vplay" data-vid="${v[0]}" data-vt="${v[1].replace(/"/g,'&quot;')}" aria-label="Play video: ${v[1].replace(/"/g,'&quot;')}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg" onerror="this.remove()"><i aria-hidden="true"></i></button><figcaption><b>${v[1]}</b><small>${v[2]}</small></figcaption></figure>`;
+const more=x=>!x?'':`${x.cs?shotRow(x.cs):''}${x.pay||x.back?`<div class="payback">${x.pay?`<div class="pay"><b>You pay</b><span>${x.pay}</span></div>`:''}${x.back?`<div class="back"><b>You get back</b><span>${x.back}</span></div>`:''}</div>`:''}${x.st?`<ol class="steps">${x.st.map(y=>`<li>${y}</li>`).join('')}</ol>`:''}${x.why?`<p class="why"><b>Why it works:</b> ${x.why}</p>`:''}${x.tip?`<p class="tipline"><b>Watch out:</b> ${x.tip}</p>`:''}${x.v?`<div class="vids n${Math.min(x.v.length,3)}">${x.v.map(vidBox).join('')}</div>`:''}${x.go?`<div class="guides">${x.go.map(([t,u,w])=>`<a href="${u}" target="_blank" rel="noopener noreferrer"><b>${t}</b><small>${w}</small></a>`).join('')}</div>`:''}`;
+function showShot(n){const{box}=openOverlay();box.classList.add('shotbox');const im=el('img');im.alt=n;im.src=shotSrc(game,n);box.append(el('h2',null,n),im)}
+function playVid(b){const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.vid+'?autoplay=1&rel=0&playsinline=1';f.title=b.dataset.vt;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(f);f.focus()}
+const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>x.x&&x.x.h?`<div class="ghd"><h2>${x.t}</h2>${x.d?`<p class="muted">${x.d}</p>`:''}</div>`:`<div class="card${x.x&&(x.x.f||x.x.w)?' span':''}${x.x&&x.x.lv?' lesson':''}${x.s?' person':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}${x.x&&x.x.tag?`<span class="tag">${x.x.tag}</span>`:''}<h3>${x.x&&x.x.lv?`<span class="lnum">${x.x.lv}</span>`:''}${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${more(x.x)}${deckFor(x.t)&&!x.s?`<button type="button" class="deck-btn" data-deck="${deckFor(x.t).id}">View decklist &rsaquo;</button>`:''}${x.s?seasons(x.s):''}</div>`).join('')}</div>`;
 const sdecks=p=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[],out=[],d=p.k&&deckFor(p.k);if(d)out.push(d);(p.x||[]).forEach(id=>{const e=L.find(z=>z.id===id);if(e&&!out.includes(e))out.push(e)});return out};
 const buds=L=>`<div class="buds">${L.map(([n,s])=>{const im=BIMG[n],drum=n==='Drum Bunker Dragon',t=drum?'a':'div';return `<${t} class="bud"${drum?' href="#/buddyfight/c/drum"':''}><span class="pimg">${im?`<img src="${iv('images/char/'+im+'.webp')}" alt="" loading="lazy">`:''}</span><span><b>${n}</b>${s?`<small>${s}</small>`:''}</span></${t}>`}).join('')}</div>`;
 const seasons=s=>`<div class="stabs" role="tablist">${s.map((p,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${p.n}</button>`).join('')}</div>${s.map((p,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}>${p.t?`<p>${p.t}</p>`:''}${p.b?buds(p.b.map(n=>[n,'Buddy in '+p.n])):''}${p.l?`<ul>${(p.b?p.l.filter(y=>!y.startsWith('<b>Buddy:</b>')):p.l).map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${(()=>{const L=sdecks(p);return L.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${L.length>1?'View the '+d.name+' decklist':'View decklist'} &rsaquo;</button>`).join('')})()}</div>`).join('')}`;
@@ -109,7 +123,7 @@ function home(){
 }
 function combo(){
  const s=COMBO.steps[step];
- return `<h2>Nasty: the infinite drain</h2><div class="board"><div class="life">Opponent<b data-l="them">${s.them}</b></div>
+ return `<h2>Try it: a combo that never stops</h2><div class="board"><div class="life">Opponent<b data-l="them">${s.them}</b></div>
  <div class="zone">${COMBO.cards.map((n,i)=>`<div class="tc ${s.on==i?'on':''}"><b>${n}</b><br>${i?'When you gain life, opponent loses that much.':'When an opponent loses life, you gain that much.'}</div>`).join('')}</div>
  <div class="life">You<b data-l="me">${s.me}</b></div><p class="say" aria-live="polite">${s.say}</p>
  <div class="row"><button data-a="back">Back</button><button data-a="next">${step==COMBO.steps.length-1?'Again':'Next'}</button><button data-a="play">${timer?'Pause':'Auto play'}</button></div></div>`;
@@ -128,39 +142,44 @@ let pq='',pf='';
 const MVIL=['Nicol Bolas, Planeswalker','Tezzeret the Seeker','Ob Nixilis Reignited'];
 // Which group each character sits in. Anyone not listed is a friend; villains are tagged in the data.
 const PGROUP={vanguard:{h:['aichi','kai','misaki','kamui','naoki','shingo','chrono','tokoha','shion'],r:[]},yugioh:{h:['yugi','joey','jaden','yusei','jack','crow','akiza','yuma','astral','yuya','zuzu','yusaku','ai'],r:['kaiba','chazz','zane','aster','shark','kite','declan','gore']},bakugan:{h:['dan','marucho','shun','runo','julie','alice'],r:[]},buddyfight:{h:['gao','drum','tasuku','gaito','yuga','subaru','masato'],r:['noboru','kanata']}};
+for(const k in VILLAINS)for(const v of VILLAINS[k])if(v.grp==='M')PGROUP[k].h.push(v.id);else if(v.grp==='R')PGROUP[k].r.push(v.id);
 const isVil=p=>p.role==='Villain'||MVIL.includes(p.name);
 const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||PGROUP[k].h.includes(p.id)?'Main characters':PGROUP[k].r.includes(p.id)?'Rivals':'Friends';
 const PORDER=['Main characters','Planeswalkers','Friends','Rivals','Villains','Returning characters'];
 // Who appears in each generation: m main, f friend, r rival, v villain, b returning (back, but no longer in their old part).
 const PGEN={
  vanguard:{label:'Generation',list:[
-  ['Season 1','2011','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,kourin,kenji v:ren,tetsu,asaka,kyou'],
-  ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,kourin,takuto,kenji r:ren,tetsu,asaka v:leon b:kyou'],
-  ['Link Joker','2013','m:aichi,kai,misaki,kamui,naoki,shingo f:ren,takuto,leon,kourin,emi,miwa,morikawa,kenji v:takuto-reversed b:tetsu,asaka,kyou'],
-  ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki f:shingo,ren,leon,takuto,kourin,emi,miwa,morikawa,kenji v:gaillard b:tetsu,asaka,kyou'],
-  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi,ren,kenji v:ibuki,ryuzu,shouma b:aichi,misaki,kamui,morikawa','Vanguard G'],
-  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion f:kumi,luna,ren v:ryuzu,shouma,am b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,leon,gaillard','Vanguard G'],
-  ['G: Stride Gate','2016','m:chrono,tokoha,shion f:kumi,am,luna,ren v:ryuzu,shouma b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,tetsu,asaka','Vanguard G'],
-  ['G: NEXT','2016','m:chrono,tokoha,shion f:kumi,am,luna b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa','Vanguard G'],
-  ['G: Z','2017','m:chrono,tokoha,shion f:kumi,am,luna,ren b:ibuki,ryuzu,shouma,aichi,kai,kamui','Vanguard G']]},
+  ['Season 1','2011','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,izaki,shin,mark,eiji,reiji,nagisa,mai,kourin,rekka,suiko,kenji,yuri,gai,mc-miya r:gouki v:ren,tetsu,asaka,kyou'],
+  ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,shin,kourin,rekka,suiko,takuto,kenji,yuri,gai,mc-miya r:ren,tetsu,asaka,christopher,lee,ali,jillian,sharlene v:leon b:kyou,nagisa,mai'],
+  ['Link Joker','2013','m:aichi,kai,misaki,kamui,naoki,shingo f:ren,takuto,leon,kourin,rekka,suiko,emi,mai,miwa,morikawa,izaki,shin,mark,kenji,yuri,gai v:takuto-reversed b:tetsu,asaka,kyou,nagisa,gouki,jillian,sharlene,christopher,lee'],
+  ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki f:shingo,ren,leon,takuto,kourin,emi,miwa,morikawa,shin,kenji v:gaillard,raul,philip,rati b:tetsu,asaka,kyou'],
+  ['Vanguard G','2014','m:chrono,tokoha,shion f:taiyou,kumi,mamoru,jaime,shin,mikuru,tsuneto,kei,karl,saya,ren,kenji r:rin,kariya v:kanzaki,ibuki,ryuzu,shouma b:aichi,misaki,kamui,morikawa','Vanguard G'],
+  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion f:kumi,luna,taiyou,mamoru,jaime,shin,tsuneto,kei,karl,satoru,ren v:ryuzu,shouma,am b:gouki,jillian,sharlene,ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,leon,gaillard','Vanguard G'],
+  ['G: Stride Gate','2016','m:chrono,tokoha,shion f:kumi,am,luna,taiyou,rive,mamoru,hiroki,satoru,mikuru,ren v:ryuzu,shouma b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,tetsu,asaka','Vanguard G'],
+  ['G: NEXT','2016','m:chrono,kazuma,tokoha,shion f:taiyou,kumi,satoru,henri,am,luna,saya,jaime,tsuneto,kei,karl,nome,shin r:rin,kariya v:kazumi,verno,noa b:kanzaki,ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa','Vanguard G'],
+  ['G: Z','2017','m:chrono,kazuma,tokoha,shion f:taiyou,hiroki,kazumi,kumi,am,luna,ren,satoru v:noa b:kanzaki,ibuki,ryuzu,shouma,aichi,kai,kamui','Vanguard G'],
+  ['overDress','2021','m:yuyu,megumi,danji,tomari,zakusa f:haruka r:tohya,mirei,masanori'],
+  ['will+Dress','2022','m:yuyu,megumi,tomari,zakusa f:urara,danji r:raika,michiru,taizo,tohya,mirei,masanori'],
+  ['DivineZ','2024','m:akina,nao f:megumi,urara,yuyu,danji r:suo,taizo,masanori,raika,michiru']]},
  yugioh:{label:'Generation',list:[
-  ['Duel Monsters','2000','m:yugi,joey r:kaiba v:pegasus,marik,yami-bakura,dartz'],
-  ['GX','2004','m:jaden f:syrus,alexis r:chazz,zane,aster v:sartorius,yubel'],
-  ["5D's",'2008','m:yusei,jack,crow,akiza v:goodwin,z-one'],
-  ['ZEXAL','2011','m:yuma,astral f:tori r:shark,kite v:don-thousand'],
-  ['ARC-V','2014','m:yuya,zuzu f:gong r:declan v:leo-akaba,zarc'],
-  ['VRAINS','2017','m:yusaku,ai f:soulburner,blue-angel r:gore v:varis']]},
+  ['Duel Monsters','2000','m:yugi,atem,joey f:tea,tristan,solomon,bakura,mokuba,mai,ishizu,odion,duke,serenity,shadi,rebecca,leon,seto,mahad,mana r:kaiba,weevil,rex,keith,bonz,mako,paradox v:pegasus,marik,yami-bakura,zorc,dartz,rafael,valon,alister,noah,gozaburo,zigfried,arkana,panik'],
+  ['GX','2004','m:jaden f:syrus,alexis,chumley,atticus,blair,jesse,axel,jim,crowler,sheppard,fonda,dorothy,sarina r:chazz,zane,aster,bastion,jagger,slade v:kagemaru,camula,tania,titan,sartorius,viper,marcel,adrian,yubel,supreme-king,fujiwara,nightshroud b:pegasus,yugi'],
+  ["5D's",'2008','m:yusei,jack,crow,akiza,leo,luna f:bruno,carly,mina,trudge,rally,yanagi,martha r:kalin,greiger,sherry v:goodwin,roman,misty,devack,sayer,lazar,aporia,primo,lester,jakob,z-one'],
+  ['ZEXAL','2011','m:yuma,astral f:tori,bronk,caswell,cathy,flip,rio,hart,anna,nelson r:shark,kite,quattro,trey,quinton,dextra,nistro,eliphas v:vetrix,faker,heartland,number96,vector,mizar,alito,girag,dumon,fender,erazor,don-thousand'],
+  ['ARC-V','2014','m:yuya,zuzu,yuto,celina f:gong,yugo,rin,lulu,sora,moonshadow,riley,henrietta,ray,skip,yusho,allie,frederick,tate,nico r:declan,shay,sylvio,dennis,julia,dipper,kit,pierre,shinji v:leo-akaba,yuri,roget,zarc b:jack,crow,kite,alexis,aster'],
+  ['VRAINS','2017','m:yusaku,ai f:soulburner,blue-angel,cal,akira,naoki,jin,miyu,flame,aqua,earth,frog,pigeon r:gore,emma,kenneth,roboppi v:varis,spectre,kogami,queen,windy,lightning,bohman']]},
  bakugan:{label:'Generation',list:[
-  ['Battle Brawlers','Season 1','m:dan,marucho,shun,runo,julie,alice v:masquerade,naga'],
-  ['New Vestroia','Season 2','m:dan,marucho,shun f:runo,julie,alice v:spectra,zenoheld'],
-  ['Gundalian Invaders','Season 3','m:dan,marucho,shun f:julie v:barodius'],
-  ['Mechtanium Surge','Season 4','m:dan,marucho,shun f:runo,julie,spectra v:barodius']]},
+  ['Battle Brawlers','Season 1','m:dan,drago,marucho,shun,runo,julie,alice f:preyas,joe,michael,wavern,apollonir r:chan,klaus,julio,komba,billy v:masquerade,halg,naga'],
+  ['New Vestroia','Season 2','m:dan,drago,mira,marucho,shun f:ace,baron,elfin,runo,julie,alice,apollonir v:spectra,gus,mylene,shadow,volt,lync,hydron,clay,helios,zenoheld b:klaus,chan,joe,michael,preyas'],
+  ['Gundalian Invaders','Season 3','m:dan,drago,marucho,shun,fabia,ren f:jake,julie,serena,nurzak,mason v:barodius,gill,airzel,kazarina,stoica,sid,lena,jesse,zenet'],
+  ['Mechtanium Surge','Season 4','m:dan,drago,marucho,shun f:rafe,paige,mira,runo,julie,spectra,helios,fabia,ren,nurzak,gus r:gunz v:magmel,anubias,sellon,wiseman'],
+  ['Battle Planet','2018 on','m:dan-kouzo,wynton,lia,shun-bp,ajit r:magnus,benton,strata v:philomena','New series']]},
  buddyfight:{label:'Generation',list:[
-  ['Season 1','2014','m:gao,drum,tasuku f:baku,kuguru,tetsuya r:noboru v:kyoya,rouga,shido,sofia'],
-  ['Hundred','2015','m:gao,drum,tasuku f:baku,kuguru,tetsuya r:noboru v:ikazuchi,kyoya,shido,sofia b:rouga'],
-  ['Triple D','2016','m:gao,tasuku,gaito f:baku,kuguru,tetsuya,rouga,noboru v:kyoya b:sofia,shido'],
-  ['X','2017','m:gao,tasuku,gaito f:baku,kuguru,tetsuya,noboru r:kanata v:wisdom b:kyoya,ikazuchi,shido'],
-  ['Ace','2018','m:yuga,subaru,masato f:ranma,miko,mel,eden b:tasuku']]},
+  ['Season 1','2014','m:gao,drum,tasuku f:jack,baku,kuguru,tetsuya,asmodai,zanya,akatsuki,kazane,kiri,jin,megumi,paruko,suzuha,genma,yota,hanako,takashi,tsurugi,stella,commander-i,kemura r:noboru,shosetsu v:kyoya,rouga,shido,sofia,raremaro,davide,elf,gremlin,sueroku,nobari,azi'],
+  ['Hundred','2015','m:gao,drum,tasuku f:jack,baku,kuguru,tetsuya,asmodai,zanya,kazane,kiri,genma,paruko,hanako,tsurugi r:noboru v:ikazuchi,davide,kyoya,shido,sofia b:rouga,shosetsu'],
+  ['Triple D','2016','m:gao,tasuku,gaito f:jack,baku,kuguru,tetsuya,asmodai,rouga,noboru,paruko,hanako,genma r:dai v:kyoya b:sofia,shido'],
+  ['X','2017','m:gao,tasuku,gaito,batzz f:jack,baku,kuguru,tetsuya,noboru,paruko,hanako,ozon r:kanata,shosetsu v:wisdom,keisetsu b:kyoya,ikazuchi,shido'],
+  ['Ace','2018','m:yuga,garga,subaru,masato f:ranma,miko,mel,eden,haru,paruko,ion,light,kazumat r:banjoe,mamoru,kanesada,note,rei v:seiji,daijiro,dada,vanity b:gao,tasuku']]},
  magic:{label:'First card',list:[
   ['Lorwyn and Alara','2007 to 2009','p:jace,chandra,liliana,ajani-goldmane,garruk-wildspeaker,elspeth-sun-s-champion,sarkhan-vol v:bolas,tezzeret-the-seeker'],
   ['Zendikar and New Phyrexia','2009 to 2011','p:sorin-markov,nissa,gideon,karn-liberated'],
@@ -256,7 +275,7 @@ function page(anim,focusKey){
  const g=GAMES[game],t=g.tabs[tab];
  setAccent(g.color);const[sec,cnt]=stats(game);
  app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${menu()}
- ${t=='combo'?combo():t=='search'?search():t=='people'?people():cards(t,TL.includes(tab))}</div>`;
+ ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+cards(t,TL.includes(tab))}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';
@@ -279,6 +298,8 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});return}
  if(b.dataset.deck){openDeck(b.dataset.deck);return}
+ if(b.dataset.vid){playVid(b);return}
+ if(b.dataset.shot){showShot(b.dataset.shot);return}
  if(b.dataset.jump){const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
  if(b.dataset.group){const L=tgroups(game).find(x=>x[0]===b.dataset.group);stop();step=0;if(tgroup(tab)!==b.dataset.group)tab=L[1][0];page(true,'g:'+b.dataset.group);return}
  if(b.dataset.tab){stop();step=0;tab=b.dataset.tab;page(true,tab);return}

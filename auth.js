@@ -321,7 +321,7 @@ function privacyView(){
   h('h1',{},'Privacy Policy'),
   h('p',{class:'mut'},'Game Synergy is a fan-made learning site run by one person. Everything on it works without an account.'),
   h('h2',{},'Without an account'),
-  h('p',{},'Nothing about you is collected or saved by this site. The one outside request is Magic card search and card pictures, which ask Scryfall for the card name you type.'),
+  h('p',{},'Nothing about you is collected or saved by this site. Some pages ask other sites for things: Magic card search and pictures come from Scryfall, Yu-Gi-Oh! card text comes from YGOPRODeck, and video pictures come from YouTube. When you press play, the video runs in YouTube\'s own player in its privacy-enhanced mode, and YouTube\'s rules apply to it.'),
   h('h2',{},'With an account'),
   h('ul',{},li('Sign-in is handled by Firebase Authentication, a Google service. It stores your email address, a user ID and which sign-in methods you use.'),li('If you sign in with Google, Microsoft or Yahoo, it also receives your name and picture from them, which show in the header.'),li('If you use an email and password, Firebase stores the password in a scrambled form. This site never sees it.'),li('There are no ads, nothing is sold, and no analytics or tracking tools are added by this site.')),
   h('h2',{},'Your synced settings'),

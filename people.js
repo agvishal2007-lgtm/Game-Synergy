@@ -128,7 +128,7 @@ const PSEASONL={
 // Villains (villains.js): add their profiles, seasons and buddies, then link them from the heroes' pages.
 for(const k in VILLAINS){const X=PX[k],byId={};for(const v of VILLAINS[k]){
   X[v.n]={id:v.id,sub:v.sub,team:v.team||'',partner:v.partner||[],decks:v.decks||[],rel:v.rel.map(r=>[r[0],r[1]])};
-  (PSEASONS[k]=PSEASONS[k]||{})[v.n]=v.s;if(v.b)BUDS[v.n]=v.b}
+  if(v.s)(PSEASONS[k]=PSEASONS[k]||{})[v.n]=v.s;if(v.b)BUDS[v.n]=v.b}
  for(const n in X)byId[X[n].id]=X[n];
  for(const v of VILLAINS[k])for(const [id,,back] of v.rel)if(byId[id]){const R=byId[id].rel=byId[id].rel||[];if(!R.some(r=>r[0]===v.id))R.push([v.id,back||'Villain'])}}
 const PEOPLE={};
@@ -165,4 +165,5 @@ const PWHO={
 // Nicknames and other names, shown in brackets after the last name.
 const PNICK={vanguard:{kenji:'Koutei'},yugioh:{zane:'Kaiser',shark:'Reginald Kastle',soulburner:'Theodore Hamilton','blue-angel':'Skye Zaizen',gore:'George Gore','leo-akaba':'The Professor',varis:'Revolver'},
  bakugan:{spectra:'Keith Fermin',barodius:'Mag Mel'},buddyfight:{rouga:'Wolf',kuguru:'The Library',yuga:'Ace of Games',subaru:'Ace of Study',masato:'Ace of Sports',ranma:'Vile Ranma',ikazuchi:'Bolt Fuchigami'}};
+for(const k in VILLAINS)for(const v of VILLAINS[k]){if(v.who)(PWHO[k]=PWHO[k]||{})[v.id]=v.who;if(v.nick)(PNICK[k]=PNICK[k]||{})[v.id]=v.nick}
 for(const [M,f] of [[PWHO,'who'],[PNICK,'nick']])for(const k in M)for(const p of PEOPLE[k].list)if(M[k][p.id])p[f]=M[k][p.id];
