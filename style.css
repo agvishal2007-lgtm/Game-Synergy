@@ -38,7 +38,7 @@ main{width:100%;max-width:1040px;margin:auto;padding:8px 18px 40px;flex:1}
 /* game switcher */
 .navbar{position:sticky;top:0;z-index:10;margin-top:22px;padding:10px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line-a);border-bottom:1px solid var(--line-b)}
 #nav{max-width:1040px;margin:auto;display:flex;gap:10px;overflow-x:auto;justify-content:safe center;padding:4px 18px;scrollbar-width:none}
-#nav::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+#nav::-webkit-scrollbar{display:none}
 #nav a{flex:none;display:inline-flex;align-items:center;gap:9px;color:var(--mut);text-decoration:none;font-weight:700;font-size:15px;padding:5px 16px 5px 6px;border-radius:99px;border:1px solid var(--line);background:var(--s1);transition:color .2s,background .25s,border-color .2s,transform .2s var(--ease),box-shadow .25s}
 #nav a:hover{color:var(--text);border-color:var(--c);transform:translateY(-2px)}
 #nav a:active{transform:scale(.96)}
@@ -86,6 +86,15 @@ button:active{transform:scale(.96)}
 .tabs button svg{flex:none;opacity:.9}
 .tabs button:hover{color:var(--text);background:var(--s2);border-color:color-mix(in srgb,var(--accent) 60%,var(--line));transform:translateY(-2px)}
 .tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--acc-t);color:#0b1026;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 45%,transparent)}
+/* section menu: a few big choices, with the sections of the chosen one below */
+.gmenu{margin:22px 0}
+.tabs.gtabs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:10px;margin:0 0 12px}
+.tabs.gtabs button{justify-content:center;min-height:54px;font-size:17px}
+.tabs.subtabs{margin:0;gap:8px}
+.tabs.subtabs button{border-radius:99px;padding:7px 16px;font-size:15px;background:transparent}
+.tabs.subtabs button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 22%,var(--panel));border-color:var(--accent);color:var(--text);box-shadow:none}
+/* the evil version of a character reuses the normal picture with a red tint */
+img[src$="#reversed"]{filter:grayscale(1) brightness(.5) contrast(1.35) sepia(1) hue-rotate(-50deg) saturate(3.5)}
 ol.steps{padding-left:22px}ol.steps li{margin-bottom:8px}
 /* combo board */
 .board{background:var(--s00);border:1px solid var(--line);border-radius:22px;padding:18px;text-align:center}
@@ -124,8 +133,10 @@ footer{max-width:760px;margin:20px auto 0;padding:22px 18px 34px;text-align:cent
 @media(max-width:700px){
  body{font-size:16px}
  main{padding:4px 14px 32px}
- .tabs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:4px 28px 4px 3px;margin-left:-3px;margin-right:-14px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
- .tabs button{flex:none;scroll-snap-align:start}
+ .tabs.gtabs{gap:8px}
+ .tabs.gtabs button{flex-direction:column;gap:4px;padding:10px 4px;font-size:14px;min-height:62px}
+ .tabs.subtabs{justify-content:center}
+ .tabs.subtabs button{padding:7px 14px}
  .ghead{flex-direction:column;text-align:center;gap:12px}.chips{justify-content:center}
  .tc{width:calc(50% - 8px)}
  form{flex-wrap:wrap}form button{flex:1}

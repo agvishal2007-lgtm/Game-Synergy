@@ -3,7 +3,7 @@ const qel=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(tx
 const QLEVELS=[{id:'easy',n:'Easy',s:20,m:1},{id:'normal',n:'Normal',s:10,m:2},{id:'hard',n:'Hard',s:5,m:3}];
 const QMODES=[{id:'zoom',n:'Close-up',d:'Starts zoomed in, then slowly zooms out.'},{id:'blur',n:'Blurry',d:'Starts blurred, then slowly sharpens.'}];
 function quizPool(gk){
- const out=[];for(const k in PEOPLE){if(gk&&k!==gk)continue;for(const p of PEOPLE[k].list)if(p.x&&p.x.img)out.push({k,p})}return out}
+ const out=[];for(const k in PEOPLE){if(gk&&k!==gk)continue;for(const p of PEOPLE[k].list)if(p.x&&p.x.img&&!p.x.img.includes('#'))out.push({k,p})}return out}
 const qBestKey=(lv,gk)=>'gs-quiz-best:'+lv+':'+(gk||'all');
 const qBest=(lv,gk)=>{try{return+localStorage.getItem(qBestKey(lv,gk))||0}catch{return 0}};
 function quizPage(){

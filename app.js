@@ -103,22 +103,22 @@ function paintCombo(){
 let pq='',pf='';
 const MVIL=['Nicol Bolas, Planeswalker','Tezzeret the Seeker','Ob Nixilis Reignited'];
 // Which group each character sits in. Anyone not listed is a friend; villains are tagged in the data.
-const PGROUP={vanguard:{h:['aichi','kai','misaki','kamui','naoki','chrono','tokoha','shion'],r:['kenji']},yugioh:{h:['yugi','joey','jaden','yusei','jack','crow','akiza','yuma','astral','yuya','zuzu','yusaku','ai'],r:['kaiba','chazz','zane','aster','shark','kite','declan','gore']},bakugan:{h:['dan','marucho','shun','runo','julie','alice'],r:[]},buddyfight:{h:['gao','drum','tasuku','gaito','yuga'],r:['noboru','kanata']}};
+const PGROUP={vanguard:{h:['aichi','kai','misaki','kamui','naoki','shingo','chrono','tokoha','shion'],r:[]},yugioh:{h:['yugi','joey','jaden','yusei','jack','crow','akiza','yuma','astral','yuya','zuzu','yusaku','ai'],r:['kaiba','chazz','zane','aster','shark','kite','declan','gore']},bakugan:{h:['dan','marucho','shun','runo','julie','alice'],r:[]},buddyfight:{h:['gao','drum','tasuku','gaito','yuga'],r:['noboru','kanata']}};
 const isVil=p=>p.role==='Villain'||MVIL.includes(p.name);
 const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||PGROUP[k].h.includes(p.id)?'Main characters':PGROUP[k].r.includes(p.id)?'Rivals':'Friends';
 const PORDER=['Main characters','Planeswalkers','Friends','Rivals','Villains','Returning characters'];
 // Who appears in each generation: m main, f friend, r rival, v villain, b returning (back, but no longer in their old part).
 const PGEN={
  vanguard:{label:'Generation',list:[
-  ['Season 1','2011','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,kourin r:kenji v:ren,tetsu,asaka,kyou'],
-  ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,kourin r:ren,tetsu,asaka,kenji v:takuto,leon b:kyou'],
-  ['Link Joker','2013','m:aichi,kai,misaki,kamui,naoki f:shingo,kourin,emi,miwa,morikawa v:takuto b:ren,tetsu,asaka,kyou,leon,kenji'],
-  ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki f:shingo,kourin,emi,miwa,morikawa v:gaillard b:ren,tetsu,asaka,kyou,leon,takuto,kenji'],
-  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi v:ibuki,ryuzu,shouma b:aichi,misaki,kamui,morikawa,ren,kenji','Vanguard G'],
-  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion f:kumi v:ryuzu,shouma,am b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa,ren,tetsu,asaka,kyou,leon,gaillard','Vanguard G'],
-  ['G: Stride Gate','2016','m:chrono,tokoha,shion f:kumi,am v:ryuzu,shouma b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,ren,tetsu,asaka','Vanguard G'],
+  ['Season 1','2011','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,kourin,kenji v:ren,tetsu,asaka,kyou'],
+  ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,kourin,takuto,kenji r:ren,tetsu,asaka v:leon b:kyou'],
+  ['Link Joker','2013','m:aichi,kai,misaki,kamui,naoki,shingo f:ren,takuto,leon,kourin,emi,miwa,morikawa,kenji v:takuto-reversed b:tetsu,asaka,kyou'],
+  ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki f:shingo,ren,leon,takuto,kourin,emi,miwa,morikawa,kenji v:gaillard b:tetsu,asaka,kyou'],
+  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi,ren,kenji v:ibuki,ryuzu,shouma b:aichi,misaki,kamui,morikawa','Vanguard G'],
+  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion f:kumi,ren v:ryuzu,shouma,am b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,leon,gaillard','Vanguard G'],
+  ['G: Stride Gate','2016','m:chrono,tokoha,shion f:kumi,am,ren v:ryuzu,shouma b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,tetsu,asaka','Vanguard G'],
   ['G: NEXT','2016','m:chrono,tokoha,shion f:kumi,am b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa','Vanguard G'],
-  ['G: Z','2017','m:chrono,tokoha,shion f:kumi,am b:ibuki,ryuzu,shouma,aichi,kai,kamui,ren','Vanguard G']]},
+  ['G: Z','2017','m:chrono,tokoha,shion f:kumi,am,ren b:ibuki,ryuzu,shouma,aichi,kai,kamui','Vanguard G']]},
  yugioh:{label:'Generation',list:[
   ['Duel Monsters','2000','m:yugi,joey r:kaiba v:pegasus,marik,yami-bakura,dartz'],
   ['GX','2004','m:jaden f:syrus,alexis r:chazz,zane,aster v:sartorius,yubel'],
@@ -130,12 +130,12 @@ const PGEN={
   ['Battle Brawlers','Season 1','m:dan,marucho,shun,runo,julie,alice v:masquerade,naga'],
   ['New Vestroia','Season 2','m:dan,marucho,shun f:runo,julie,alice v:spectra,zenoheld'],
   ['Gundalian Invaders','Season 3','m:dan,marucho,shun f:julie v:barodius'],
-  ['Mechtanium Surge','Season 4','m:dan,marucho,shun f:runo,julie v:barodius b:spectra']]},
+  ['Mechtanium Surge','Season 4','m:dan,marucho,shun f:runo,julie,spectra v:barodius']]},
  buddyfight:{label:'Generation',list:[
   ['Season 1','2014','m:gao,drum,tasuku f:baku,kuguru,tetsuya r:noboru v:kyoya,rouga,shido,sofia'],
   ['Hundred','2015','m:gao,drum,tasuku f:baku,kuguru,tetsuya r:noboru v:ikazuchi,kyoya,shido,sofia b:rouga'],
-  ['Triple D','2016','m:gao,tasuku,gaito f:baku,kuguru,tetsuya r:noboru v:kyoya b:rouga,sofia,shido'],
-  ['X','2017','m:gao,tasuku,gaito f:baku,kuguru,tetsuya r:kanata,noboru v:wisdom b:kyoya,ikazuchi,shido'],
+  ['Triple D','2016','m:gao,tasuku,gaito f:baku,kuguru,tetsuya,rouga,noboru v:kyoya b:sofia,shido'],
+  ['X','2017','m:gao,tasuku,gaito f:baku,kuguru,tetsuya,noboru r:kanata v:wisdom b:kyoya,ikazuchi,shido'],
   ['Ace','2018','m:yuga b:tasuku']]},
  magic:{label:'First card',list:[
   ['Lorwyn and Alara','2007 to 2009','p:jace,chandra,liliana,ajani-goldmane,garruk-wildspeaker,elspeth-sun-s-champion,sarkhan-vol v:bolas,tezzeret-the-seeker'],
@@ -156,6 +156,7 @@ if(typeof PEOPLE!=='undefined')for(const k in PEOPLE)PEOPLE[k].list.sort((a,b)=>
 const ALLY=/friend|team|classmate|helped|boss|right hand|worked|served|servant|master|part of her|pushed|former|father|his son/i;
 function relGroup(p,r,l){
  if(isVil(p)){if(isVil(r))return /enemy|rival|bigger threat|opponent/i.test(l)||l==='Villain'?'Rivals and enemies':'Allies';return ALLY.test(l)?'Allies':'Rivals and enemies'}
+ if(!isVil(r)&&/^(old )?friend,/i.test(l))return 'Friends';
  if(/villain|enemy|corrupted/i.test(l))return 'Villains';
  if(/rival/i.test(l))return 'Rivals';
  return isVil(r)&&!ALLY.test(l)?'Villains':'Friends'}
@@ -203,15 +204,28 @@ function profile(id){
  <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
  ${src?`<p class="muted cr psrcnote">${src}</p>`:''}</div>`;
  document.title=p.name+' · '+g.name+' · Game Synergy'}
+/* ---- Section menu: every game's sections sit under the same few choices. A section not listed here falls under Learn, so nothing can go missing. ---- */
+const TGROUPS={
+ Learn:['Learn','Rules','Board','Field','Colors','Attributes','Card types','Keywords','The Stack','Variants','House Rules'],
+ Story:['Characters','Planeswalkers','Brawlers','Teams','Generations','History','Lore','Legendary Moments'],
+ Decks:['Decks','Famous Decks','Clans','Nations','Worlds','Gate Cards','Ability Cards','Traps and Gear','Cards'],
+ Strategy:['Strategy','Matchups','Combos','Top Deck']};
+const TGICON={Learn:'Learn',Story:'Characters',Decks:'Decks',Strategy:'Combos'};
+// Shorter names for sections that would otherwise repeat the name of their group.
+const TLABEL={Learn:'Basics',Decks:'Decklists',Strategy:'Tips',Cards:'Card search'};
+const tgroup=t=>Object.keys(TGROUPS).find(g=>TGROUPS[g].includes(t))||'Learn';
+const tgroups=k=>{const T=Object.keys(GAMES[k].tabs);return Object.keys(TGROUPS).map(g=>[g,T.filter(t=>tgroup(t)===g).sort((a,b)=>TGROUPS[g].indexOf(a)-TGROUPS[g].indexOf(b))]).filter(x=>x[1].length)};
+function menu(){
+ const L=tgroups(game),cg=tgroup(tab),sub=(L.find(x=>x[0]===cg)||L[0])[1];
+ return `<div class="gmenu"><div class="tabs gtabs" role="group" aria-label="Sections" style="--n:${L.length}">${L.map(([g])=>`<button type="button" data-group="${g}" aria-pressed="${g===cg}">${tabIcon(TGICON[g])}<span>${g}</span></button>`).join('')}</div>
+ <div class="tabs subtabs" role="group" aria-label="${cg}">${sub.map(t=>`<button type="button" data-tab="${t}" aria-pressed="${t===tab}">${TLABEL[t]||t}</button>`).join('')}</div></div>`}
 const search=()=>`<h2>Look up any Magic card</h2><form id="f"><input id="q" placeholder="Try: Lightning Bolt" aria-label="Card name" autocomplete="off"><button>Search</button></form><div id="out"></div>`;
 function page(anim,focusKey){
- const g=GAMES[game],t=g.tabs[tab],keep=app.querySelector('.tabs')?.scrollLeft||0;
+ const g=GAMES[game],t=g.tabs[tab];
  setAccent(g.color);const[sec,cnt]=stats(game);
- app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div><div class="tabs" role="tablist">${Object.keys(g.tabs).map(k=>`<button data-tab="${k}" aria-pressed="${k==tab}">${tabIcon(k)}<span>${k}</span></button>`).join('')}</div>
+ app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${menu()}
  ${t=='combo'?combo():t=='search'?search():t=='people'?people():cards(t,TL.includes(tab))}</div>`;
- const tabs=app.querySelector('.tabs');tabs.scrollLeft=keep;
- const on=tabs.querySelector('[aria-pressed=true]');if(anim&&on)on.scrollIntoView({inline:'center',block:'nearest'});
- if(focusKey){const el=[...app.querySelectorAll('[data-tab],[data-a]')].find(e=>(e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
+ if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';
 }
@@ -234,6 +248,7 @@ app.addEventListener('click',e=>{
  if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});return}
  if(b.dataset.deck){openDeck(b.dataset.deck);return}
  if(b.dataset.jump){const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+ if(b.dataset.group){const L=tgroups(game).find(x=>x[0]===b.dataset.group);stop();step=0;if(tgroup(tab)!==b.dataset.group)tab=L[1][0];page(true,'g:'+b.dataset.group);return}
  if(b.dataset.tab){stop();step=0;tab=b.dataset.tab;page(true,tab);return}
  const a=b.dataset.a,n=COMBO.steps.length;if(!a)return;
  if(a=='next'){stop();step=(step+1)%n}
@@ -245,7 +260,7 @@ app.addEventListener('change',e=>{const t=e.target;if(t.id==='pshow'){pf=t.value
 app.addEventListener('input',e=>{if(e.target.id==='pq'){pq=e.target.value;filterPeople()}});
 app.addEventListener('keydown',e=>{
  if(!['ArrowRight','ArrowLeft'].includes(e.key)||!e.target.closest('.tabs'))return;
- const bs=[...app.querySelectorAll('.tabs button')],i=bs.indexOf(e.target.closest('button'));if(i<0)return;
+ const bs=[...e.target.closest('.tabs').querySelectorAll('button')],i=bs.indexOf(e.target.closest('button'));if(i<0)return;
  e.preventDefault();bs[(i+(e.key=='ArrowRight'?1:bs.length-1))%bs.length].click();
 });
 app.addEventListener('submit',async e=>{
@@ -376,10 +391,10 @@ function openHelp(){
  const kbd=t=>el('kbd','',t);
  const a=(href,t)=>{const e=el('a','',t);e.href=href;e.addEventListener('click',()=>box.querySelector('.x').click());return e};
  box.append(h2,
-  sec('Pick a game',p('Start on All games and tap a game, or use the buttons under the logo to jump between games. Open a game, then start with the ',el('strong','','Learn'),' tab and work to the right.')),
+  sec('Pick a game',p('Start on All games and tap a game, or use the buttons under the logo to jump between games. Open a game, then pick ',el('strong','','Learn'),', ',el('strong','','Story'),', ',el('strong','','Decks'),' or ',el('strong','','Strategy'),'. The smaller buttons under it are the sections inside. New to a game? Start with Learn.')),
   sec('Stuck on a rule?',p('Open ',a('#/ask','What just happened?'),', pick your game and describe the situation. It shows the rules on this site that match.')),
   sec('Find anything',p('Press ',kbd('/'),' or the Search button to look through every game, rule, deck and combo at once.')),
-  sec('Move around',p('With a tab selected, press ',kbd('\u2190'),' and ',kbd('\u2192'),' to switch tabs. ',kbd('Esc'),' closes a window.')),
+  sec('Move around',p('With a section button selected, press ',kbd('\u2190'),' and ',kbd('\u2192'),' to move to the next one. ',kbd('Esc'),' closes a window.')),
   sec('Accounts and sync',p('You never need an account to learn. Signing in saves your settings online, so they follow you to your other devices, whichever way you sign in.')),
   sec('Make it yours',p('Use the sun or moon button to switch between light and dark. Text size, colors and motion are in ',a('#/settings/appearance','Settings'),'.')),
   p(el('span','mut','Game Synergy is fan-made and not affiliated with the game companies. '),a('#/privacy','Privacy Policy'),' \u00b7 ',a('#/terms','Terms of Use')));
