@@ -101,6 +101,32 @@ bakugan:[
 ]};
 // Friends, rivals and teammates. Same shape as the villains above, plus g (the role shown on the card).
 const CAST={
+buddyfight:[
+ {n:'Subaru Hoshiyomi',g:'Main character',id:'subaru',i:'bf-subaru',c:'#38bdf8',m:'star',sub:'Star Dragon World',d:'One of the heroes of Buddyfight Ace, nicknamed the Ace of Study. He is serious and hard to approach, but Yuga gets past his "invisible wall" and becomes his friend.',l:['<b>Secret fan:</b> he watches the RanGa Channel and laughs at its corny jokes.','<b>Hobby:</b> looking at the stars with a telescope he won on a quiz show.'],partner:['Skyseer Dragon, Cross Astrologia'],
+  b:{'Ace':['Skyseer Dragon, Cross Astrologia']},
+  s:[{n:'Ace',t:'Subaru beats Yuga in their first fight with his impact, Tri-Star Decision, then loses the rematch.',l:['<b>World:</b> Star Dragon World.','<b>Buddy:</b> Skyseer Dragon, Cross Astrologia.']}],
+  rel:[['yuga','Friend and rival','Friend and rival'],['masato','Fellow hero','Fellow hero'],['ranma','Opponent','Opponent']]},
+ {n:'Masato Rikuo',g:'Main character',id:'masato',i:'bf-masato',c:'#22c55e',m:'bolt',sub:'Ancient World',d:'One of the heroes of Buddyfight Ace, nicknamed the Ace of Sports. He is a friendly, outgoing athlete who transfers to Aibo Academy and cares about teamwork.',partner:['Thunderaxe, Agito'],
+  b:{'Ace':['Thunderaxe, Agito']},
+  s:[{n:'Ace',t:'Masato first turns Yuga down, then accepts his challenge after a sports contest. They become friends and meet again in the ABC Cup.',l:['<b>World:</b> Ancient World.','<b>Buddy:</b> Thunderaxe, Agito.']}],
+  rel:[['yuga','Friend and rival','Friend and rival']]},
+ {n:'Ranma Kakogawa',g:'Friend',id:'ranma',i:'bf-ranma',c:'#f97316',m:'flame',sub:'Dragon World · Lost World',team:'RanGa Channel',d:'Yuga\'s best friend. They started the RanGa Channel together, and Ranma directs the videos. He taught Yuga Buddyfight and helped him build his first deck.',l:['<b>Dark turn:</b> feeling left behind, he takes a Lost World buddy, calls himself Vile Ranma and turns against Yuga for a while.'],partner:['First Crimson Chieftain, Greatest General','Vile Demonic Dragon, Vanity Husk Destroyer'],
+  b:{'Ace':['First Crimson Chieftain, Greatest General','Vile Demonic Dragon, Vanity Husk Destroyer']},
+  s:[{n:'Ace',t:'After Yuga wins the ABC Cup, Ranma disappears. He comes back as Vile Ranma with Vanity Husk Destroyer and beats Yuga.',l:['<b>Worlds:</b> Dragon World, then Lost World.']}],
+  rel:[['yuga','Best friend','Best friend']]},
+ {n:'Miko Mikono',g:'Friend',id:'miko',i:'bf-miko',c:'#a855f7',m:'bolt',sub:'Katana World',team:'Mikono Cafe',d:'Yuga\'s friend from preschool, and a loyal fan of the RanGa Channel. She helps run her family\'s place, Mikono Cafe.',l:['<b>Fun fact:</b> she remembered Yuga right away, but he had forgotten her.'],partner:['Electrodeity of Light, Amaterasu'],
+  b:{'Ace':['Electrodeity of Light, Amaterasu']},
+  s:[{n:'Ace',t:'Miko lets Yuga and Ranma shelter from the rain in the cafe and treats them to pizza. She also looks after Yuga\'s little brother, Haru.',l:['<b>World:</b> Katana World.','<b>Buddy:</b> Electrodeity of Light, Amaterasu, who is like a big sister to her.']}],
+  rel:[['yuga','Friend since preschool','Friend since preschool'],['mel','Friend','Friend']]},
+ {n:'Mel Yumegatari',g:'Friend',id:'mel',i:'bf-mel',c:'#f9a8d4',m:'star',sub:'Dungeon World',d:'A shy fighter who loves fairy tales. She is friends with Yuga and Miko, and has a big crush on Subaru, who she sees as her prince.',partner:['Red Riding Hood, Emma','Wonderland Walker, Alice'],
+  b:{'Ace':['Red Riding Hood, Emma','Wonderland Walker, Alice']},
+  s:[{n:'Ace',t:'Mel fights Subaru and loses.',l:['<b>World:</b> Dungeon World.','<b>Buddy:</b> Red Riding Hood, Emma.']}],
+  rel:[['yuga','Friend','Friend'],['subaru','Friend, and her crush','Friend with a crush on him']]},
+ {n:'Eden Hanazono',g:'Friend',id:'eden',i:'bf-eden',c:'#facc15',m:'wing',sub:'Legend World',d:'A strict student council president who calls herself the guardian of Order. She is cold but polite at first, and becomes open and friendly after her fight with Yuga.',l:['<b>Why she changed:</b> she told a teacher that her best friend was shoplifting, and her classmates turned on her for it.'],partner:['Archangel Dragon, Gavriel'],
+  b:{'Ace':['Archangel Dragon, Gavriel']},
+  s:[{n:'Ace',t:'Eden invites Yuga, Subaru and Masato to her school. Yuga beats her, and she starts to smile again.',l:['<b>World:</b> Legend World.','<b>Buddy:</b> Archangel Dragon, Gavriel.']}],
+  rel:[['yuga','Friend, after their fight','Friend, after their fight']]}
+],
 yugioh:[
  {n:'Syrus Truesdale',g:'Friend',id:'syrus',i:'syrus',c:'#7dd3fc',m:'shield',sub:'Vehicroid',team:'Duel Academy',d:'Jaden\'s best friend at Duel Academy. He doubts himself a lot, mostly because of how his older brother Zane treats him.',l:['<b>Dorms:</b> he starts in Slifer Red, moves up to Ra Yellow, and ends in Obelisk Blue.','<b>Deck:</b> Vehicroid machines that fuse into bigger ones.'],
   s:[{n:'GX',t:'Syrus slowly stops hiding behind Jaden and Zane. Late in the story he takes over Zane\'s Cyberdark cards, mixes them with his Vehicroids, and Zane says he has passed him.'}],

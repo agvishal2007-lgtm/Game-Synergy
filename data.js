@@ -663,7 +663,7 @@ buddyfight:{short:"Buddyfight",color:"#14b8a6",name:"Future Card Buddyfight",blu
   c("Early boosters","BT02 Cyber Ninja Squad came out on April 5, 2014, BT03 Drum's Adventures on July 4, 2014, BT04 Darkness Fable on October 10, 2014, and BT05 Break to the Future on January 30, 2015."),
   c("Hundred (2015)","The first season ended on April 4, 2015. Future Card Buddyfight Hundred followed from April 11, 2015 to March 26, 2016, with the first Hundred booster on May 1, 2015. It introduced Star Dragon World."),
   c("Triple D and X (2016 to 2018)","Triple D ran from April 1, 2016 to March 24, 2017. Future Card Buddyfight X ran from April 1, 2017 to March 31, 2018, followed by X: All-Star Fight from April 7 to May 26, 2018."),
-  c("Ace (2018 to 2019)","Future Card Buddyfight Ace ran from June 2, 2018 to March 30, 2019. It follows a new generation, with Yuga Mikado as the hero."),
+  c("Ace (2018 to 2019)","Future Card Buddyfight Ace ran from June 2, 2018 to March 30, 2019. It follows a new generation, with Yuga Mikado, Subaru Hoshiyomi and Masato Rikuo as the heroes."),
   c("The end of the game (2020)","On June 15, 2020, Bushiroad announced it would end production of the card game. The last new product came out on September 25, 2020, and official tournaments continued through June 2021."),
   c("Cardfight!! Vanguard cameo","In episode 4 of the anime, characters from Cardfight!! Vanguard make cameo appearances, including Aichi Sendou, Kamui Katsuragi, Ren Suzugamori, Toshiki Kai and Tetsu Shinjo. Only Misaki Tokura has a spoken line.")],
  "Lore":[

@@ -17,6 +17,7 @@ function clean(o){const r={};if(!o||typeof o!=='object')return r;
  for(const k in OPTS)if(OPTS[k].includes(o[k]))r[k]=o[k];
  for(const k of['calm','hideSoon','fresh'])if(o[k]===true)r[k]=true;
  if(Array.isArray(o.fav)){const f=[...new Set(o.fav.filter(x=>typeof x==='string'&&/^[cd]:[a-z]+:[a-z0-9-]{1,60}$/.test(x)))].slice(0,200);if(f.length)r.fav=f}
+ if(o.quiz&&typeof o.quiz==='object'){const q={};for(const k in o.quiz){const [lv,g,x]=k.split(':'),n=o.quiz[k];if(x===undefined&&['easy','normal','hard'].includes(lv)&&(g==='all'||Object.hasOwn(GAMES,g))&&Number.isInteger(n)&&n>0&&n<1e7)q[k]=n}if(Object.keys(q).length)r.quiz=q}
  if(typeof o.name==='string'&&o.name.trim())r.name=o.name.trim().slice(0,24);
  if(typeof o.start==='string'&&GAMES[o.start])r.start=o.start;
  if(typeof o.accent==='string'&&/^#[0-9a-f]{6}$/i.test(o.accent))r.accent=o.accent.toLowerCase();
@@ -39,13 +40,25 @@ function paintFav(b){const on=isFav(b.dataset.fav),lbl=(b.getAttribute('aria-lab
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-fav]');if(!b)return;e.preventDefault();toggleFav(b.dataset.fav);paintFav(b)});
 const TKEY='gs-prefs-t';
 const store=(p,t)=>{try{localStorage.setItem('gs-prefs',JSON.stringify(p));localStorage.setItem(TKEY,String(t))}catch{}};
+/* Best quiz scores, "<level>:<game>": the higher score always wins, on this device and online. */
+const topQuiz=(a={},b={})=>{const r={...a};for(const k in b)r[k]=Math.max(r[k]||0,b[k]);return r};
+/* Scores saved before they could sync move in with the settings. */
+try{const q={};for(const k of Object.keys(localStorage))if(k.startsWith('gs-quiz-best:'))q[k.slice(13)]=Number(localStorage.getItem(k));
+ if(Object.keys(q).length){const p=prefs();store(clean({...p,quiz:topQuiz(p.quiz,clean({quiz:q}).quiz)}),Number(localStorage.getItem(TKEY))||0);if(localStorage.getItem('gs-prefs'))for(const k in q)localStorage.removeItem('gs-quiz-best:'+k)}}catch{}
 window.GS_PREFS={get:prefs,apply:applyPrefs,clean,
  stamp:()=>Number(localStorage.getItem(TKEY))||0,
  /* A change made here: remember when, and tell sync. */
  set(patch){store(clean({...prefs(),...patch}),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
  /* Put a whole set of settings in place of the current ones (a restored backup). */
- put(o){store(clean(o),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
- reset(){store({},Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
+ put(o){const c=clean(o);store(clean({...c,quiz:topQuiz(prefs().quiz,c.quiz)}),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
+ reset(){store(clean({quiz:prefs().quiz}),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
+ /* A new best score. The time stays the same, so a score alone never makes this device's settings look newer. */
+ score(k,n){const p=prefs();store(clean({...p,quiz:topQuiz(p.quiz,{[k]:n})}),GS_PREFS.stamp());dispatchEvent(new CustomEvent('gs-prefs'))},
+ /* Take in the online copy: its settings if they are newer, and the higher of every score. Says what changed here, and whether a score here beats the one online. */
+ merge(o,t){const on=clean(o),p=prefs(),newer=t>GS_PREFS.stamp(),quiz=topQuiz(p.quiz,on.quiz);
+  const ahead=Object.keys(quiz).some(k=>quiz[k]>((on.quiz||{})[k]||0)),up=Object.keys(quiz).some(k=>quiz[k]>((p.quiz||{})[k]||0));
+  if(newer)GS_PREFS.replace({...on,quiz},t);else if(up){store(clean({...p,quiz}),GS_PREFS.stamp());dispatchEvent(new CustomEvent('gs-auth'))}
+  return {ahead,changed:newer||up}},
  /* A copy that arrived from another device: keep its time, and do not tell sync to send it back. */
  replace(o,t){store(clean(o),t||0);applyPrefs();dispatchEvent(new CustomEvent('gs-auth'))}};
 applyPrefs();
@@ -114,7 +127,7 @@ function paintCombo(){
 let pq='',pf='';
 const MVIL=['Nicol Bolas, Planeswalker','Tezzeret the Seeker','Ob Nixilis Reignited'];
 // Which group each character sits in. Anyone not listed is a friend; villains are tagged in the data.
-const PGROUP={vanguard:{h:['aichi','kai','misaki','kamui','naoki','shingo','chrono','tokoha','shion'],r:[]},yugioh:{h:['yugi','joey','jaden','yusei','jack','crow','akiza','yuma','astral','yuya','zuzu','yusaku','ai'],r:['kaiba','chazz','zane','aster','shark','kite','declan','gore']},bakugan:{h:['dan','marucho','shun','runo','julie','alice'],r:[]},buddyfight:{h:['gao','drum','tasuku','gaito','yuga'],r:['noboru','kanata']}};
+const PGROUP={vanguard:{h:['aichi','kai','misaki','kamui','naoki','shingo','chrono','tokoha','shion'],r:[]},yugioh:{h:['yugi','joey','jaden','yusei','jack','crow','akiza','yuma','astral','yuya','zuzu','yusaku','ai'],r:['kaiba','chazz','zane','aster','shark','kite','declan','gore']},bakugan:{h:['dan','marucho','shun','runo','julie','alice'],r:[]},buddyfight:{h:['gao','drum','tasuku','gaito','yuga','subaru','masato'],r:['noboru','kanata']}};
 const isVil=p=>p.role==='Villain'||MVIL.includes(p.name);
 const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||PGROUP[k].h.includes(p.id)?'Main characters':PGROUP[k].r.includes(p.id)?'Rivals':'Friends';
 const PORDER=['Main characters','Planeswalkers','Friends','Rivals','Villains','Returning characters'];
@@ -147,7 +160,7 @@ const PGEN={
   ['Hundred','2015','m:gao,drum,tasuku f:baku,kuguru,tetsuya r:noboru v:ikazuchi,kyoya,shido,sofia b:rouga'],
   ['Triple D','2016','m:gao,tasuku,gaito f:baku,kuguru,tetsuya,rouga,noboru v:kyoya b:sofia,shido'],
   ['X','2017','m:gao,tasuku,gaito f:baku,kuguru,tetsuya,noboru r:kanata v:wisdom b:kyoya,ikazuchi,shido'],
-  ['Ace','2018','m:yuga b:tasuku']]},
+  ['Ace','2018','m:yuga,subaru,masato f:ranma,miko,mel,eden b:tasuku']]},
  magic:{label:'First card',list:[
   ['Lorwyn and Alara','2007 to 2009','p:jace,chandra,liliana,ajani-goldmane,garruk-wildspeaker,elspeth-sun-s-champion,sarkhan-vol v:bolas,tezzeret-the-seeker'],
   ['Zendikar and New Phyrexia','2009 to 2011','p:sorin-markov,nissa,gideon,karn-liberated'],

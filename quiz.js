@@ -4,8 +4,9 @@ const QLEVELS=[{id:'easy',n:'Easy',s:20,m:1},{id:'normal',n:'Normal',s:10,m:2},{
 const QMODES=[{id:'zoom',n:'Close-up',d:'Starts zoomed in, then slowly zooms out.'},{id:'blur',n:'Blurry',d:'Starts blurred, then slowly sharpens.'}];
 function quizPool(gk){
  const out=[];for(const k in PEOPLE){if(gk&&k!==gk)continue;for(const p of PEOPLE[k].list)if(p.x&&p.x.img&&!p.x.img.includes('#'))out.push({k,p})}return out}
-const qBestKey=(lv,gk)=>'gs-quiz-best:'+lv+':'+(gk||'all');
-const qBest=(lv,gk)=>{try{return+localStorage.getItem(qBestKey(lv,gk))||0}catch{return 0}};
+/* Best scores live with the settings, so they sync when signed in. */
+const qBestKey=(lv,gk)=>lv+':'+(gk||'all');
+const qBest=(lv,gk)=>(GS_PREFS.get().quiz||{})[qBestKey(lv,gk)]||0;
 function quizPage(){
  setAccent(ALLC);document.title="Who's that character? · Game Synergy";app.textContent='';
  let gk='',lv='normal',md='zoom';
@@ -18,11 +19,12 @@ function quizPage(){
  const games=[{id:'',n:'All games'},...Object.keys(PEOPLE).filter(k=>quizPool(k).length>=4).map(k=>({id:k,n:GAMES[k].short||GAMES[k].name}))];
  setup.append(row('Game',games,()=>gk,v=>gk=v,true),row('Level',QLEVELS.map(l=>({id:l.id,n:`${l.n} · ${l.s}s · ×${l.m}`})),()=>lv,v=>lv=v),row('Mode',QMODES,()=>md,v=>md=v));
  const best=qel('p','muted qbest');const paintBest=()=>{best.textContent='Best score for this game and level: '+qBest(lv,gk)};paintBest();
+ const onSync=()=>{if(best.isConnected)paintBest();else removeEventListener('gs-auth',onSync)};
  const go=qel('button','primary qgo','Play');go.type='button';
  setup.append(best,go);
  const play=qel('div','qplay');play.hidden=true;
  wrap.append(setup,play,qel('p','muted cr','Pictures are the official character art used on each profile page, from the fan wikis and Scryfall, and belong to their owners. This is a fan-made game.'));
- app.append(wrap);
+ app.append(wrap);addEventListener('gs-auth',onSync);
  go.addEventListener('click',()=>start());
  let run=null,tick=null;
  const stopT=()=>{clearInterval(tick);tick=null};
@@ -56,7 +58,7 @@ function quizPage(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{box.classList.add('go');fill.style.width='0%'}));
   t0=Date.now();tick=setInterval(()=>{if(!play.isConnected){stopT();return}if(Date.now()-t0>=run.L.s*1000)finish(null)},200)}
  function end(){
-  stopT();const prev=qBest(run.lv,run.gk),nb=run.score>prev;if(nb)try{localStorage.setItem(qBestKey(run.lv,run.gk),String(run.score))}catch{}
+  stopT();const prev=qBest(run.lv,run.gk),nb=run.score>prev;if(nb)GS_PREFS.score(qBestKey(run.lv,run.gk),run.score);
   play.replaceChildren();const c=qel('div','card qend');
   c.append(qel('h2',null,nb?'New best score!':'Run over'),qel('p','qfinal',String(run.score)),qel('p','muted',`You named ${run.round-3} of ${run.round} characters. Best for this game and level: ${Math.max(prev,run.score)}.`));
   const ctl=qel('div','qctl');const again=qel('button','primary','Play again');again.type='button';again.addEventListener('click',()=>start());

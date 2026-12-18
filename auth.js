@@ -2,7 +2,7 @@
 // The config values below are public identifiers, not secrets.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,OAuthProvider,EmailAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,linkWithPopup,linkWithCredential,unlink,reauthenticateWithPopup,deleteUser} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,onSnapshot,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const fb=initializeApp({
   apiKey:"AIzaSyCbj0r4pBA11rmSzQ50RyLbt0eeVvJ0n0w",
@@ -128,9 +128,16 @@ async function push(force){
  if(!navigator.onLine){sync.pending=true;setPhase('offline');return}
  setPhase('syncing');
  try{
-  let t=GS_PREFS.stamp();
-  if(force||!t){t=Date.now();try{localStorage.setItem('gs-prefs-t',String(t))}catch{}}
-  await setDoc(doc(db,'users',u.uid),{settings:GS_PREFS.get(),t});
+  const mark=()=>{try{localStorage.setItem('gs-prefs-t',String(Date.now()))}catch{}};
+  if(force)mark();
+  /* Read and write in one step, so a newer copy or a higher score from another device is never overwritten. */
+  const ref=doc(db,'users',u.uid);let changed=false;
+  await runTransaction(db,async tx=>{const s=await tx.get(ref);
+   if(auth.currentUser!==u)return;
+   if(s.exists()&&GS_PREFS.merge(s.data().settings,Number(s.data().t)||0).changed)changed=true;
+   if(!GS_PREFS.stamp())mark();
+   tx.set(ref,{settings:GS_PREFS.get(),t:GS_PREFS.stamp()||Date.now()})});
+  if(changed)refreshPage();
   sync.pending=false;setPhase('synced');
   if(force){const o=$('.sync-status');if(o)o.dataset.phase='synced'}
  }catch(e){failPhase(e)}}
@@ -142,15 +149,16 @@ async function startSync(u){
   const snap=await getDoc(ref),mine=GS_PREFS.stamp(),has=Object.keys(GS_PREFS.get()).length>0;
   if(snap.exists()){
    const d=snap.data(),theirs=Number(d.t)||0;
-   if(theirs>mine){GS_PREFS.replace(d.settings,theirs);refreshPage()}      /* another device is newer */
-   else if(mine>theirs)await push();                         /* this device is newer */
+   const m=GS_PREFS.merge(d.settings,theirs);if(m.changed)refreshPage();   /* another device is newer, or has a higher score */
+   if(mine>theirs||m.ahead)await push();                     /* this device is newer, or has a higher score */
   }else if(has)await push();                                 /* first device to sign in shares what it has */
   if(sync.phase!=='offline'&&sync.phase!=='error'&&sync.phase!=='denied')setPhase('synced');
  }catch(e){failPhase(e)}
  unsub=onSnapshot(ref,s=>{
   if(!s.exists()||s.metadata.hasPendingWrites)return;
   const d=s.data(),theirs=Number(d.t)||0;
-  if(theirs>GS_PREFS.stamp()){GS_PREFS.replace(d.settings,theirs);setPhase('synced');refreshPage()}
+  const m=GS_PREFS.merge(d.settings,theirs);if(m.changed){setPhase('synced');refreshPage()}
+  if(m.ahead){clearTimeout(timer);timer=setTimeout(()=>push(),500)}
  },e=>failPhase(e))}
 /* Redraw a settings page when settings arrive from another device, unless someone is typing in it. */
 function refreshPage(){const k=pageKey();if(k&&k!=='privacy'&&k!=='terms'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app form')))renderPage(k)}
@@ -317,7 +325,7 @@ function privacyView(){
   h('h2',{},'With an account'),
   h('ul',{},li('Sign-in is handled by Firebase Authentication, a Google service. It stores your email address, a user ID and which sign-in methods you use.'),li('If you sign in with Google, Microsoft or Yahoo, it also receives your name and picture from them, which show in the header.'),li('If you use an email and password, Firebase stores the password in a scrambled form. This site never sees it.'),li('There are no ads, nothing is sold, and no analytics or tracking tools are added by this site.')),
   h('h2',{},'Your synced settings'),
-  h('p',{},'While you are signed in, your settings (text size, colors, background, your greeting name, which page opens first and similar choices) are saved online in Cloud Firestore, a Google service, so they follow you to your other devices. They are stored under your account only, and the database rules let only you read or change them. They contain nothing about how you use the guides. Delete my online copy, in Settings, removes them, and deleting your account removes them too.'),
+  h('p',{},'While you are signed in, your settings (text size, colors, background, your greeting name, which page opens first, your favorites and similar choices) and your best quiz scores are saved online in Cloud Firestore, a Google service, so they follow you to your other devices. They are stored under your account only, and the database rules let only you read or change them. Apart from favorites and best quiz scores, they contain nothing about how you use the site. Delete my online copy, in Settings, removes them, and deleting your account removes them too.'),
   h('h2',{},'In your browser'),
   h('p',{},'Firebase keeps you signed in using your browser\'s storage. This site also remembers up to five emails you used on this device, only on this device, to help with "Forgot which email you used?". You can clear them from that screen.'),
   h('h2',{},'Removing your data'),
@@ -438,7 +446,7 @@ function accountSection(){
    list,ways.length===1?h('p',{class:'mut'},'You have one way in right now. It cannot be removed until you add another.'):null,
    withNote,h('div',{class:'row wrap'},adds),pwForm),
   h('div',{class:'panel',id:'syncing'},h('h3',{},'Syncing'),status,
-   h('p',{class:'mut'},'Your settings follow you automatically: text size, colors, your greeting name and which page opens first. They sync to every device and every way you sign in.'),
+   h('p',{class:'mut'},'Your settings follow you automatically: text size, colors, your greeting name, favorites, best quiz scores and which page opens first. They sync to every device and every way you sign in.'),
    h('div',{class:'row'},h('button',{type:'button',class:'primary',onclick:()=>push(true)},'Save online now'))),
   h('div',{class:'panel'},h('h3',{},'Remove or delete'),h('p',{class:'mut'},'Each of these asks first. Your Google, Microsoft or Yahoo account itself is never touched.'),
    h('div',{class:'row wrap'},keep,wipe)),
@@ -523,7 +531,7 @@ function storageSection(){
    h('p',{class:'mut'},'These help with "Forgot which email you used?". They never leave this device.'),
    list.length?h('div',{class:'row'},h('button',{type:'button',class:'btn',onclick:()=>{localStorage.removeItem(KEY);renderPage(location.hash.slice(2))}},'Forget these emails')):null),
   h('div',{class:'panel'},h('h3',{},'Reset'),
-   h('p',{class:'mut'},'Reset every setting to its default. If you are signed in, this also resets your synced copy. To clear only this device, use "Remove my settings from this device" under Account and sync.'),
+   h('p',{class:'mut'},'Reset every setting to its default. Your best quiz scores stay. If you are signed in, this also resets your synced copy. To clear only this device, use "Remove my settings from this device" under Account and sync.'),
    h('div',{class:'row wrap'},twoStep('Reset every setting',()=>{P().reset();renderPage(location.hash.slice(2));const o=$('.ok');if(o)o.textContent='Every setting is back to its default.'}),
     twoStep('Clear saved emails and settings on this device',()=>{localStorage.removeItem(KEY);P().replace({},0);renderPage(location.hash.slice(2));const o=$('.ok');if(o)o.textContent='Cleared from this device.'})),h('p',{class:'ok',role:'status'})),
   h('div',{class:'panel'},h('h3',{},'The rules'),h('p',{},h('a',{href:'#/privacy'},'Privacy Policy'),' · ',h('a',{href:'#/terms'},'Terms of Use'))));
