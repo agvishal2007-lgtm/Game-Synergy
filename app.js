@@ -5,6 +5,7 @@ const OPTS={size:['large','xl'],space:['compact'],links:['underline'],contrast:[
 function clean(o){const r={};if(!o||typeof o!=='object')return r;
  for(const k in OPTS)if(OPTS[k].includes(o[k]))r[k]=o[k];
  for(const k of['calm','hideSoon','fresh'])if(o[k]===true)r[k]=true;
+ if(Array.isArray(o.fav)){const f=[...new Set(o.fav.filter(x=>typeof x==='string'&&/^[cd]:[a-z]+:[a-z0-9-]{1,60}$/.test(x)))].slice(0,200);if(f.length)r.fav=f}
  if(typeof o.name==='string'&&o.name.trim())r.name=o.name.trim().slice(0,24);
  if(typeof o.start==='string'&&GAMES[o.start])r.start=o.start;
  if(typeof o.accent==='string'&&/^#[0-9a-f]{6}$/i.test(o.accent))r.accent=o.accent.toLowerCase();
@@ -18,6 +19,13 @@ function applyPrefs(){const p=prefs(),r=document.documentElement,c=r.classList;
  c.remove('ts1','ts2','l1','l2');if(p.size==='large')c.add('ts1');if(p.size==='xl')c.add('ts2');if(p.lines==='roomy')c.add('l1');if(p.lines==='double')c.add('l2');
  if(p.bg)r.dataset.bg=p.bg;else delete r.dataset.bg;
  r.style.setProperty('--accent',p.accent||cur)}
+/* Favorites: "c:<game>:<id>" for a character, "d:<game>:<id>" for a deck. Saved with the other settings, so they sync when signed in. */
+const favs=()=>prefs().fav||[];
+const isFav=k=>favs().includes(k);
+function toggleFav(k){const f=favs(),on=!f.includes(k);GS_PREFS.set({fav:on?[...f,k]:f.filter(x=>x!==k)});return on}
+const favBtn=(k,label)=>{const on=isFav(k);return `<button type="button" class="btn fav" data-fav="${k}" aria-pressed="${on}" aria-label="${on?'Remove':'Add'} ${label} ${on?'from':'to'} favorites"><span aria-hidden="true">${on?'\u2605':'\u2606'}</span> ${on?'Favorite':'Add to favorites'}</button>`};
+function paintFav(b){const on=isFav(b.dataset.fav),lbl=(b.getAttribute('aria-label')||'').replace(/^(Add|Remove) /,'').replace(/ (to|from) favorites$/,'');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'Remove ':'Add ')+lbl+(on?' from':' to')+' favorites');b.innerHTML=`<span aria-hidden="true">${on?'\u2605':'\u2606'}</span> ${on?'Favorite':'Add to favorites'}`}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-fav]');if(!b)return;e.preventDefault();toggleFav(b.dataset.fav);paintFav(b)});
 const TKEY='gs-prefs-t';
 const store=(p,t)=>{try{localStorage.setItem('gs-prefs',JSON.stringify(p));localStorage.setItem(TKEY,String(t))}catch{}};
 window.GS_PREFS={get:prefs,apply:applyPrefs,clean,
@@ -48,21 +56,30 @@ const idx=i=>`style="--i:${Math.min(i,12)}"`;
 const TL=['History','Generations'];
 const deckFor=t=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[];return L.find(d=>(d.from===t&&d.tab===tab)||(d.also||[]).includes(t))};
 const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>`<div class="card${x.x&&x.x.f?' span':''}${x.s?' person':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${deckFor(x.t)&&!x.s?`<button type="button" class="deck-btn" data-deck="${deckFor(x.t).id}">View decklist &rsaquo;</button>`:''}${x.s?seasons(x.s):''}</div>`).join('')}</div>`;
-const seasons=s=>`<div class="stabs" role="tablist">${s.map((p,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${p.n}</button>`).join('')}</div>${s.map((p,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}>${p.t?`<p>${p.t}</p>`:''}${p.l?`<ul>${p.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${p.k&&deckFor(p.k)?`<button type="button" class="deck-btn" data-deck="${deckFor(p.k).id}">View decklist &rsaquo;</button>`:''}</div>`).join('')}`;
+const sdecks=p=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[],out=[],d=p.k&&deckFor(p.k);if(d)out.push(d);(p.x||[]).forEach(id=>{const e=L.find(z=>z.id===id);if(e&&!out.includes(e))out.push(e)});return out};
+const seasons=s=>`<div class="stabs" role="tablist">${s.map((p,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${p.n}</button>`).join('')}</div>${s.map((p,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}>${p.t?`<p>${p.t}</p>`:''}${p.l?`<ul>${p.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${(()=>{const L=sdecks(p);return L.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${L.length>1?'View the '+d.name+' decklist':'View decklist'} &rsaquo;</button>`).join('')})()}</div>`).join('')}`;
 // Game switcher: always visible, highlights where you are
 nav.innerHTML=`<a href="#/" data-k="" style="--c:${ALLC}">${gameIcon('all',30)}<span>All games</span></a>`+Object.keys(GAMES).map(k=>`<a href="#/${k}" data-k="${k}" style="--c:${GAMES[k].color}">${gameIcon(k,30)}<span>${GAMES[k].short}</span></a>`).join('');
 function setNav(){
  nav.querySelectorAll('a').forEach(a=>{const on=a.dataset.k===game;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(on)a.scrollIntoView({inline:'center',block:'nearest'})});
 }
+function favHome(){
+ const f=favs();if(!f.length)return '';
+ const items=f.map(k=>{const[t,g,id]=k.split(':');if(!GAMES[g])return '';
+  if(t==='c'){const p=(typeof PEOPLE!=='undefined'&&PEOPLE[g]&&PEOPLE[g].list.find(x=>x.id===id));return p?`<a class="favitem" href="#/${g}/c/${id}" style="--c:${GAMES[g].color}"><span class="pimg sm">${pthumb(p)}</span><span><b>${p.name}</b><small>${GAMES[g].short||GAMES[g].name} · Character</small></span></a>`:''}
+  const d=(typeof DECKS!=='undefined'&&DECKS[g]||[]).find(x=>x.id===id);return d?`<a class="favitem" href="#/${g}/d/${id}" style="--c:${GAMES[g].color}"><span class="favd" aria-hidden="true">\u2605</span><span><b>${d.name}</b><small>${GAMES[g].short||GAMES[g].name} · Deck</small></span></a>`:''}).filter(Boolean);
+ return items.length?`<h2>Your favorites</h2><div class="favs">${items.join('')}</div>`:''}
 function home(){
  const keys=Object.keys(GAMES);
  setAccent(ALLC);
  app.innerHTML=`<div class="enter"><section class="hero"><p class="eyebrow" id="eyebrow">Fan-made guides</p><h1 class="grad">Every game. Every rule. Every combo.</h1><p class="muted lead">Pick a game and go from never played it to comboing people out.</p></section>
  <h2>Pick your game</h2><div class="grid">${keys.map((k,i)=>{const[s,n]=stats(k);return `<a class="card gcard" href="#/${k}" style="--c:${GAMES[k].color};--i:${i}"><div class="gc-top">${gameIcon(k,56)}<span class="tag live">OPEN</span></div><h3>${GAMES[k].name}</h3><p class="muted">${GAMES[k].blurb}</p><p class="gmeta">${s} sections · ${n} cards</p></a>`}).join('')}
  ${(prefs().hideSoon?[]:SOON).map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
+ ${favHome()}
  <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search every game, rule, deck and combo.</li><li><b>Testing a deck?</b> Open a decklist and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck on a rule?</b> Try <b>What just happened?</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
  <h2>What just happened?</h2><a class="card ask-card" href="#/ask"><span class="tag live">NEW</span><h3>Find the rule for a situation</h3><p class="muted">Describe what happened in your game, in your own words, and see the rules on this site that match, with a button to open each one.</p></a>
- <h2>Who's that character?</h2><a class="card ask-card" href="#/quiz"><span class="tag live">NEW</span><h3>Name the character from a close-up</h3><p class="muted">A quick picture quiz with characters from every game. Three levels, a timer and a best score.</p></a></div>`;
+ <h2>Who's that character?</h2><a class="card ask-card" href="#/quiz"><span class="tag live">NEW</span><h3>Name the character from a close-up</h3><p class="muted">A quick picture quiz with characters from every game. Three levels, a timer and a best score.</p></a>
+ <h2>Battle calculator</h2><a class="card ask-card" href="#/calc"><span class="tag live">NEW</span><h3>Who wins this fight?</h3><p class="muted">Type in power, ATK, G-Power or cards left, and see who wins and by how much. Works for every game, including Uno scoring.</p></a></div>`;
  document.title='Game Synergy';greet();
 }
 function combo(){
@@ -89,19 +106,19 @@ function people(){
  return `${P.intro.length?cards(P.intro):''}<div class="pbar"><label class="inp psearch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Search ${P.tab.toLowerCase()}…" aria-label="Search ${P.tab.toLowerCase()}" autocomplete="off" value="${pq.replace(/"/g,'&quot;')}"></label>
  ${roles.length>1?`<div class="pchips" role="group" aria-label="Filter">${['',...roles].map(r=>`<button type="button" class="pchip" data-pf="${r}" aria-pressed="${pf===r}">${r||'All'}</button>`).join('')}</div>`:''}</div>
  <p class="muted pcount" id="pcount" role="status"></p>
- <div class="pgrid">${P.list.map((p,i)=>`<a class="card pcard" href="#/${game}/c/${p.id}" data-r="${p.role||''}" data-n="${(p.name+' '+p.sub+' '+p.team+' '+p.role+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}" ${idx(i)}><div class="pimg">${pthumb(p)}</div>${p.role?`<span class="tag">${p.role}</span>`:''}<h3>${p.name}</h3>${p.sub?`<p class="muted">${p.sub}</p>`:''}<span class="pmore">Open profile &rsaquo;</span></a>`).join('')}</div>
+ <div class="pgrid">${P.list.map((p,i)=>`<a class="card pcard" href="#/${game}/c/${p.id}" data-r="${p.role||''}" data-n="${(p.name+' '+p.sub+' '+p.team+' '+p.role+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}" ${idx(i)}><div class="pimg">${pthumb(p)}</div>${isFav('c:'+game+':'+p.id)?`<span class="pfav" title="Favorite" aria-label="Favorite">\u2605</span>`:''}${p.role?`<span class="tag">${p.role}</span>`:''}<h3>${p.name}</h3>${p.sub?`<p class="muted">${p.sub}</p>`:''}<span class="pmore">Open profile &rsaquo;</span></a>`).join('')}</div>
  ${P.notes.length?`<h2 class="psrc">Sources</h2>${cards(P.notes)}`:''}`}
 function filterPeople(){
  const g=app.querySelector('.pgrid');if(!g)return;const w=pq.toLowerCase().split(/\s+/).filter(Boolean);let n=0;
  g.querySelectorAll('.pcard').forEach(c=>{const ok=(!pf||c.dataset.r===pf)&&w.every(x=>c.dataset.n.includes(x));c.hidden=!ok;if(ok)n++});
  const pc=document.getElementById('pcount');if(pc)pc.textContent=n===g.children.length?'':n?`Showing ${n} of ${g.children.length}`:'Nobody matches. Try a shorter word or pick All.';
  app.querySelectorAll('.pchip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pf===pf)))}
-const pdecks=(k,p)=>{const L=(typeof DECKS!=='undefined'&&DECKS[k])||[],ids=new Set(p.decks);L.forEach(d=>{const al=d.also||[];if(al.includes(p.name)||(p.seasons||[]).some(s=>s.k&&al.includes(s.k)))ids.add(d.id)});return L.filter(d=>ids.has(d.id))};
+const pdecks=(k,p)=>{const L=(typeof DECKS!=='undefined'&&DECKS[k])||[],ids=new Set(p.decks);const w1=k==='magic'?p.name.split(/[ ,]/)[0]:'';L.forEach(d=>{const al=d.also||[];if(w1&&d.groups.some(g=>g[1].some(c=>c[1].startsWith(w1+' ')||c[1].startsWith(w1+','))))ids.add(d.id);if(al.includes(p.name)||(p.seasons||[]).some(s=>(s.k&&al.includes(s.k))||(s.x||[]).includes(d.id)))ids.add(d.id)});return L.filter(d=>ids.has(d.id))};
 function profile(id){
  const P=PEOPLE[game],i=P.list.findIndex(p=>p.id===id),p=P.list[i],g=GAMES[game];
  if(!p){app.innerHTML=`<div class="enter"><p class="pback"><a href="#/${game}">&lsaquo; Back to ${g.short||g.name}</a></p><div class="card"><h3>Character not found</h3><p class="muted">That page doesn't exist. Pick someone from the list instead.</p></div></div>`;return}
  setAccent(g.color);
- const sk=new Set((p.seasons||[]).map(s=>s.k&&deckFor(s.k)).filter(Boolean).map(d=>d.id));
+ const sk=new Set((p.seasons||[]).flatMap(s=>sdecks(s)).map(d=>d.id));
  const ds=pdecks(game,p).filter(d=>!sk.has(d.id)),prev=P.list[(i+P.list.length-1)%P.list.length],next=P.list[(i+1)%P.list.length];
  const owner=p.partnerOf&&P.list.find(x=>x.id===p.partnerOf);
  const rel=p.rel.map(([rid,lbl])=>[P.list.find(x=>x.id===rid),lbl]).filter(r=>r[0]);
@@ -109,11 +126,11 @@ function profile(id){
  app.innerHTML=`<div class="enter profile"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>
  <section class="phero card"><div class="pimg big">${pthumb(p)}</div><div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${p.name}</h1>${p.d?`<p class="lead">${p.d}</p>`:''}
  <div class="chips">${[p.role,p.sub,p.team].filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
- ${(ds.length&&!p.seasons)||rel.length?`<div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div>`:''}</div></section>
+ <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
  ${p.partner.length||owner?`<section class="card psec"><h2>${owner?'Partner':PARTNER[game]}</h2>${owner?`<p>Buddy of <a href="#/${game}/c/${owner.id}">${owner.name}</a>.</p>`:''}${p.partner.length?`<ul class="plist">${p.partner.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${p.about.length?`<section class="card psec"><h2>About</h2><ul>${p.about.map(y=>`<li>${y}</li>`).join('')}</ul></section>`:''}
  ${p.seasons?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Deck journey'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(p.seasons)}</section>`:''}
- ${ds.length?`<section class="card psec"><h2>${p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.</p><div class="pdecks">${ds.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${d.name} &rsaquo;</button>`).join('')}</div></section>`:''}
+ ${ds.length?`<section class="card psec"><h2>${game==='magic'?'Decks that play this card':p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">${game==='magic'?'Decklists on this site that run a version of this planeswalker.':'Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.'}</p><div class="pdecks">${ds.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${d.name} &rsaquo;</button>`).join('')}</div></section>`:''}
  ${rel.length?`<section class="card psec" id="related"><h2>Friends and rivals</h2><div class="prel">${rel.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${r.name}</b><small>${l}</small></span></a>`).join('')}</div></section>`:''}
  <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
  ${src?`<p class="muted cr psrcnote">${src}</p>`:''}</div>`;
@@ -133,10 +150,13 @@ function page(anim,focusKey){
 function route(){
  stop();step=0;const k=location.hash.slice(2),prev=game;
  const pm=k.match(/^([a-z]+)\/c\/([a-z0-9-]+)$/);
+ const dm=k.match(/^([a-z]+)\/d\/([a-z0-9-]+)$/);
  if(pm&&GAMES[pm[1]]&&typeof PEOPLE!=='undefined'&&PEOPLE[pm[1]]){game=pm[1];tab=PEOPLE[game].tab;profile(pm[2])}
+ else if(dm&&GAMES[dm[1]]){game=dm[1];const keys=Object.keys(GAMES[game].tabs);tab=keys.includes('Decks')?'Decks':keys[0];page(true);setNav();setTimeout(()=>openDeck(dm[2]));return}
  else if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||(prev!==k&&prefs().fresh)||!keys.includes(tab))tab=keys[0];if(pendingTab&&keys.includes(pendingTab))tab=pendingTab;pendingTab=null;page(true)}
  else if(k==='ask'){game='';tab=undefined;askPage()}
  else if(k==='quiz'){game='';tab=undefined;quizPage()}
+ else if(k==='calc'){game='';tab=undefined;calcPage()}
  else if(['account','privacy','terms','settings'].includes(k.split('/')[0])){game='';tab=undefined;app.textContent='';setAccent(ALLC);dispatchEvent(new CustomEvent('gs-page',{detail:k}))}
  else{game='';tab=undefined;home()}
  setNav();scrollTo(0,0);
@@ -197,7 +217,7 @@ function searchIndex(){
    if(v==='people'&&typeof PEOPLE!=='undefined'&&PEOPLE[k]){const P=PEOPLE[k];for(const c of [...P.intro,...P.notes])out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' '))});
     for(const p of P.list)out.push({href:'#/'+k+'/c/'+p.id,k,title:p.name,where:(g.short||g.name)+' \u203a '+tn+' \u203a Profile',text:strip([p.d,p.sub,p.team,p.partner.join(' '),p.about.join(' '),p.animeIntro,(p.seasons||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' ')].join(' '))})}
    if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' ')+' '+(c.s||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' '))})}}
- for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],['#/ask','What just happened?','Describe a situation and find the rule'],['#/quiz',"Who's that character?",'Picture quiz: name the character from a close-up or a blur'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
+ for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],['#/calc','Battle calculator','Who wins a fight: power, ATK, G-Power and Uno scoring'],['#/ask','What just happened?','Describe a situation and find the rule'],['#/quiz',"Who's that character?",'Picture quiz: name the character from a close-up or a blur'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
  return SIDX=out}
 function runSearch(q){
  const w=q.toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return[];
@@ -335,6 +355,34 @@ async function loadInfo(g,names){
 function tileFrame(g,d,info,meta){
  if(g==='yugioh')return FRAMES[info&&info.frame]||'#6b7280';
  if(g==='vanguard'||g==='buddyfight')return d.color||'#6b7280';return '#6b7280'}
+/* ---- Deck stats: what the deck is made of, and how often you open with its key cards ---- */
+function deckStats(g,d,SIDE){
+ const main=d.groups.filter(x=>!SIDE.includes(x[0])),N=main.reduce((a,x)=>a+x[1].reduce((y,c)=>y+c[0],0),0);
+ const HS={magic:7,yugioh:5,vanguard:5,buddyfight:6}[g]||7;
+ const sec=el('section','dv-stats');sec.append(el('h3',null,'Deck stats'));
+ const bars=(title,rows,note)=>{const w=el('div','ds-block');w.append(el('h4',null,title));const mx=Math.max(1,...rows.map(r=>r[1]));
+  rows.forEach(([lbl,v])=>{const r=el('div','ds-row');r.append(el('span','ds-l',lbl));const t=el('span','ds-t');const f=el('span','ds-f');f.style.width=Math.round(v/mx*100)+'%';t.append(f);r.append(t,el('span','ds-v',String(v)));w.append(r)});
+  if(note)w.append(el('p','muted ds-note',note));sec.append(w)};
+ const cards=main.flatMap(x=>x[1].map(c=>({n:c[0],name:c[1],m:c[2]||{},gn:x[0]})));
+ const count=f=>cards.filter(f).reduce((a,c)=>a+c.n,0);
+ if(g==='vanguard'){
+  bars('Cards by grade',[0,1,2,3].map(k=>['Grade '+k,count(c=>c.m.g===k)]),'Grade 3s are your strongest units. Most decks run about 8.');
+  const T=['Critical','Draw','Heal','Stand','Front'];const tr=T.map(t=>[t,count(c=>c.m.t===t)]).filter(r=>r[1]);
+  if(tr.length)bars('Triggers',tr,'A deck has exactly 16 triggers, with no more than 4 Heal.');
+ }else if(g==='buddyfight'){
+  bars('Cards by size',[0,1,2,3].map(k=>['Size '+k,count(c=>c.m.s===k)]),'Your field can hold a total size of 3 at once.');
+  bars('Card types',['Monster','Item','Spell','Impact'].map(t=>[t+'s',count(c=>c.m.t===t)]).filter(r=>r[1]));
+ }else{
+  bars('Cards by type',main.map(x=>[x[0],x[1].reduce((y,c)=>y+c[0],0)]));
+ }
+ const C=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+ const p=k=>1-C(N-k,HS)/C(N,HS);
+ const kn=d.key&&d.key.length?d.key:(main.find(x=>x[0]==='Grade 3')||[0,[]])[1].map(c=>c[1]);
+ const key=kn.map(nm=>[nm,count(c=>c.name===nm)]).filter(r=>r[1]);
+ if(key.length&&N>=HS){const w=el('div','ds-block');w.append(el('h4',null,'Opening hand odds'));
+  key.forEach(([nm,k])=>{const r=el('div','ds-row');r.append(el('span','ds-l',nm));const t=el('span','ds-t');const f=el('span','ds-f');const pc=Math.round(p(k)*100);f.style.width=pc+'%';t.append(f);r.append(t,el('span','ds-v',pc+'%'));w.append(r)});
+  w.append(el('p','muted ds-note','The chance of drawing at least one copy in your first '+HS+' cards, from '+N+' in the deck. Press Test hand to try it yourself.'));sec.append(w)}
+ return sec}
 function openDeck(id){
  const g=game,d=((typeof DECKS!=='undefined'&&DECKS[g])||[]).find(x=>x.id===id);if(!d)return;
  const{box}=openOverlay();box.classList.add('deck');
@@ -347,7 +395,8 @@ function openDeck(id){
  const chips=el('div','chips');[d.tag,total+' cards'+(extra?' + '+(sideG[0][0]==='Flag and buddy'?'Flag and buddy':extra+' '+sideLbl):''),diff+' different'].forEach(t=>chips.append(el('span','chip',t)));head.append(chips);
  const cp=el('button','btn dv-copy','Copy list');cp.type='button';
  cp.addEventListener('click',async()=>{const txt=d.groups.map(x=>x[0]+'\n'+x[1].map(c=>c[0]+' '+c[1]).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);cp.textContent='Copied';}catch{cp.textContent='Could not copy'}setTimeout(()=>cp.textContent='Copy list',1800)});
- const tbtn=el('button','btn dv-copy','Test hand');tbtn.type='button';tbtn.setAttribute('aria-expanded','false');head.append(cp,tbtn);box.append(head);
+ const tbtn=el('button','btn dv-copy','Test hand');tbtn.type='button';tbtn.setAttribute('aria-expanded','false');const sbtn=el('button','btn dv-copy','Deck stats');sbtn.type='button';sbtn.setAttribute('aria-expanded','false');head.append(cp,tbtn,sbtn);const fv=document.createElement('span');fv.innerHTML=favBtn('d:'+g+':'+d.id,d.name);head.append(fv.firstElementChild);box.append(head);
+ const stats=deckStats(g,d,SIDE);stats.hidden=true;box.append(stats);sbtn.addEventListener('click',()=>{const open=stats.hidden;stats.hidden=!open;sbtn.setAttribute('aria-expanded',String(open));sbtn.textContent=open?'Hide stats':'Deck stats'});
  const detail=el('div','dv-detail');detail.innerHTML='<p class="muted">Tap any card to see its picture and what it does.</p>';box.append(detail);
  const status=el('p','dv-status muted');status.setAttribute('role','status');box.append(status);
  const test=el('section','dv-test');test.hidden=true;box.append(test);
