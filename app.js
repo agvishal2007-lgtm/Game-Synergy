@@ -103,37 +103,41 @@ function paintCombo(){
 let pq='',pf='';
 const MVIL=['Nicol Bolas, Planeswalker','Tezzeret the Seeker','Ob Nixilis Reignited'];
 // Which group each character sits in. Anyone not listed is a friend; villains are tagged in the data.
-const PGROUP={vanguard:{h:['aichi','chrono'],r:['kai','kenji']},yugioh:{h:['yugi','jaden','yusei','yuma','yuya','yusaku'],r:['kaiba']},bakugan:{h:['dan'],r:[]},buddyfight:{h:['gao','yuga'],r:['tasuku','noboru','gaito','kanata']}};
+const PGROUP={vanguard:{h:['aichi','kai','misaki','kamui','naoki','chrono','tokoha','shion'],r:['kenji']},yugioh:{h:['yugi','joey','jaden','yusei','jack','crow','akiza','yuma','astral','yuya','zuzu','yusaku','ai'],r:['kaiba','chazz','zane','aster','shark','kite','declan','gore']},bakugan:{h:['dan','marucho','shun','runo','julie','alice'],r:[]},buddyfight:{h:['gao','drum','tasuku','gaito','yuga'],r:['noboru','kanata']}};
 const isVil=p=>p.role==='Villain'||MVIL.includes(p.name);
 const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||PGROUP[k].h.includes(p.id)?'Main characters':PGROUP[k].r.includes(p.id)?'Rivals':'Friends';
 const PORDER=['Main characters','Planeswalkers','Friends','Rivals','Villains','Returning characters'];
 // Who appears in each generation: m main, f friend, r rival, v villain, b returning (back, but no longer in their old part).
 const PGEN={
  vanguard:{label:'Generation',list:[
-  ['Season 1','2011','m:aichi f:misaki,kamui r:kai,kenji v:ren,tetsu,asaka,kyou'],
-  ['Asia Circuit','2012','m:aichi f:misaki,kamui r:kai,ren,tetsu,asaka,kenji v:takuto,leon b:kyou'],
-  ['Link Joker','2013','m:aichi f:misaki,kamui,naoki,shingo r:kai v:takuto b:ren,tetsu,asaka,kyou,leon,kenji'],
-  ['Legion Mate','2014','m:kai,aichi f:misaki,kamui,naoki,shingo b:ren,tetsu,asaka,kyou,leon,takuto,kenji'],
-  ['Vanguard G','2014 to 2018','m:chrono v:ibuki,ryuzu b:aichi,kai,misaki,kamui,naoki,shingo,ren,tetsu,asaka,kyou,leon,kenji']]},
+  ['Season 1','2011','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,kourin r:kenji v:ren,tetsu,asaka,kyou'],
+  ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,kourin r:ren,tetsu,asaka,kenji v:takuto,leon b:kyou'],
+  ['Link Joker','2013','m:aichi,kai,misaki,kamui,naoki f:shingo,kourin,emi,miwa,morikawa v:takuto b:ren,tetsu,asaka,kyou,leon,kenji'],
+  ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki f:shingo,kourin,emi,miwa,morikawa v:gaillard b:ren,tetsu,asaka,kyou,leon,takuto,kenji'],
+  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi v:ibuki,ryuzu,shouma b:aichi,misaki,kamui,morikawa,ren,kenji','Vanguard G'],
+  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion f:kumi v:ryuzu,shouma,am b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa,ren,tetsu,asaka,kyou,leon,gaillard','Vanguard G'],
+  ['G: Stride Gate','2016','m:chrono,tokoha,shion f:kumi,am v:ryuzu,shouma b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,ren,tetsu,asaka','Vanguard G'],
+  ['G: NEXT','2016','m:chrono,tokoha,shion f:kumi,am b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa','Vanguard G'],
+  ['G: Z','2017','m:chrono,tokoha,shion f:kumi,am b:ibuki,ryuzu,shouma,aichi,kai,kamui,ren','Vanguard G']]},
  yugioh:{label:'Generation',list:[
-  ['Duel Monsters','2000','m:yugi f:joey r:kaiba v:pegasus,marik,yami-bakura,dartz'],
-  ['GX','2004','m:jaden v:sartorius,yubel'],
-  ["5D's",'2008','m:yusei v:goodwin,z-one'],
-  ['ZEXAL','2011','m:yuma v:don-thousand'],
-  ['ARC-V','2014','m:yuya v:leo-akaba,zarc'],
-  ['VRAINS','2017','m:yusaku v:varis']]},
+  ['Duel Monsters','2000','m:yugi,joey r:kaiba v:pegasus,marik,yami-bakura,dartz'],
+  ['GX','2004','m:jaden f:syrus,alexis r:chazz,zane,aster v:sartorius,yubel'],
+  ["5D's",'2008','m:yusei,jack,crow,akiza v:goodwin,z-one'],
+  ['ZEXAL','2011','m:yuma,astral f:tori r:shark,kite v:don-thousand'],
+  ['ARC-V','2014','m:yuya,zuzu f:gong r:declan v:leo-akaba,zarc'],
+  ['VRAINS','2017','m:yusaku,ai f:soulburner,blue-angel r:gore v:varis']]},
  bakugan:{label:'Generation',list:[
-  ['Battle Brawlers','Season 1','m:dan f:marucho,shun,runo,julie,alice v:masquerade,naga'],
-  ['New Vestroia','Season 2','m:dan f:marucho,shun,runo,julie,alice v:spectra,zenoheld'],
-  ['Gundalian Invaders','Season 3','m:dan f:marucho,shun,julie v:barodius'],
-  ['Mechtanium Surge','Season 4','m:dan f:marucho,shun,runo,julie v:barodius b:spectra']]},
+  ['Battle Brawlers','Season 1','m:dan,marucho,shun,runo,julie,alice v:masquerade,naga'],
+  ['New Vestroia','Season 2','m:dan,marucho,shun f:runo,julie,alice v:spectra,zenoheld'],
+  ['Gundalian Invaders','Season 3','m:dan,marucho,shun f:julie v:barodius'],
+  ['Mechtanium Surge','Season 4','m:dan,marucho,shun f:runo,julie v:barodius b:spectra']]},
  buddyfight:{label:'Generation',list:[
-  ['Season 1','2014','m:gao f:drum,baku,kuguru,tetsuya r:tasuku,noboru v:kyoya,rouga,shido,sofia'],
-  ['Hundred','2015','m:gao f:drum,baku,kuguru,tetsuya r:tasuku,noboru v:ikazuchi,kyoya,shido,sofia b:rouga'],
-  ['Triple D','2016','m:gao f:baku,kuguru,tetsuya r:tasuku,gaito,noboru v:kyoya b:rouga,sofia,shido'],
-  ['X','2017','m:gao f:baku,kuguru,tetsuya r:gaito,kanata,tasuku,noboru v:wisdom b:kyoya,ikazuchi,shido'],
+  ['Season 1','2014','m:gao,drum,tasuku f:baku,kuguru,tetsuya r:noboru v:kyoya,rouga,shido,sofia'],
+  ['Hundred','2015','m:gao,drum,tasuku f:baku,kuguru,tetsuya r:noboru v:ikazuchi,kyoya,shido,sofia b:rouga'],
+  ['Triple D','2016','m:gao,tasuku,gaito f:baku,kuguru,tetsuya r:noboru v:kyoya b:rouga,sofia,shido'],
+  ['X','2017','m:gao,tasuku,gaito f:baku,kuguru,tetsuya r:kanata,noboru v:wisdom b:kyoya,ikazuchi,shido'],
   ['Ace','2018','m:yuga b:tasuku']]},
- magic:{label:'Generation (when their first planeswalker card came out)',list:[
+ magic:{label:'First card',list:[
   ['Lorwyn and Alara','2007 to 2009','p:jace,chandra,liliana,ajani-goldmane,garruk-wildspeaker,elspeth-sun-s-champion,sarkhan-vol v:bolas,tezzeret-the-seeker'],
   ['Zendikar and New Phyrexia','2009 to 2011','p:sorin-markov,nissa,gideon,karn-liberated'],
   ['Innistrad, Ravnica and Theros','2012 to 2014','p:tamiyo-the-moon-sage,vraska-golgari-queen,ral-zarek,kiora-the-crashing-wave'],
@@ -142,8 +146,11 @@ const PGEN={
 // Plain role tags that are only true in one group, so they are hidden when a generation puts the character elsewhere.
 const PTAG={'Villain':'Villains','Rival':'Rivals','Rival team':'Rivals','Main character':'Main characters','Friend':'Friends'};
 const GLET={m:'Main characters',p:'Planeswalkers',f:'Friends',r:'Rivals',v:'Villains',b:'Returning characters'};
-for(const k in PGEN)PGEN[k].list=PGEN[k].list.map(([n,y,t])=>({n,y,g:t.split(' ').map(x=>[GLET[x[0]],x.slice(2).split(',')])}));
-let pgen='',pgame='';
+for(const k in PGEN)PGEN[k].list=PGEN[k].list.map(([n,y,t,o])=>({n,y,o,g:t.split(' ').map(x=>[GLET[x[0]],x.slice(2).split(',')])}));
+let pgen='',pgame='',proles=[];
+const popt=(v,t,on)=>`<option value="${v}"${on?' selected':''}>${t}</option>`;
+const pshow=()=>popt('','Everyone',!pf)+proles.map(r=>popt(r,r,pf===r)).join('');
+function pgenOpts(W){let o='',h=popt('','All',!pgen);for(const x of W.list){if((x.o||'')!==o){if(o)h+='</optgroup>';o=x.o||'';if(o)h+=`<optgroup label="${o}">`}h+=popt(x.n,`${x.n} (${x.y})`,pgen===x.n)}return h+(o?'</optgroup>':'')}
 if(typeof PEOPLE!=='undefined')for(const k in PEOPLE)PEOPLE[k].list.sort((a,b)=>PORDER.indexOf(pgroup(k,a))-PORDER.indexOf(pgroup(k,b)));
 // Profile links: sort each one into friends, rivals or villains.
 const ALLY=/friend|team|classmate|helped|boss|right hand|worked|served|servant|master|part of her|pushed|former|father|his son/i;
@@ -158,21 +165,22 @@ function pbody(){
  const groups=G?G.g.map(([n,ids])=>[n,ids.map(id=>P.list.find(p=>p.id===id)).filter(Boolean)]):PORDER.map(n=>[n,P.list.filter(p=>pgroup(game,p)===n)]).filter(x=>x[1].length);
  const all=groups.flatMap(x=>x[1]),roles=game==='magic'?[...new Set([...all.map(p=>p.role),...groups.filter(x=>x[0]==='Villains').map(x=>x[0])].filter(Boolean))]:groups.map(x=>x[0]);let ci=0;
  if(pf&&!roles.includes(pf))pf='';
- return `${roles.length>1?`<div class="pchips" role="group" aria-label="Filter">${['',...roles].map(r=>`<button type="button" class="pchip" data-pf="${r}" aria-pressed="${pf===r}">${r||'Everyone'}</button>`).join('')}</div>`:''}
- <p class="muted pcount" id="pcount" role="status"></p>
+ proles=roles;
+ return `<p class="muted pcount" id="pcount" role="status"></p>
  ${groups.map(([n,L])=>`<section class="pgroup"><h2>${n} <small>${L.length}</small></h2><div class="pgrid">${L.map(p=>`<a class="card pcard" href="#/${game}/c/${p.id}" data-r="${p.role||''}" data-g="${n}" data-n="${(p.name+' '+p.sub+' '+p.team+' '+p.role+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}" ${idx(ci++)}><div class="pimg">${pthumb(p)}</div>${isFav('c:'+game+':'+p.id)?`<span class="pfav" title="Favorite" aria-label="Favorite">\u2605</span>`:''}${p.role&&(!PTAG[p.role]||PTAG[p.role]===n)?`<span class="tag">${p.role}</span>`:''}<h3>${p.name}</h3>${p.sub?`<p class="muted">${p.sub}</p>`:''}<span class="pmore">Open profile &rsaquo;</span></a>`).join('')}</div></section>`).join('')}`}
 function people(){
  const P=PEOPLE[game],W=PGEN[game];if(pgame!==game){pgame=game;pgen=pf=pq=''}
+ const body=pbody();
  return `${P.intro.length?cards(P.intro):''}<div class="pbar"><label class="inp psearch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Search ${P.tab.toLowerCase()}…" aria-label="Search ${P.tab.toLowerCase()}" autocomplete="off" value="${pq.replace(/"/g,'&quot;')}"></label>
- ${W?`<div class="pgens" role="group" aria-label="${W.label}"><span class="pglab">${W.label}</span>${[{n:'',y:''},...W.list].map(x=>`<button type="button" class="pgen" data-pgen="${x.n}" aria-pressed="${pgen===x.n}"><b>${x.n||'All'}</b>${x.y?`<small>${x.y}</small>`:''}</button>`).join('')}</div>`:''}</div>
- <div id="pbody">${pbody()}</div>
+ <div class="psels">${W?`<label class="psel"><span>${W.label}</span><select id="pgen">${pgenOpts(W)}</select></label>`:''}<label class="psel"><span>Show</span><select id="pshow">${pshow()}</select></label></div></div>
+ <div id="pbody">${body}</div>
  ${P.notes.length?`<h2 class="psrc">Sources</h2>${cards(P.notes)}`:''}`}
 function filterPeople(){
  const C=[...app.querySelectorAll('.pcard')];if(!C.length)return;const w=pq.toLowerCase().split(/\s+/).filter(Boolean);let n=0;
  C.forEach(c=>{const ok=(!pf||c.dataset.r===pf||c.dataset.g===pf)&&w.every(x=>c.dataset.n.includes(x));c.hidden=!ok;if(ok)n++});
  app.querySelectorAll('.pgroup').forEach(s=>{s.hidden=!s.querySelector('.pcard:not([hidden])')});
  const pc=document.getElementById('pcount');if(pc)pc.textContent=n===C.length?'':n?`Showing ${n} of ${C.length}`:'Nobody matches. Try a shorter word or pick Everyone.';
- app.querySelectorAll('.pchip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pf===pf)))}
+ const sh=document.getElementById('pshow');if(sh)sh.value=pf}
 const pdecks=(k,p)=>{const L=(typeof DECKS!=='undefined'&&DECKS[k])||[],ids=new Set(p.decks);const w1=k==='magic'?p.name.split(/[ ,]/)[0]:'';L.forEach(d=>{const al=d.also||[];if(w1&&d.groups.some(g=>g[1].some(c=>c[1].startsWith(w1+' ')||c[1].startsWith(w1+','))))ids.add(d.id);if(al.includes(p.name)||(p.seasons||[]).some(s=>(s.k&&al.includes(s.k))||(s.x||[]).includes(d.id)))ids.add(d.id)});return L.filter(d=>ids.has(d.id))};
 function profile(id){
  const P=PEOPLE[game],i=P.list.findIndex(p=>p.id===id),p=P.list[i],g=GAMES[game];
@@ -226,8 +234,6 @@ app.addEventListener('click',e=>{
  if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});return}
  if(b.dataset.deck){openDeck(b.dataset.deck);return}
  if(b.dataset.jump){const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
- if(b.dataset.pgen!=null){pgen=b.dataset.pgen;document.getElementById('pbody').innerHTML=pbody();app.querySelectorAll('.pgen').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));filterPeople();return}
- if(b.dataset.pf!=null){pf=b.dataset.pf;filterPeople();return}
  if(b.dataset.tab){stop();step=0;tab=b.dataset.tab;page(true,tab);return}
  const a=b.dataset.a,n=COMBO.steps.length;if(!a)return;
  if(a=='next'){stop();step=(step+1)%n}
@@ -235,6 +241,7 @@ app.addEventListener('click',e=>{
  if(a=='play'){if(timer)stop();else{if(step==n-1)step=0;timer=setInterval(()=>{if(step<n-1)step++;else stop();paintCombo()},1800)}}
  paintCombo();
 });
+app.addEventListener('change',e=>{const t=e.target;if(t.id==='pshow'){pf=t.value;filterPeople()}else if(t.id==='pgen'){pgen=t.value;document.getElementById('pbody').innerHTML=pbody();document.getElementById('pshow').innerHTML=pshow();filterPeople()}});
 app.addEventListener('input',e=>{if(e.target.id==='pq'){pq=e.target.value;filterPeople()}});
 app.addEventListener('keydown',e=>{
  if(!['ArrowRight','ArrowLeft'].includes(e.key)||!e.target.closest('.tabs'))return;
