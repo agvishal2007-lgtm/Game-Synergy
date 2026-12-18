@@ -86,8 +86,6 @@ button:active{transform:scale(.96)}
 .tabs button svg{flex:none;opacity:.9}
 .tabs button:hover{color:var(--text);background:var(--s2);border-color:color-mix(in srgb,var(--accent) 60%,var(--line));transform:translateY(-2px)}
 .tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--acc-t);color:#0b1026;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 45%,transparent)}
-/* the evil version of a character reuses the normal picture with a red tint */
-img[src$="#reversed"]{filter:grayscale(1) brightness(.5) contrast(1.35) sepia(1) hue-rotate(-50deg) saturate(3.5)}
 ol.steps{padding-left:22px}ol.steps li{margin-bottom:8px}
 /* combo board */
 .board{background:var(--s00);border:1px solid var(--line);border-radius:22px;padding:18px;text-align:center}
