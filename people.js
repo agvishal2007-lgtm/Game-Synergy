@@ -39,9 +39,9 @@ const PX={
   'Alice Gehabich':{id:'alice',sub:'Darkus',team:'Bakugan Battle Brawlers',partner:['Alpha Hydranoid'],rel:[['shun','Battle Brawlers'],['dan','Battle Brawlers']]}
  },
  buddyfight:{
-  'Gao Mikado':{id:'gao',sub:'Dragon World',team:'Balle du Soleil',partner:['Drum Bunker Dragon','Dragon of the Sun, Bal Dragon','Demon Lord Dragon, Batzz'],decks:['dragon-world'],rel:[['drum','His first buddy'],['tasuku','Friend and rival'],['noboru','Rival'],['gaito','Rival, Triple D and X'],['kanata','Rival, X'],['baku','Balle du Soleil'],['kuguru','Balle du Soleil'],['tetsuya','Balle du Soleil'],['yuga','His son']]},
-  'Drum Bunker Dragon':{id:'drum',sub:'Dragon World buddy',partner:[],partnerOf:'gao',rel:[['gao','His buddy']]},
-  'Tasuku Ryuenji':{id:'tasuku',sub:'Dragon World · Star Dragon World',team:'Buddy Police',partner:['Jackknife Dragon','Purgatory Knights Leader, Demios Sword Dragon','Star Guardian, Jackknife'],decks:['dragon-world','darkness-dragon-world'],rel:[['gao','Friend and rival'],['gaito','Rival and ally'],['kanata','Took his World Buddy Masters spot']]},
+  'Gao Mikado':{id:'gao',sub:'Dragon World',team:'Balle du Soleil',partner:['Drum Bunker Dragon','Dragon of the Sun, Bal Dragon','Demon Lord Dragon, Batzz'],decks:['dragon-world'],rel:[['tasuku','Friend and rival'],['noboru','Rival'],['gaito','Rival, Triple D and X'],['kanata','Rival, X'],['baku','Balle du Soleil'],['kuguru','Balle du Soleil'],['tetsuya','Balle du Soleil'],['yuga','His son']]},
+  'Drum Bunker Dragon':{id:'drum',sub:'Dragon World buddy',partner:[],partnerOf:'gao',rel:[]},
+  'Tasuku Ryuenji':{id:'tasuku',sub:'Dragon World · Star Dragon World',team:'Buddy Police',partner:['Jackknife Dragon','Purgatory Knights Leader, Demios Sword Dragon','Star Guardian, Jackknife','Star Dragoner, Jackknife'],decks:['dragon-world','darkness-dragon-world'],rel:[['gao','Friend and rival'],['gaito','Rival and ally'],['kanata','Took his World Buddy Masters spot']]},
   'Noboru Kodo':{id:'noboru',sub:'Dragon World · Dungeon World',partner:['Dragon Knight, Red Baron','Dragon Knight, El Quixote','Knight of Glory, El Quixote'],decks:['dragon-world'],rel:[['gao','Rival'],['tetsuya','Classmate']]},
   'Gaito Kurouzu':{id:'gaito',sub:'Darkness Dragon World',partner:['Black Death Dragon, Abygale'],decks:['darkness-dragon-world'],rel:[['gao','Rival'],['tasuku','Rival and ally'],['kanata','Rival']]},
   'Kanata Ozora':{id:'kanata',sub:'Star Dragon World',partner:['Quintessence Crystal Dragon, Athora'],rel:[['gao','Rival'],['tasuku','Recruited him'],['gaito','Rival']]},
@@ -61,6 +61,19 @@ const PX={
  }
 };
 // Characters that are split out of a shared card, with what the wiki says about them.
+/* Buddyfight buddies: picture per buddy, and which buddy each fighter uses in each season */
+const BIMG={'Drum Bunker Dragon':'bf-drum','Dragon of the Sun, Bal Dragon':'bud-bal','Demon Lord Dragon, Batzz':'bud-batzz','Jackknife Dragon':'bud-jackknife','Purgatory Knights Leader, Demios Sword Dragon':'bud-demios','Star Guardian, Jackknife':'bud-star-guardian','Star Dragoner, Jackknife':'bud-star-dragoner','Dragon Knight, Red Baron':'bud-red-baron','Dragon Knight, El Quixote':'bud-el-quixote','Knight of Glory, El Quixote':'bud-glory','Black Death Dragon, Abygale':'bud-abygale','Quintessence Crystal Dragon, Athora':'bud-athora','Sky Ninja, Yamigarasu':'bud-yamigarasu','Stellar Deity, Astraeus':'bud-astraeus','Demon Lord, Asmodai':'bud-asmodai','Second Omni Demon Lord, Asmodai':'bud-asmodai2','Fervent Demon Lord Teacher, Asmodai':'bud-fervent','Gargantua Dragon':'bud-gargantua'};
+const BUDS={
+ 'Gao Mikado':{'Season 1':['Drum Bunker Dragon'],'Hundred':['Drum Bunker Dragon'],'Triple D':['Dragon of the Sun, Bal Dragon'],'X':['Demon Lord Dragon, Batzz']},
+ 'Tasuku Ryuenji':{'Season 1':['Jackknife Dragon','Purgatory Knights Leader, Demios Sword Dragon'],'Hundred':['Star Guardian, Jackknife'],'Triple D':['Star Dragoner, Jackknife']},
+ 'Noboru Kodo':{'Season 1':['Dragon Knight, Red Baron','Dragon Knight, El Quixote'],'Hundred':['Knight of Glory, El Quixote'],'Triple D':['Dragon Knight, El Quixote']},
+ 'Gaito Kurouzu':{'Triple D':['Black Death Dragon, Abygale'],'X':['Black Death Dragon, Abygale']},
+ 'Kanata Ozora':{'X':['Quintessence Crystal Dragon, Athora']},
+ 'Baku Omori':{'Season 1':['Sky Ninja, Yamigarasu']},
+ 'Kuguru Uki':{'Season 1':['Stellar Deity, Astraeus']},
+ 'Tetsuya Kurodake':{'Season 1':['Demon Lord, Asmodai'],'Hundred':['Second Omni Demon Lord, Asmodai']},
+ 'Yuga Mikado':{'Ace':['Gargantua Dragon']}
+};
 const PSPLIT={buddyfight:{'Kuguru Uki and Baku Omori':[
  {t:'Baku Omori',g:'Friend',d:"Gao's classmate and the deck-builder of team Balle du Soleil. He's friendly, always hungry, and builds decks that still play the way their owner likes.",l:['<b>Worlds:</b> Katana World and Legend World.','<b>Buddy:</b> Sky Ninja, Yamigarasu, from episode 58.','<b>Fun fact:</b> his card case looks like a toolbox, and he likes taking machines apart.'],x:{p:['Baku','#f59e0b','book'],img:'images/char/bf-baku.webp'}},
  {t:'Kuguru Uki',g:'Friend',d:"Gao's classmate and Baku's childhood friend. She's the team's card analyst, nicknamed The Library for how many cards she knows, and she carries a tablet to show card info.",l:['<b>World:</b> Legend World.','<b>Buddy:</b> Stellar Deity, Astraeus, from episode 58.','<b>Team:</b> Balle du Soleil, a name she came up with.'],x:{p:['Kuguru','#a855f7','book'],img:'images/char/bf-kuguru.webp'}}]}};
