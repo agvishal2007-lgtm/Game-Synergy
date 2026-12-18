@@ -151,3 +151,18 @@ const PEOPLE={};
   G.tabs[tn]='people';delete G.tabs['Anime Decks'];
  }
 })();
+// Who each character is to the others. Shown on their card and profile, in place of a plain "Friend" or "Rival".
+const PWHO={
+ vanguard:{kai:"Aichi's rival and friend",misaki:'Team Q4',kamui:"Team Q4, Emi's admirer",naoki:"Aichi's clubmate",shingo:"Naoki's self-declared rival",tokoha:"Chrono's teammate",shion:"Chrono's teammate and rival",
+  ren:"Kai's old friend",kenji:'Leader of Team Caesar',takuto:'Host of the VF Circuit',emi:"Aichi's little sister",miwa:"Kai's best friend",morikawa:"Aichi's friend, once a bully",kourin:"Aichi's friend and clubmate",kumi:"Tokoha's best friend",am:"Luna's singing partner",
+  tetsu:"Ren's friend",asaka:'Fiercely loyal to Ren',kyou:"Ren's teammate",'takuto-reversed':'Possessed by the Void',leon:'Leader of Team Dreadnought',ibuki:"Kai's old classmate",ryuzu:'Founder of the Vanguard Association',gaillard:'Guards the sleeping Aichi',shouma:"Shion's greatest enemy"},
+ yugioh:{kaiba:"Yugi's biggest rival",joey:"Yugi's best friend",syrus:"Jaden's best friend",alexis:"Jaden's close friend",chazz:"Jaden's main rival",zane:"Syrus's big brother",aster:"Jaden's rival, later ally",jack:"Yusei's rival and foster brother",crow:"Yusei's foster brother",akiza:"Yusei's friend",
+  astral:"Yuma's partner",tori:"Yuma's best friend",shark:"Yuma's friend and rival",kite:"Yuma's rival, later friend",zuzu:"Yuya's childhood friend",gong:"Yuya's old friend",declan:"Yuya's main rival",ai:"Yusaku's partner",soulburner:"Yusaku's friend and ally",'blue-angel':"Yusaku's classmate",gore:"Yusaku's rival",
+  pegasus:'Creator of Duel Monsters',marik:'Leader of the Rare Hunters','yami-bakura':'Spirit of the Millennium Ring',dartz:'Last king of Atlantis',sartorius:"Aster's manager",yubel:"Jaden's childhood spirit",goodwin:'Director of New Domino City','z-one':'Founder of Iliaster','don-thousand':'God of Barian World','leo-akaba':"Declan's father",varis:'Leader of the Knights of Hanoi'},
+ bakugan:{marucho:"Dan's friend and teammate",shun:"Dan's best friend",runo:"Dan's teammate",julie:"Dan's teammate",alice:"The team's strategist",masquerade:"Dan's main rival",naga:"Masquerade's master",spectra:"Mira's older brother",zenoheld:'Former king of Vestal',barodius:'Emperor of Gundalia'},
+ buddyfight:{drum:"Gao's first buddy",tasuku:"Gao's friend and rival",noboru:"Gao's rival, later friend",gaito:"Gao's rival",kanata:"Gao's rival",baku:"Gao's deck-builder",kuguru:"Baku's childhood friend",tetsuya:"Gao's friend",yuga:"Gao's son",
+  kyoya:'Leader of Disaster',rouga:"Gao's rival, later ally",shido:'Student council president',sofia:"Kyoya's right hand",wisdom:'CEO of Chaos Control'}};
+// Nicknames and other names, shown in brackets after the last name.
+const PNICK={vanguard:{kenji:'Koutei'},yugioh:{zane:'Kaiser',shark:'Reginald Kastle',soulburner:'Theodore Hamilton','blue-angel':'Skye Zaizen',gore:'George Gore','leo-akaba':'The Professor',varis:'Revolver'},
+ bakugan:{spectra:'Keith Fermin',barodius:'Mag Mel'},buddyfight:{rouga:'Wolf',kuguru:'The Library',ikazuchi:'Bolt Fuchigami'}};
+for(const [M,f] of [[PWHO,'who'],[PNICK,'nick']])for(const k in M)for(const p of PEOPLE[k].list)if(M[k][p.id])p[f]=M[k][p.id];
