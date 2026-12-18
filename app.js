@@ -1,3 +1,14 @@
+/* Sections that only held a card or two are shown inside the section they belong to, so every button opens something worth opening. */
+const TMERGE={
+ magic:[['Board','Rules'],['The Stack','Rules'],['Legendary Moments','Lore']],
+ vanguard:[['Board','Rules'],['The Stack','Rules'],['Top Deck','Decks']],
+ uno:[['Colors','Card types'],['The Stack','House Rules'],['Combos','Strategy']],
+ yugioh:[['Field','Rules'],['The Stack','Rules'],['Legendary Moments','Lore']],
+ bakugan:[['Board','Rules'],['Legendary Moments','Lore']],
+ buddyfight:[['Board','Rules'],['Legendary Moments','Lore']]};
+for(const k in TMERGE)for(const[from,to]of TMERGE[k]){const T=GAMES[k].tabs,a=T[from],b=T[to];if(!Array.isArray(a)||!Array.isArray(b))continue;
+ const src=b.findIndex(c=>/^(Where|They are not|About these|How to pick)/.test(c.t)&&b.indexOf(c)>0),at=/^(Board|Field|Colors|Top Deck)$/.test(from)?0:src<0?b.length:src;
+ b.splice(at,0,...a);delete T[from]}
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 let cur=ALLC;
 const OPTS={size:['large','xl'],space:['compact'],links:['underline'],contrast:['strong'],lines:['roomy','double'],bg:['ink','pine','warm','lavender'],theme:['light','device']};
@@ -206,19 +217,24 @@ function profile(id){
  document.title=p.name+' · '+g.name+' · Game Synergy'}
 /* ---- Section menu: every game's sections sit under the same few choices. A section not listed here falls under Learn, so nothing can go missing. ---- */
 const TGROUPS={
- Learn:['Learn','Rules','Board','Field','Colors','Attributes','Card types','Keywords','The Stack','Variants','House Rules'],
- Story:['Characters','Planeswalkers','Brawlers','Teams','Generations','History','Lore','Legendary Moments'],
- Decks:['Decks','Famous Decks','Clans','Nations','Worlds','Gate Cards','Ability Cards','Traps and Gear','Cards'],
- Strategy:['Strategy','Matchups','Combos','Top Deck']};
+ Learn:['Learn','Rules','Attributes','Colors','Card types','Keywords','House Rules','Variants'],
+ Story:['Characters','Planeswalkers','Brawlers','Teams','Generations','History','Lore'],
+ Decks:['Decks','Famous Decks','Top Deck','Clans','Nations','Worlds','Gate Cards','Ability Cards','Traps and Gear','Cards'],
+ Strategy:['Strategy','Matchups','Combos']};
 const TGICON={Learn:'Learn',Story:'Characters',Decks:'Decks',Strategy:'Combos'};
-// Shorter names for sections that would otherwise repeat the name of their group.
-const TLABEL={Learn:'Basics',Decks:'Decklists',Strategy:'Tips',Cards:'Card search'};
+const TGCOLOR={Learn:'#4cc9f0',Story:'#b39cff',Decks:'#ffab57',Strategy:'#4fe0a5'};
+const tglabel=g=>g==='Decks'&&!GAMES[game].tabs.Decks?'Cards':g;
+// The name on each small button, and a few words on what is inside.
+const TINFO={Learn:['Basics','Start here, level by level'],Rules:['Rules','Setup, the table and your turn'],Attributes:['Attributes','What each element does'],Colors:['Colors','What each color is good at'],'Card types':['Card types','What each kind of card does'],Keywords:['Keywords','Special words on the cards'],'House Rules':['House rules','Rules people add at home'],Variants:['Other versions','Uno Flip, Uno Attack and more'],
+ Characters:['Characters','Heroes, friends, rivals, villains'],Planeswalkers:['Planeswalkers','The faces of Magic'],Brawlers:['Brawlers','Heroes and villains'],Teams:['Teams','Who fights together'],Generations:['Generations','Every era, in order'],History:['History','How the game changed'],Lore:['Lore','The world behind the game'],
+ Decks:['Decklists','Full decks you can copy'],'Famous Decks':['Famous decks','Decks people still talk about'],'Top Deck':['Deck styles','Find how you like to play'],Clans:['Clans','How each clan plays'],Nations:['Nations','How each nation plays'],Worlds:['Worlds','How each world plays'],'Gate Cards':['Gate Cards','The cards you battle on'],'Ability Cards':['Ability Cards','Boosts and tricks'],'Traps and Gear':['Traps and Gear','Extra power for battle'],Cards:['Card search','Look up any Magic card'],
+ Strategy:['Tips','Play smarter'],Matchups:['Matchups','What beats what'],Combos:['Combos','Cards that work together']};
 const tgroup=t=>Object.keys(TGROUPS).find(g=>TGROUPS[g].includes(t))||'Learn';
 const tgroups=k=>{const T=Object.keys(GAMES[k].tabs);return Object.keys(TGROUPS).map(g=>[g,T.filter(t=>tgroup(t)===g).sort((a,b)=>TGROUPS[g].indexOf(a)-TGROUPS[g].indexOf(b))]).filter(x=>x[1].length)};
 function menu(){
  const L=tgroups(game),cg=tgroup(tab),sub=(L.find(x=>x[0]===cg)||L[0])[1];
- return `<div class="gmenu"><div class="tabs gtabs" role="group" aria-label="Sections" style="--n:${L.length}">${L.map(([g])=>`<button type="button" data-group="${g}" aria-pressed="${g===cg}">${tabIcon(TGICON[g])}<span>${g}</span></button>`).join('')}</div>
- <div class="tabs subtabs" role="group" aria-label="${cg}">${sub.map(t=>`<button type="button" data-tab="${t}" aria-pressed="${t===tab}">${TLABEL[t]||t}</button>`).join('')}</div></div>`}
+ return `<div class="gmenu" style="--g:${TGCOLOR[cg]}"><div class="tabs gtabs" role="group" aria-label="Sections" style="--n:${L.length}">${L.map(([g])=>`<button type="button" data-group="${g}" aria-pressed="${g===cg}" style="--g:${TGCOLOR[g]}"><i>${tabIcon(TGICON[g])}</i><span>${tglabel(g)}</span></button>`).join('')}</div>
+ ${sub.length>1?`<div class="tabs subtabs n${sub.length}" role="group" aria-label="${tglabel(cg)}">${sub.map(t=>{const[n,h]=TINFO[t]||[t,''];return `<button type="button" data-tab="${t}" aria-pressed="${t===tab}"><i>${tabIcon(t)}</i><span><b>${n}</b>${h?`<small>${h}</small>`:''}</span></button>`}).join('')}</div>`:''}</div>`}
 const search=()=>`<h2>Look up any Magic card</h2><form id="f"><input id="q" placeholder="Try: Lightning Bolt" aria-label="Card name" autocomplete="off"><button>Search</button></form><div id="out"></div>`;
 function page(anim,focusKey){
  const g=GAMES[game],t=g.tabs[tab];
@@ -347,7 +363,7 @@ function askFind(q,gk){
   let s=0,hit=0;
   for(const fs of forms){let h=0;for(const f of fs){if(ti.includes(f))h=Math.max(h,5);if(wh.includes(f))h=Math.max(h,2);if(tx.includes(f))h=Math.max(h,1)}if(h){hit++;s+=h}}
   if(!hit)continue;
-  s+=hit*2;if(/^(Rules|The Stack|Learn|Card types|Attributes)$/.test(e.tab||''))s+=1.5;
+  s+=hit*2;if(/^(Rules|Learn|Card types|Attributes)$/.test(e.tab||''))s+=1.5;
   res.push({e,s})}
  res.sort((a,b)=>b.s-a.s);
  return{words:forms.flat(),res:res.slice(0,5).map(r=>r.e)}}

@@ -82,7 +82,7 @@ magic:{short:"Magic",color:"#ff9f43",name:"Magic: The Gathering",blurb:"Five col
   c("Enchantment","A lasting magical effect."),c("Artifact","An item or machine, often colorless."),
   c("Planeswalker","An ally with loyalty points and abilities. They can attack it."),c("Battle","A card you attack to flip or unlock a reward.")],
  "The Stack":[
-  c("Last in, first out","You cast Giant Growth. They respond with a counterspell. The counterspell happens first, so your Giant Growth never does."),
+  c("The stack: last in, first out","You cast Giant Growth. They respond with a counterspell. The counterspell happens first, so your Giant Growth never does."),
   c("Removal in response","They try to pump their creature, you kill it in response. Their pump fizzles because its target is gone."),
   c("State-based actions","A creature with lethal damage dies before anyone gets to cast anything else.")],
  "Decks":[
@@ -297,7 +297,7 @@ vanguard:{short:"Vanguard",color:"#4cc9f0",name:"Cardfight!! Vanguard",blurb:"Ri
   c("Normal units","Your fighters, grade 0 to 3 and up."),c("Trigger units","Critical adds damage power, Draw gets you a card, Front powers your front row, Heal can remove damage, Over is the huge one."),
   c("Orders","One-shot or set effects, a bit like spells."),c("Sentinels","Perfect guards that can stop a big attack cold.")],
  "The Stack":[
-  c("No Magic-style stack","You generally can't chain instant responses like in Magic. Defense happens mainly in the guard step.")],
+  c("If you know Magic: there is no stack here","You generally can't chain instant responses like in Magic. Defense happens mainly in the guard step.")],
  "Combos":[
   c("Easy: Boost math","Put a booster behind an attacker so the combined power forces them to spend an extra card guarding."),
   c("Medium: Small, big, small","Attack with a rear-guard first to drain their hand, swing your vanguard second, save a rear-guard last for any trigger power."),
