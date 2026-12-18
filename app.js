@@ -41,7 +41,7 @@ applyPrefs();
 
 const setAccent=c=>{cur=c;document.documentElement.style.setProperty('--accent',prefs().accent||c)};
 document.getElementById('mark').innerHTML=logoMark();
-const stats=k=>{let n=0;const t=GAMES[k].tabs;for(const v of Object.values(t))if(Array.isArray(v))n+=v.length;return[Object.keys(t).length,n]};
+const stats=k=>{let n=0;const t=GAMES[k].tabs;for(const v of Object.values(t))if(Array.isArray(v))n+=v.length;else if(v==='people'&&typeof PEOPLE!=='undefined'&&PEOPLE[k]){const P=PEOPLE[k];n+=P.list.length+P.intro.length+P.notes.length}return[Object.keys(t).length,n]};
 let game='',tab,step=0,timer=null,pendingTab=null;
 const stop=()=>{clearInterval(timer);timer=null};
 const idx=i=>`style="--i:${Math.min(i,12)}"`;
@@ -80,20 +80,59 @@ function paintCombo(){
  b.querySelector('[data-a=next]').textContent=step==COMBO.steps.length-1?'Again':'Next';
  b.querySelector('[data-a=play]').textContent=timer?'Pause':'Auto play';
 }
+/* ---- Character dex and profile pages ---- */
+let pq='',pf='';
+const pthumb=p=>p.x&&p.x.img?`<img alt="" loading="lazy" src="${p.x.img}">`:(p.x&&p.x.p?portrait(...p.x.p):'');
+function people(){
+ const P=PEOPLE[game],roles=[...new Set(P.list.map(p=>p.role).filter(Boolean))];
+ return `${P.intro.length?cards(P.intro):''}<div class="pbar"><label class="inp psearch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Search ${P.tab.toLowerCase()}…" aria-label="Search ${P.tab.toLowerCase()}" autocomplete="off" value="${pq.replace(/"/g,'&quot;')}"></label>
+ ${roles.length>1?`<div class="pchips" role="group" aria-label="Filter">${['',...roles].map(r=>`<button type="button" class="pchip" data-pf="${r}" aria-pressed="${pf===r}">${r||'All'}</button>`).join('')}</div>`:''}</div>
+ <p class="muted pcount" id="pcount" role="status"></p>
+ <div class="pgrid">${P.list.map((p,i)=>`<a class="card pcard" href="#/${game}/c/${p.id}" data-r="${p.role||''}" data-n="${(p.name+' '+p.sub+' '+p.team+' '+p.role+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}" ${idx(i)}><div class="pimg">${pthumb(p)}</div>${p.role?`<span class="tag">${p.role}</span>`:''}<h3>${p.name}</h3>${p.sub?`<p class="muted">${p.sub}</p>`:''}<span class="pmore">Open profile &rsaquo;</span></a>`).join('')}</div>
+ ${P.notes.length?`<h2 class="psrc">Sources</h2>${cards(P.notes)}`:''}`}
+function filterPeople(){
+ const g=app.querySelector('.pgrid');if(!g)return;const w=pq.toLowerCase().split(/\s+/).filter(Boolean);let n=0;
+ g.querySelectorAll('.pcard').forEach(c=>{const ok=(!pf||c.dataset.r===pf)&&w.every(x=>c.dataset.n.includes(x));c.hidden=!ok;if(ok)n++});
+ const pc=document.getElementById('pcount');if(pc)pc.textContent=n===g.children.length?'':n?`Showing ${n} of ${g.children.length}`:'Nobody matches. Try a shorter word or pick All.';
+ app.querySelectorAll('.pchip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pf===pf)))}
+const pdecks=(k,p)=>{const L=(typeof DECKS!=='undefined'&&DECKS[k])||[],ids=new Set(p.decks);L.forEach(d=>{const al=d.also||[];if(al.includes(p.name)||(p.seasons||[]).some(s=>s.k&&al.includes(s.k)))ids.add(d.id)});return L.filter(d=>ids.has(d.id))};
+function profile(id){
+ const P=PEOPLE[game],i=P.list.findIndex(p=>p.id===id),p=P.list[i],g=GAMES[game];
+ if(!p){app.innerHTML=`<div class="enter"><p class="pback"><a href="#/${game}">&lsaquo; Back to ${g.short||g.name}</a></p><div class="card"><h3>Character not found</h3><p class="muted">That page doesn't exist. Pick someone from the list instead.</p></div></div>`;return}
+ setAccent(g.color);
+ const ds=pdecks(game,p),prev=P.list[(i+P.list.length-1)%P.list.length],next=P.list[(i+1)%P.list.length];
+ const owner=p.partnerOf&&P.list.find(x=>x.id===p.partnerOf);
+ const rel=p.rel.map(([rid,lbl])=>[P.list.find(x=>x.id===rid),lbl]).filter(r=>r[0]);
+ const src={vanguard:'Facts come from the fan-run Cardfight!! Vanguard Wiki. The pictures are official art from the anime and belong to Bushiroad.',yugioh:'Facts come from the fan-run Yu-Gi-Oh! Wiki. The pictures are official art from the anime and belong to Konami.',bakugan:'Facts come from the fan-run Bakugan Wiki. The pictures are official art from the anime and belong to Spin Master.',buddyfight:'Facts come from the fan-run Future Card Buddyfight Wiki. The pictures are official art from the anime and belong to Bushiroad.',magic:'The card used, loyalty and abilities come from Scryfall. The one-line story notes are from memory. Magic: The Gathering is owned by Wizards of the Coast.'}[game]||'';
+ app.innerHTML=`<div class="enter profile"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>
+ <section class="phero card"><div class="pimg big">${pthumb(p)}</div><div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${p.name}</h1>${p.d?`<p class="lead">${p.d}</p>`:''}
+ <div class="chips">${[p.role,p.sub,p.team].filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+ ${ds.length||rel.length?`<div class="pact">${ds.length?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div>`:''}</div></section>
+ ${p.partner.length||owner?`<section class="card psec"><h2>${owner?'Partner':PARTNER[game]}</h2>${owner?`<p>Buddy of <a href="#/${game}/c/${owner.id}">${owner.name}</a>.</p>`:''}${p.partner.length?`<ul class="plist">${p.partner.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
+ ${p.about.length?`<section class="card psec"><h2>About</h2><ul>${p.about.map(y=>`<li>${y}</li>`).join('')}</ul></section>`:''}
+ ${p.seasons?`<section class="card psec"><h2>${game==='magic'?'Story':'Season by season'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(p.seasons)}</section>`:''}
+ ${ds.length?`<section class="card psec"><h2>Decks to try</h2><p class="muted">Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.</p><div class="pdecks">${ds.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${d.name} &rsaquo;</button>`).join('')}</div></section>`:''}
+ ${rel.length?`<section class="card psec" id="related"><h2>Friends and rivals</h2><div class="prel">${rel.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${r.name}</b><small>${l}</small></span></a>`).join('')}</div></section>`:''}
+ <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
+ ${src?`<p class="muted cr psrcnote">${src}</p>`:''}</div>`;
+ document.title=p.name+' · '+g.name+' · Game Synergy'}
 const search=()=>`<h2>Look up any Magic card</h2><form id="f"><input id="q" placeholder="Try: Lightning Bolt" aria-label="Card name" autocomplete="off"><button>Search</button></form><div id="out"></div>`;
 function page(anim,focusKey){
  const g=GAMES[game],t=g.tabs[tab],keep=app.querySelector('.tabs')?.scrollLeft||0;
  setAccent(g.color);const[sec,cnt]=stats(game);
  app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div><div class="tabs" role="tablist">${Object.keys(g.tabs).map(k=>`<button data-tab="${k}" aria-pressed="${k==tab}">${tabIcon(k)}<span>${k}</span></button>`).join('')}</div>
- ${t=='combo'?combo():t=='search'?search():cards(t,TL.includes(tab))}</div>`;
+ ${t=='combo'?combo():t=='search'?search():t=='people'?people():cards(t,TL.includes(tab))}</div>`;
  const tabs=app.querySelector('.tabs');tabs.scrollLeft=keep;
  const on=tabs.querySelector('[aria-pressed=true]');if(anim&&on)on.scrollIntoView({inline:'center',block:'nearest'});
  if(focusKey){const el=[...app.querySelectorAll('[data-tab],[data-a]')].find(e=>(e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
+ if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';
 }
 function route(){
  stop();step=0;const k=location.hash.slice(2),prev=game;
- if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||(prev!==k&&prefs().fresh)||!keys.includes(tab))tab=keys[0];if(pendingTab&&keys.includes(pendingTab))tab=pendingTab;pendingTab=null;page(true)}
+ const pm=k.match(/^([a-z]+)\/c\/([a-z0-9-]+)$/);
+ if(pm&&GAMES[pm[1]]&&typeof PEOPLE!=='undefined'&&PEOPLE[pm[1]]){game=pm[1];tab=PEOPLE[game].tab;profile(pm[2])}
+ else if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||(prev!==k&&prefs().fresh)||!keys.includes(tab))tab=keys[0];if(pendingTab&&keys.includes(pendingTab))tab=pendingTab;pendingTab=null;page(true)}
  else if(k==='ask'){game='';tab=undefined;askPage()}
  else if(['account','privacy','terms','settings'].includes(k.split('/')[0])){game='';tab=undefined;app.textContent='';setAccent(ALLC);dispatchEvent(new CustomEvent('gs-page',{detail:k}))}
  else{game='';tab=undefined;home()}
@@ -103,6 +142,8 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});return}
  if(b.dataset.deck){openDeck(b.dataset.deck);return}
+ if(b.dataset.jump){const t=document.getElementById(b.dataset.jump);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+ if(b.dataset.pf!=null){pf=b.dataset.pf;filterPeople();return}
  if(b.dataset.tab){stop();step=0;tab=b.dataset.tab;page(true,tab);return}
  const a=b.dataset.a,n=COMBO.steps.length;if(!a)return;
  if(a=='next'){stop();step=(step+1)%n}
@@ -110,6 +151,7 @@ app.addEventListener('click',e=>{
  if(a=='play'){if(timer)stop();else{if(step==n-1)step=0;timer=setInterval(()=>{if(step<n-1)step++;else stop();paintCombo()},1800)}}
  paintCombo();
 });
+app.addEventListener('input',e=>{if(e.target.id==='pq'){pq=e.target.value;filterPeople()}});
 app.addEventListener('keydown',e=>{
  if(!['ArrowRight','ArrowLeft'].includes(e.key)||!e.target.closest('.tabs'))return;
  const bs=[...app.querySelectorAll('.tabs button')],i=bs.indexOf(e.target.closest('button'));if(i<0)return;
@@ -149,6 +191,8 @@ function searchIndex(){
  if(SIDX)return SIDX;const out=[];
  for(const k in GAMES){const g=GAMES[k];out.push({k,title:g.name,where:'Game',text:g.blurb});
   for(const tn in g.tabs){out.push({k,tab:tn,title:tn,where:g.short||g.name,text:''});const v=g.tabs[tn];
+   if(v==='people'&&typeof PEOPLE!=='undefined'&&PEOPLE[k]){const P=PEOPLE[k];for(const c of [...P.intro,...P.notes])out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' '))});
+    for(const p of P.list)out.push({href:'#/'+k+'/c/'+p.id,k,title:p.name,where:(g.short||g.name)+' \u203a '+tn+' \u203a Profile',text:strip([p.d,p.sub,p.team,p.partner.join(' '),p.about.join(' '),p.animeIntro,(p.seasons||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' ')].join(' '))})}
    if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' ')+' '+(c.s||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' '))})}}
  for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],['#/ask','What just happened?','Describe a situation and find the rule'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
  return SIDX=out}
