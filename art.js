@@ -85,8 +85,8 @@ function figure(x){
  if(x.f&&BOARDS[x.f])return `<div class="fig wide">${BOARDS[x.f]()}</div>`;
  if(x.m)return `<div class="mc">${x.m.map(n=>`<img loading="lazy" alt="${n}" title="${n}" src="https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=small" onerror="this.style.display='none'">`).join('')}</div><p class="muted cr">Card images from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.</p>`;
  const a=x.p?portrait(...x.p):x.k?crest(...x.k):'';
- const im=x.img?`<img class="photo" loading="lazy" alt="${(x.p||x.k||[''])[0]}" src="${x.img}" onerror="this.remove()">`:'';
- return a?`<div class="fig ${x.p?'pt':'ct'}">${a}${im}</div>`:'';
+ const im=x.img?`<img class="photo" loading="lazy" alt="${(x.p||x.k||[''])[0]}" src="${x.img}" onerror="this.parentNode.classList.remove('hasimg');this.remove()">`:'';
+ return a?`<div class="fig ${x.p?'pt':'ct'}${x.img?' hasimg':''}">${a}${im}</div>`:'';
 }
 
 // Game icons: original badges drawn in code

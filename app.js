@@ -250,9 +250,10 @@ function openDeck(id){
  const chips=el('div','chips');[d.tag,total+' cards'+(extra?' + '+extra+' '+sideLbl:''),diff+' different'].forEach(t=>chips.append(el('span','chip',t)));head.append(chips);
  const cp=el('button','btn dv-copy','Copy list');cp.type='button';
  cp.addEventListener('click',async()=>{const txt=d.groups.map(x=>x[0]+'\n'+x[1].map(c=>c[0]+' '+c[1]).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);cp.textContent='Copied';}catch{cp.textContent='Could not copy'}setTimeout(()=>cp.textContent='Copy list',1800)});
- head.append(cp);box.append(head);
+ const tbtn=el('button','btn dv-copy','Test hand');tbtn.type='button';tbtn.setAttribute('aria-expanded','false');head.append(cp,tbtn);box.append(head);
  const detail=el('div','dv-detail');detail.innerHTML='<p class="muted">Tap any card to see its picture and what it does.</p>';box.append(detail);
  const status=el('p','dv-status muted');status.setAttribute('role','status');box.append(status);
+ const test=el('section','dv-test');test.hidden=true;box.append(test);
  const tiles=[];
  d.groups.forEach(([gn,list])=>{
   const sec=el('section','dv-group');const n=list.reduce((a,c)=>a+c[0],0);
@@ -269,6 +270,41 @@ function openDeck(id){
  const src={magic:'Card pictures and text from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.',yugioh:'Card pictures and text from YGOPRODeck, with pictures stored on this site. Yu-Gi-Oh! is owned by Konami.',vanguard:'Card pictures and stats from the fan-run Cardfight!! Vanguard Wiki, with pictures stored on this site. Vanguard is owned by Bushiroad.'}[g];
  box.append(el('p','muted cr',(d.note?d.note+' ':'')+src));
  let shown=null;
+ /* ---- Test hand: shuffle the main deck, draw an opening hand, mulligan, draw turn by turn ---- */
+ const HS={magic:7,yugioh:5,vanguard:5}[g]||7;
+ const pool=[];d.groups.filter(x=>!SIDE.includes(x[0])).forEach(([gn,list])=>list.forEach(([cnt,name,meta])=>{for(let i=0;i<cnt;i++)pool.push({name,gn})}));
+ let lib=[],hand=[],turn=1,mull=0,usedV=false,mode=null;const sel=new Set();
+ const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ function newHand(){lib=shuf(pool.slice());hand=lib.splice(0,HS);turn=1;mull=0;usedV=false;mode=null;sel.clear();paint()}
+ function paint(){
+  test.replaceChildren();test.append(el('h3',null,'Test hand'));
+  const ctl=el('div','dv-ctl');
+  const mk=(t,fn,dis)=>{const b=el('button','btn dv-copy',t);b.type='button';if(dis)b.disabled=true;b.addEventListener('click',fn);ctl.append(b);return b};
+  if(mode){
+   if(mode.t==='bottom'){mk('Put '+mode.n+' on the bottom',()=>{const out=[...sel].map(i=>hand[i]);hand=hand.filter((_,i)=>!sel.has(i));lib.push(...out);mode=null;sel.clear();paint()},sel.size!==mode.n)}
+   else{mk('Swap '+sel.size+' selected',()=>{const n=sel.size,out=[...sel].map(i=>hand[i]);hand=hand.filter((_,i)=>!sel.has(i));lib.push(...out);shuf(lib);hand.push(...lib.splice(0,n));usedV=true;mode=null;sel.clear();paint()},sel.size===0);mk('Cancel',()=>{mode=null;sel.clear();paint()})}
+  }else{
+   mk('New hand',newHand);
+   mk('Draw a card',()=>{if(lib.length){hand.push(lib.shift());turn++}paint()},!lib.length);
+   if(g==='magic')mk('Mulligan',()=>{mull++;lib=shuf(pool.slice());hand=lib.splice(0,HS);turn=1;mode={t:'bottom',n:mull};sel.clear();paint()});
+   if(g==='vanguard')mk('Mulligan',()=>{mode={t:'swap'};sel.clear();paint()},usedV)}
+  test.append(ctl);
+  const info=el('p','dv-line');info.setAttribute('role','status');
+  const by={};hand.forEach(c=>by[c.gn]=(by[c.gn]||0)+1);
+  info.textContent='Hand: '+hand.length+' cards · Deck left: '+lib.length+' · Draws: '+(turn-1)+(Object.keys(by).length?' · In hand: '+Object.entries(by).map(([k,v])=>k+' '+v).join(', '):'');test.append(info);
+  if(mode)test.append(el('p','muted',mode.t==='bottom'?'Mulligan '+mull+': tap '+mode.n+' card'+(mode.n>1?'s':'')+' to put on the bottom of your deck.':'Tap the cards you want to put back, then swap them. You may mulligan once.'));
+  const grid=el('div','dv-grid');
+  hand.forEach((c,i)=>{
+   const b=el('button','ctile');b.type='button';b.title=c.name;const t0=tiles.find(x=>x.name===c.name);
+   if(t0){b.style.setProperty('--fc',t0.b.style.getPropertyValue('--fc'));const art=t0.art.cloneNode(true);b.append(art);const im=art.querySelector('img');
+    if(t0.b.classList.contains('has-img'))b.classList.add('has-img');else if(im)im.addEventListener('load',()=>b.classList.add('has-img'))}
+   else b.append(el('span','ct-art'));
+   b.append(el('span','ct-n',c.name));if(sel.has(i))b.setAttribute('aria-pressed','true');
+   b.addEventListener('click',()=>{if(mode){if(sel.has(i))sel.delete(i);else if(mode.t==='bottom'?sel.size<mode.n:true)sel.add(i);paint()}else if(t0)t0.b.click()});
+   grid.append(b)});
+  test.append(grid);
+  test.append(el('p','muted',{magic:'Mulligan: draw a fresh 7, then put one card on the bottom of your deck for each mulligan you have taken. The hand is random, so try it many times.',vanguard:'Vanguard lets you mulligan once: put back any cards and draw that many. Your ride deck is kept apart from this shuffle.',yugioh:'There is no mulligan in Yu-Gi-Oh!, so you play the hand you draw. Your Extra Deck is kept apart from this shuffle.'}[g]||''))}
+ tbtn.addEventListener('click',()=>{const open=test.hidden;test.hidden=!open;tbtn.setAttribute('aria-expanded',String(open));tbtn.textContent=open?'Hide test hand':'Test hand';if(open){if(!hand.length)newHand();test.scrollIntoView({block:'nearest',behavior:'auto'})}});
  function showCard(btn,cnt,name,meta){
   tiles.forEach(t=>t.b.removeAttribute('aria-pressed'));btn.setAttribute('aria-pressed','true');shown=name;
   const info=CARDC[ck(g,name)];detail.replaceChildren();

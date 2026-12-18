@@ -396,3 +396,13 @@ kbd{font:inherit;font-size:13px;font-weight:700;padding:1px 7px;border:1px solid
 .spanel>p{margin-top:6px}
 .spanel .deck-btn{margin-top:14px}
 @media (min-width:760px){.card.person{grid-column:span 1}}
+
+.dv-test{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:6px 0 4px}
+.dv-test h3{margin:0 0 8px}
+.dv-test[hidden]{display:none}
+.dv-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.dv-test .dv-line{margin:4px 0 10px}
+.dv-test .dv-grid{margin-top:8px}
+
+.fig.ct .photo{object-fit:contain;padding:10px;background:none}
+.fig.ct.hasimg>svg{visibility:hidden}
