@@ -62,7 +62,7 @@ const PX={
 };
 // Characters that are split out of a shared card, with what the wiki says about them.
 /* Buddyfight buddies: picture per buddy, and which buddy each fighter uses in each season */
-const BIMG={'Drum Bunker Dragon':'bf-drum','Dragon of the Sun, Bal Dragon':'bud-bal','Demon Lord Dragon, Batzz':'bud-batzz','Jackknife Dragon':'bud-jackknife','Purgatory Knights Leader, Demios Sword Dragon':'bud-demios','Star Guardian, Jackknife':'bud-star-guardian','Star Dragoner, Jackknife':'bud-star-dragoner','Dragon Knight, Red Baron':'bud-red-baron','Dragon Knight, El Quixote':'bud-el-quixote','Knight of Glory, El Quixote':'bud-glory','Black Death Dragon, Abygale':'bud-abygale','Quintessence Crystal Dragon, Athora':'bud-athora','Sky Ninja, Yamigarasu':'bud-yamigarasu','Stellar Deity, Astraeus':'bud-astraeus','Demon Lord, Asmodai':'bud-asmodai','Second Omni Demon Lord, Asmodai':'bud-asmodai2','Fervent Demon Lord Teacher, Asmodai':'bud-fervent','Gargantua Dragon':'bud-gargantua'};
+const BIMG={'Drum Bunker Dragon':'bf-drum','Dragon of the Sun, Bal Dragon':'bud-bal','Demon Lord Dragon, Batzz':'bud-batzz','Jackknife Dragon':'bud-jackknife','Purgatory Knights Leader, Demios Sword Dragon':'bud-demios','Star Guardian, Jackknife':'bud-star-guardian','Star Dragoner, Jackknife':'bud-star-dragoner','Dragon Knight, Red Baron':'bud-red-baron','Dragon Knight, El Quixote':'bud-el-quixote','Knight of Glory, El Quixote':'bud-glory','Black Death Dragon, Abygale':'bud-abygale','Quintessence Crystal Dragon, Athora':'bud-athora','Sky Ninja, Yamigarasu':'bud-yamigarasu','Stellar Deity, Astraeus':'bud-astraeus','Demon Lord, Asmodai':'bud-asmodai','Second Omni Demon Lord, Asmodai':'bud-asmodai2','Fervent Demon Lord Teacher, Asmodai':'bud-fervent','Gargantua Dragon':'bud-gargantua','Azi Dahaka':'bud-azi','Great Fiend, Yamigedo':'bud-yamigedo','Ruler of CHAOS, Geargod VII':'bud-geargod','Twin-Headed Hellhound, Orthrus':'bud-orthrus','Armorknight Cerberus':'../bf/armorknight-cerberus','Armorknight Eagle':'../bf/armorknight-eagle'};
 const BUDS={
  'Gao Mikado':{'Season 1':['Drum Bunker Dragon'],'Hundred':['Drum Bunker Dragon'],'Triple D':['Dragon of the Sun, Bal Dragon'],'X':['Demon Lord Dragon, Batzz']},
  'Tasuku Ryuenji':{'Season 1':['Jackknife Dragon','Purgatory Knights Leader, Demios Sword Dragon'],'Hundred':['Star Guardian, Jackknife'],'Triple D':['Star Dragoner, Jackknife']},
@@ -125,6 +125,12 @@ const PSEASONL={
   'Shun Kazami':{'Season 1':{l:['<b>Partner Bakugan:</b> Skyress, who evolves into Storm Skyress.']},'Later seasons':{l:['<b>New Vestroia:</b> Ingram, who becomes Master Ingram.','<b>Gundalian Invaders:</b> Hawktor, with the Battle Gear Swayther.','<b>Mechtanium Surge:</b> Taylean, then Jaakor.']}}
  }
 };
+// Villains (villains.js): add their profiles, seasons and buddies, then link them from the heroes' pages.
+for(const k in VILLAINS){const X=PX[k],byId={};for(const v of VILLAINS[k]){
+  X[v.n]={id:v.id,sub:v.sub,team:v.team||'',partner:v.partner||[],decks:v.decks||[],rel:v.rel.map(r=>[r[0],r[1]])};
+  (PSEASONS[k]=PSEASONS[k]||{})[v.n]=v.s;if(v.b)BUDS[v.n]=v.b}
+ for(const n in X)byId[X[n].id]=X[n];
+ for(const v of VILLAINS[k])for(const [id,,back] of v.rel)if(byId[id]){const R=byId[id].rel=byId[id].rel||[];if(!R.some(r=>r[0]===v.id))R.push([v.id,back||'Villain'])}}
 const PEOPLE={};
 (function(){
  const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');

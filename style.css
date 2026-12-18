@@ -475,7 +475,7 @@ a.ask-card{display:block;color:inherit;text-decoration:none}
 .pnav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 6px}
 .pnav a{padding:10px 14px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:700;font-size:14px}
 .psrcnote{margin-top:10px}
-@media (max-width:640px){.phero{flex-direction:column;align-items:flex-start}.pimg.big{width:min(240px,100%)}.phero h1{font-size:26px}}
+@media (max-width:640px){.phero{flex-direction:column;align-items:center;text-align:center}.phero .chips,.phero .pact{justify-content:center}.pimg.big{width:min(240px,100%)}.phero h1{font-size:26px}}
 @media (prefers-reduced-motion:reduce){.pcard{transition:none}}
 
 /* Who's that character? quiz */
