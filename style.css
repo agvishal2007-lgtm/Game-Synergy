@@ -412,3 +412,18 @@ kbd{font:inherit;font-size:13px;font-weight:700;padding:1px 7px;border:1px solid
 
 .fig.pt .photo{object-fit:contain;background:#fff;border-radius:14px}
 .fig.pt .photo.wide{object-fit:cover}
+
+/* tips and the What just happened? page */
+.tips{margin:0;padding-left:20px}.tips li{margin-bottom:10px}.tips li:last-child{margin-bottom:0}
+a.ask-card{display:block;color:inherit;text-decoration:none}
+.ask textarea{width:100%;box-sizing:border-box;min-height:84px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s0);color:var(--text);font:inherit;resize:vertical}
+.ask textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.ask-g{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ask-g button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;min-height:40px;padding:4px 14px 4px 8px;border-radius:99px;border:1px solid var(--line);background:var(--s3);color:var(--text);cursor:pointer}
+.ask-g button[aria-pressed=true]{background:var(--c,var(--accent));color:#fff;border-color:transparent}
+.ask-l{display:block;font-weight:700;margin:2px 0 6px}
+.ask-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ask-row .primary{width:auto;margin:0;min-height:44px;padding:0 22px;font-weight:800;cursor:pointer}
+.ask-ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ask-ex button{font:inherit;font-size:13px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--s3);color:var(--text);cursor:pointer}
+.ask-res .card{margin-top:12px}.ask-res .btn{margin-top:6px;padding:8px 18px;cursor:pointer;font:inherit;font-weight:700}

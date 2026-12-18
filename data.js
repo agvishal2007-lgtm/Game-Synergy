@@ -137,7 +137,8 @@ vanguard:{short:"Vanguard",color:"#4cc9f0",name:"Cardfight!! Vanguard",blurb:"Ri
   c("Level 2: Your turn","Stand, Draw, Ride, Main, Battle, End. Ride up one grade at a time: 0, 1, 2, 3."),
   c("Level 3: Attacking and guarding","Rest a unit to attack. Front row attacks, back row can boost. The defender throws cards from hand to add shield."),
   c("Level 4: Drive checks","When your vanguard attacks you reveal from the top of your deck. Hit a trigger and the battle can flip completely."),
-  c("Level 5: Resource wars","Damage pays for skills (Counter-Blast), soul pays for others (Soul-Blast). Sometimes taking a hit on purpose is the right play.")],
+  c("Level 5: Resource wars","Damage pays for skills (Counter-Blast), soul pays for others (Soul-Blast). Sometimes taking a hit on purpose is the right play."),
+  c("If you know Magic: Vanguard in one minute","Here is how the ideas you already know line up with Vanguard.",["<b>20 life</b> becomes <b>6 damage</b>.","<b>Lands and mana</b> become <b>riding up a grade</b> each turn.","<b>Blocking with creatures</b> becomes <b>guarding with cards from your hand</b>.","<b>The five colors</b> become <b>the six nations</b>.","<b>Combat tricks</b> become <b>trigger checks</b>, except the deck decides."],"For Magic players")],
  "Rules":[
   c("Setup","Players have a deck of 50 cards. Put your starting vanguard face down, draw 5, and you may swap any of them once. Flip your vanguard and start. Rules change slightly between eras, so check which format you play.",null,U),
   c("The field","Your vanguard circle is in the middle front. Around it are five rear-guard circles: two in the front row and three in the back row. A back-row unit sits behind a front-row unit and can boost it. In front of your vanguard is the guardian circle, where defenders go. Your soul sits under your vanguard, and your damage zone, drop zone and deck sit beside the field.",null),
@@ -567,9 +568,95 @@ bakugan:{short:"Bakugan",color:"#f472b6",name:"Bakugan",blurb:"Roll it, stand it
   c("Naga takes the Silent Core","The villain tries to absorb the two opposite cores to rule the universe. He fails, traps himself inside the Silent Core and throws the Infinity Core to Earth, which drops Bakugan cards from the sky and starts the whole story."),
   c("Six worlds become one","At the end of the first season, the six attribute worlds of Vestroia merge into New Vestroia, with a noble Dragonoid as its new core."),
   c("The Dextra","Holding all six attributes at once wins the game on the spot. Dan is the only character to pull it off, with his Perfect Dragonoid, who is all six attributes at once.")]
+ }},
+buddyfight:{short:"Buddyfight",color:"#14b8a6",name:"Future Card Buddyfight",blurb:"Raise the flag. Call your buddy. Win the fight.",
+ tabs:{
+ "Learn":[
+  c("Level 1: How you win","You and your opponent each start with 10 life. Bring your opponent to 0, or make them run out of cards in their deck, and you win. If both players would lose at the same moment, the game is a draw."),
+  c("Level 2: What you bring","A Buddyfight deck is built around a Flag and a buddy.",["<b>Flag:</b> one card that shows which World you play. It sits in the flag zone, and it usually limits you to cards from that World plus Generic cards.","<b>Buddy:</b> one monster you pick before the game. It is not counted in your main deck.","<b>Main deck:</b> 50 cards, with at most four copies of the same card name. Your buddy's own name does not count against that limit, so a fifth copy is fine."]),
+  c("Level 3: Your turn","Every turn has four phases, and you can't skip them.",["<b>Start:</b> stand all your monsters and items, then draw a card. You may also use Charge and Draw: put a card from your hand face down into your gauge, then draw one more.","<b>Main:</b> call monsters, equip an item, cast spells and use abilities.","<b>Attack:</b> attack with your monsters, your item, or both.","<b>Final:</b> cast an Impact or call an Impact Monster, then end your turn."]),
+  c("Level 4: Monsters and size","Monsters are called onto the left, center and right areas.",["<b>Size limit:</b> the sizes of the monsters on your field add up to at most 3.","<b>Too big:</b> if you call something that goes over, you put other monsters in the drop zone until it fits.","<b>Size 0:</b> these can always be called, even when you are at the limit."]),
+  c("Level 5: Attacking","Rest a monster or item and pick a target.",["<b>Hitting a monster:</b> the defender is destroyed if its defense is no higher than the attacker's power.","<b>Hitting the fighter:</b> you can only attack the player directly when their center area is empty. They take damage equal to your critical.","<b>Link Attack:</b> two or more cards attack as one, and their power and critical add together."]),
+  c("Level 6: Buddy Call and Impact","These are your big moments.",["<b>Buddy Call:</b> if you have a card with your buddy's name in hand, you can put it into the buddy zone, call the buddy monster to the field, and gain 1 life. You can only do this once a game, and that bonus life is called the Buddy Gift.","<b>Impact:</b> a finishing move you cast in your final phase, usually by paying gauge.","<b>Impact Monster:</b> it can't be called in the main phase. You call it in your final phase, and it counts as casting your impact for the turn."])],
+ "Rules":[
+  c("Where these rules come from","The rules cards in this section are my reading of the Future Card Buddyfight Wiki, which is run by fans. I checked them against its Gameplay, Life, Gauge, Flag, Buddy, Size and Impact Monster pages. They may not match the latest official rulebook.",null,U),
+  c("Setup","Each player gets ready in the same way.",["<b>Flag:</b> place it face down in the flag zone.","<b>Buddy:</b> place it face down in the buddy zone.","<b>Deck:</b> shuffle it, draw six cards, then put the top two cards of your deck into your gauge face down.","<b>Life:</b> each player starts with 10.","<b>First player:</b> picked at random. Both players then say 'Raise the flag!' and flip their flag and buddy face up."]),
+  c("Turn phases","A turn always goes through these four phases in order.",["<b>Start:</b> stand your cards, draw, and optionally Charge and Draw.","<b>Main:</b> call, equip, cast and use abilities as many times as you can pay for.","<b>Attack:</b> declare attacks.","<b>Final:</b> cast an Impact or call an Impact Monster, then the turn ends."]),
+  c("Calling and size","Calling means putting a monster from your hand onto the field.",["<b>Areas:</b> there are three, called left, center and right.","<b>Limit:</b> total size 3. Anything beyond that goes to the drop zone, and it is moved there, not destroyed.","<b>Raising the limit:</b> a few cards let you have more, like Dragon Throne, which allows four."]),
+  c("Items and spells","Items and spells are your other tools.",["<b>Items:</b> you equip one at a time to your flag. Equipping a new one sends the old one to the drop zone. An item can attack, but only if you have no monster in your center area, unless a card says otherwise.","<b>Spells:</b> cast them in your main phase, as many as you can pay for. After a spell resolves it goes to the drop zone, unless it has Set."]),
+  c("Attacking in detail","What happens when a monster attacks.",["<b>Rest:</b> the attacker turns sideways.","<b>Destroy:</b> a defending monster is destroyed if its defense is equal to or lower than the attacker's power.","<b>Damage:</b> the fighter takes damage equal to the attacker's critical, and only if you attacked while their center area was empty.","<b>First turn:</b> the first player can't use Link Attack and only gets one attack."]),
+  c("Gauge","The gauge is your fuel.",["<b>What goes in:</b> cards go in face down, from Charge and Draw and from card effects.","<b>What it pays for:</b> costs. Paying means sending gauge cards to the drop zone."]),
+  c("How you lose","You lose when your life reaches 0, or when you have no cards left in your deck. A card effect can also say you lose. If both players would lose at the same moment, the game is a draw.")],
+ "Board":[
+  c("What a Buddyfight table looks like","Each player has the same zones.",["<b>Flag zone:</b> your Flag, with your item equipped to it.","<b>Monster areas:</b> left, center and right.","<b>Buddy zone:</b> where your buddy waits.","<b>Gauge:</b> face-down cards you spend as fuel.","<b>Deck and drop zone:</b> where you draw from, and where used cards go."],null,B("buddyfight")),
+  c("Life","You start at 10. Life goes down from attack damage, effect damage and paying life as a cost. Some cards set it to a number directly.")],
+ "Card types":[
+  c("Monster","The cards that do the fighting.",["<b>Parts:</b> name, World, attribute, size, power, defense, critical and ability.","<b>Size:</b> counts toward the limit of 3 on your field.","<b>Impact Monster:</b> a special monster. It can't be called in the main phase, and it can attack in the attack or final phase."],"Fight"),
+  c("Item","A weapon or tool.",["<b>Equipped:</b> to your flag, one at a time.","<b>Attacks:</b> only if your center area has no monster, unless a card allows otherwise.","<b>Targeting:</b> can't be attacked on its own, since attacking the item means attacking you. Some items have defense."],"Equip"),
+  c("Spell","A one-shot effect. You cast spells in your main phase, with no limit on how many. After it resolves it goes to the drop zone, unless it has Set, in which case it stays on the field.",null,"Cast"),
+  c("Impact","A finishing move. They're printed sideways, and are cast in your final phase. Many need a cast cost in gauge.",null,"Finish"),
+  c("Flag","Defines your World and sometimes changes your start. Most flags let you use only cards of that World plus Generic cards. A few, like Dragon Ein, list a trait shared across several Worlds instead.",null,"Flag"),
+  c("Set","A keyword on spells and impacts. A card with Set stays on the field after you cast it and keeps working as long as its conditions are met. There's no limit on how many Set cards you can have.",null,"Stays")],
+ "Worlds":[
+  c("Dragon World","The first and best-known World. Themed on dragons, it focuses on destroying the opponent's monsters, and its card frame resembles fire.",null,"Original",K("Dragon","#ef4444","flame")),
+  c("Ancient World","Deity-like and organic dragons. It plays a 'protect the castle' game: win with one powerful size-3 monster that's hard to remove.",null,"Original",K("Ancient","#a16207","gear")),
+  c("Danger World","Heavily armed creatures and savage dragons. It wins on raw power and likes having the center area empty.",null,"Original",K("Danger","#eab308","bolt")),
+  c("Darkness Dragon World","Ghosts, demons, undead and evil dragons. Its strategy is to crunch through defenses and wreck the opponent's resources. Its frame is a darker purple version of Dragon World's.",null,"Original",K("Darkness","#7c3aed","skull")),
+  c("Katana World","Japanese themes such as ninjas. It specializes in unpredictability and countering, with cards that answer almost any strategy.",null,"Original",K("Katana","#64748b","blade")),
+  c("Magic World","Demons, wizards and sorcery, such as the 72 pillars of Solomon. It controls the game with monster abilities and spells, and it likes to draw cards and damage with effects.",null,"Original",K("Magic","#8b5cf6","star")),
+  c("Hero World","Giant robots, heroes and rescue dragons, a nod to classic Super Sentai and Kamen Rider. Its monsters can be equipped like items with keywords such as Transform, Ride and Station.",null,"Original",K("Hero","#3b82f6","bolt")),
+  c("Legend World","Mythology and European folk-tales, such as the Round Table, Norse and Greek myths. Its playstyles vary a lot depending on attribute.",null,"Original",K("Legend","#d4af37","crown")),
+  c("Dungeon World","An RPG feel. Many cards show Buddyfight characters as RPG heroes, and some effects use mini-games like rock-paper-scissors.",null,"Original",K("Dungeon","#78716c","eye")),
+  c("Star Dragon World","Introduced in Future Card Buddyfight Hundred. It's the future era of Dragon World, with sci-fi dragons and a frame that looks like neon lights.",null,"Hundred",K("Star Dragon","#06b6d4","star")),
+  c("Lost World","A World that can't be chosen at the start of a fight. It's part of a separate Lost Deck.",null,"Special"),
+  c("Collaboration Worlds","Buddyfight also has worlds from other franchises. The wiki lists Detective Conan, GeGeGe no Kitaro, SSSS.Gridman, Sword Art Online, Medabots and more.",null,"Crossovers")],
+ "Keywords":[
+  c("Link Attack","Two or more cards attack at the same time as one. All of them rest, and the attack's power and damage are their combined values. The player who goes first can't do it on turn one."),
+  c("Penetrate","An aggressive keyword. When a Penetrate card attacks, it destroys the monsters in the center and still deals damage to the fighter."),
+  c("Double Attack","The card stands itself again after it attacks, once per turn, so it can attack twice."),
+  c("Counterattack","After a monster attacks you, a card with Counterattack can destroy it, if it's still on the field and the attacker's defense is no higher than its power. It's an ability, not an attack."),
+  c("Soulguard","Lets a card avoid leaving the field, by discarding a card from its soul. Soulguard/EX came later in Buddyfight New Drive."),
+  c("Move","A monster with Move can shift to an empty monster area at the start of either player's attack phase. The turn player has priority."),
+  c("Lifelink","When the card leaves the field, you take damage. With Lifelink Lose you lose the game instead. It's mostly on the strongest cards, like Ancient World size-3 monsters, as the price for their power."),
+  c("Soul","A zone under each card on the field. It's another resource for costs such as Soulguard.")],
+ "Characters":[
+  c("Gao Mikado","The hero of the first four anime seasons, a 12-year-old student at Aibo Academy. He's nice, even if he doesn't look it. His first buddy is Drum Bunker Dragon, followed by Bal Dragon and then Batzz.",["<b>Series:</b> Season 1, Hundred, Triple D and X.","<b>In Ace:</b> he doesn't appear in person, but he has become the father of Yuga and Haru."],"Hero",P("Gao","#ef4444","flame")),
+  c("Drum Bunker Dragon","Gao's first buddy, also called Fang Slade Terrestrial XIV, from Dragon World. He's the son of the leader of his clan.",["<b>Hundred:</b> he temporarily became an Omni Lord, a protector of Earth against the demonic monster Yamigedo.","<b>Triple D:</b> he returned home to become the new chief of his clan."],"Buddy",P("Drum","#f97316","flame")),
+  c("Tasuku Ryuenji","A prodigy Buddy Police officer, with a dragon buddy named Jackknife Dragon. He was unbeaten until he met Gao.",["<b>Corrupted:</b> he joined the Disaster Group as the Purgatory Knight, with Demios Sword Dragon.","<b>Later:</b> he becomes Jackknife's buddy again, and in Ace he's the Buddy Police commissioner."],"Buddy Police",P("Tasuku","#22c55e","blade")),
+  c("Noboru Kodo","A sixth-grader at Aibo Academy, a rival of Gao and later a friend. He's proud of his skill and believes Dragon Knights are better than dragons.",["<b>Buddies:</b> Dragon Knight, Red Baron first, then Dragon Knight, El Quixote.","<b>Hundred:</b> he was captured and brainwashed by Gratos, then freed."],"Rival",P("Noboru","#3b82f6","wing")),
+  c("Kuguru Uki and Baku Omori","Gao's friends. Kuguru is nicknamed The Library because she knows so many cards. Baku is a professional deck-builder who builds Gao's decks, and is often eating.",null,"Friends",P("Baku","#f59e0b","book")),
+  c("Tetsuya Kurodake","Gao's friend, with his buddy Demon Lord Asmodai. They meet early in the first season.",null,"Friend",P("Tetsuya","#8b5cf6","skull")),
+  c("Yuga Mikado","The hero of the Ace anime. He's the son of Gao and Paruko, and his best friend Ranma Kakogawa co-runs the RanGa Channel with him.",null,"Next generation",P("Yuga","#14b8a6","star"))],
+ "History":[
+  c("The manga (November 2013)","The Buddyfight manga began in Shogakukan's CoroCoro Comic in November 2013, and ran until April 2018. A follow-up, Shin Future Card Buddyfight, ran from May 2018 to February 2019."),
+  c("The anime and the card game (January 2014)","The anime began airing on January 4, 2014, made by OLM and Dentsu. The first card products came out worldwide from January 24, 2014. The first booster pack, BT01 Dragon Chief, was released on January 31, 2014."),
+  c("Early boosters","BT02 Cyber Ninja Squad came out on April 5, 2014, BT03 Drum's Adventures on July 4, 2014, BT04 Darkness Fable on October 10, 2014, and BT05 Break to the Future on January 30, 2015."),
+  c("Hundred (2015)","The first season ended on April 4, 2015. Future Card Buddyfight Hundred followed from April 11, 2015 to March 26, 2016, with the first Hundred booster on May 1, 2015. It introduced Star Dragon World."),
+  c("Triple D and X (2016 to 2018)","Triple D ran from April 1, 2016 to March 24, 2017. Future Card Buddyfight X ran from April 1, 2017 to March 31, 2018, followed by X: All-Star Fight from April 7 to May 26, 2018."),
+  c("Ace (2018 to 2019)","Future Card Buddyfight Ace ran from June 2, 2018 to March 30, 2019. It follows a new generation, with Yuga Mikado as the hero."),
+  c("The end of the game (2020)","On June 15, 2020, Bushiroad announced it would end production of the card game. The last new product came out on September 25, 2020, and official tournaments continued through June 2021."),
+  c("Cardfight!! Vanguard cameo","In episode 4 of the anime, characters from Cardfight!! Vanguard make cameo appearances, including Aichi Sendou, Kamui Katsuragi, Ren Suzugamori, Toshiki Kai and Tetsu Shinjo. Only Misaki Tokura has a spoken line.")],
+ "Lore":[
+  c("Choutokyo, 2030","The anime takes place in the year 2030 in Choutokyo, Japan. Through the game Buddyfight, humans can talk to the residents of other worlds, the Buddy Monsters."),
+  c("Buddies and the Buddy Police","Chosen humans, called Buddyfighters, become buddies with Buddy Monsters to play the game. Some people use the monsters' power for evil, so the Buddy Police step in to stop them."),
+  c("Cards that become real","Early in the first season, a criminal who calls himself Wolf can make cards real, and Tasuku has a similar ability. It's one of the first signs that the cards are more than a game."),
+  c("Yamigedo and the Omni Lords","In Hundred, a group of monsters from other worlds, the Omni Lords, protects Earth from the demonic monster Yamigedo. Drum Bunker Dragon temporarily becomes one."),
+  c("The source of this section","This lore comes from the Future Card Buddyfight Wiki and from Wikipedia, both fan-edited. It's a short summary and leaves out most of the story.",null,U)],
+ "Strategy":[
+  c("These tips are mine","The rules in this section come from a fan wiki. The tips below are my own ideas, not a checked guide, so treat them as things to try.",null,U),
+  c("Pick your Flag first","Your Flag decides which cards you can use. Choose the World you want to play, then build around it, and remember Generic cards fit in any deck.",null,U),
+  c("Use Charge and Draw","Putting a card into your gauge costs you a card from your hand but gives you a fresh draw and fuel for impacts. Think about when you have spare cards.",null,U),
+  c("Mind the size limit","With a total of 3, two size-2 monsters don't fit together. Plan your curve so you don't have to send your own monsters to the drop zone.",null,U),
+  c("Keep the center area in mind","You can only hit the fighter when their center area is empty, and an item can only attack when yours is. Where you put your monsters is part of the game.",null,U),
+  c("Hold your Buddy Call","You can Buddy Call only once a game, and you gain 1 life when you do. Save it for a moment when the extra monster and the life matter.",null,U)],
+ "Legendary Moments":[
+  c("Gao meets Tasuku","Gao pulls Drum Bunker Dragon from a pack and is soon pitted against the well-known Tasuku Ryuenji. It's the fight that starts both their stories."),
+  c("The ABC Cup","Gao and his friends enter the school tournament as Team Balle du Soleil. The final pits Gao against Zanya Kisaragi, and Genma Todoroki interrupts it, which leads to a match between Gao and Genma."),
+  c("Drum takes a new role","In Triple D, Drum Bunker Dragon goes back to Dragon World to become the chief of his clan, so Gao has a new buddy beside him."),
+  c("A new generation","In Ace, Gao and Paruko's son Yuga takes over as the hero, and Gao is no longer on screen.")]
  }}
 };
-const SOON=["Future Card Buddyfight","One Piece Card Game","Disney Lorcana","Flesh and Blood"];
+const SOON=["One Piece Card Game","Disney Lorcana","Flesh and Blood"];
 const COMBO={cards:["Exquisite Blood","Sanguine Bond"],steps:[
  {on:-1,me:20,them:20,say:"Both of these are on your battlefield. Right now nothing is happening."},
  {on:-1,me:21,them:20,say:"You gain 1 life from anything at all. That's the spark."},

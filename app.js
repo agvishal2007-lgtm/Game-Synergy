@@ -60,11 +60,8 @@ function home(){
  app.innerHTML=`<div class="enter"><section class="hero"><p class="eyebrow" id="eyebrow">Fan-made guides</p><h1 class="grad">Every game. Every rule. Every combo.</h1><p class="muted lead">Pick a game and go from never played it to comboing people out.</p></section>
  <h2>Pick your game</h2><div class="grid">${keys.map((k,i)=>{const[s,n]=stats(k);return `<a class="card gcard" href="#/${k}" style="--c:${GAMES[k].color};--i:${i}"><div class="gc-top">${gameIcon(k,56)}<span class="tag live">OPEN</span></div><h3>${GAMES[k].name}</h3><p class="muted">${GAMES[k].blurb}</p><p class="gmeta">${s} sections · ${n} cards</p></a>`}).join('')}
  ${(prefs().hideSoon?[]:SOON).map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
- <h2>I play X, teach me Y</h2><div class="card"><p>If you know Magic, Vanguard in one minute:</p><ol class="steps">
- <li><b>20 life</b> becomes <b>6 damage</b>.</li><li><b>Lands and mana</b> become <b>riding up a grade</b> each turn.</li>
- <li><b>Blocking with creatures</b> becomes <b>guarding with cards from your hand</b>.</li><li><b>The five colors</b> become <b>the six nations</b>.</li>
- <li><b>Combat tricks</b> become <b>trigger checks</b>, except the deck decides.</li></ol><p class="muted">More pairings unlock as games are added.</p></div>
- <h2>What just happened?</h2><div class="card"><span class="tag">COMING SOON</span><p>Type a situation from your game and get the ruling, with the actual rule cited.</p></div></div>`;
+ <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search every game, rule, deck and combo.</li><li><b>Testing a deck?</b> Open a decklist and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck on a rule?</b> Try <b>What just happened?</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
+ <h2>What just happened?</h2><a class="card ask-card" href="#/ask"><span class="tag live">NEW</span><h3>Find the rule for a situation</h3><p class="muted">Describe what happened in your game, in your own words, and see the rules on this site that match, with a button to open each one.</p></a></div>`;
  document.title='Game Synergy';greet();
 }
 function combo(){
@@ -97,6 +94,7 @@ function page(anim,focusKey){
 function route(){
  stop();step=0;const k=location.hash.slice(2),prev=game;
  if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||(prev!==k&&prefs().fresh)||!keys.includes(tab))tab=keys[0];if(pendingTab&&keys.includes(pendingTab))tab=pendingTab;pendingTab=null;page(true)}
+ else if(k==='ask'){game='';tab=undefined;askPage()}
  else if(['account','privacy','terms','settings'].includes(k.split('/')[0])){game='';tab=undefined;app.textContent='';setAccent(ALLC);dispatchEvent(new CustomEvent('gs-page',{detail:k}))}
  else{game='';tab=undefined;home()}
  setNav();scrollTo(0,0);
@@ -152,7 +150,7 @@ function searchIndex(){
  for(const k in GAMES){const g=GAMES[k];out.push({k,title:g.name,where:'Game',text:g.blurb});
   for(const tn in g.tabs){out.push({k,tab:tn,title:tn,where:g.short||g.name,text:''});const v=g.tabs[tn];
    if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' ')+' '+(c.s||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' '))})}}
- for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
+ for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],['#/ask','What just happened?','Describe a situation and find the rule'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
  return SIDX=out}
 function runSearch(q){
  const w=q.toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return[];
@@ -184,6 +182,56 @@ function openSearch(){
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=list.querySelector('.res');if(f){e.preventDefault();f.click()}}else if(e.key==='ArrowDown'){const f=list.querySelector('.res');if(f){e.preventDefault();f.focus()}}});
  list.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=[...list.querySelectorAll('.res')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();if(e.key==='ArrowUp'&&i===0)inp.focus();else bs[Math.min(bs.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))].focus()});
  box.append(h2,inp,list);paint();inp.focus()}
+/* ---- What just happened? (searches this site's own rules, no outside service) ---- */
+const ASK_EX={'':['how do I win','mulligan','what is a chain'],magic:['the stack','mulligan','commander damage'],vanguard:['how do I guard','trigger check','ride deck'],uno:['draw four','say uno','stacking'],yugioh:['chain','tribute summon','spell speed'],bakugan:['gate card','double stand','how do I win']};
+const ASK_STOP=new Set('a an the i my me you your yours is are was were be been am do does did done can could would should will to of in on at for from with and or but if then when what whats why how it its this that these those they them their there here just got get gets have has had into out up down not no so as by about after before again also than too very really only some any'.split(' '));
+function askFind(q,gk){
+ const raw=q.toLowerCase().replace(/[^a-z0-9\s'+-]/g,' ').split(/\s+/).filter(x=>x.length>1&&!ASK_STOP.has(x));
+ const words=[...new Set(raw)];if(!words.length)return{words:[],res:[]};
+ const stem=w=>w.length>4?w.replace(/(ing|ed|es|s)$/,''):w;
+ const forms=words.map(w=>[...new Set([w,stem(w)])]);
+ const res=[];
+ for(const e of searchIndex()){
+  if(e.href||(!e.text&&e.tab))continue;if(gk&&e.k!==gk)continue;
+  const ti=e.title.toLowerCase(),tx=e.text.toLowerCase(),wh=(e.tab||'').toLowerCase();
+  let s=0,hit=0;
+  for(const fs of forms){let h=0;for(const f of fs){if(ti.includes(f))h=Math.max(h,5);if(wh.includes(f))h=Math.max(h,2);if(tx.includes(f))h=Math.max(h,1)}if(h){hit++;s+=h}}
+  if(!hit)continue;
+  s+=hit*2;if(/^(Rules|The Stack|Learn|Card types|Attributes)$/.test(e.tab||''))s+=1.5;
+  res.push({e,s})}
+ res.sort((a,b)=>b.s-a.s);
+ return{words:forms.flat(),res:res.slice(0,5).map(r=>r.e)}}
+function askPage(){
+ setAccent(ALLC);document.title='What just happened? · Game Synergy';
+ let sel='';app.textContent='';
+ const wrap=el('div','enter ask');
+ wrap.innerHTML='<section class="hero"><p class="eyebrow">Rules helper</p><h1 class="grad">What just happened?</h1><p class="muted lead">Pick your game, describe the situation in your own words, and see the rules on this site that match.</p></section>';
+ const card=el('div','card'),pills=el('div','ask-g');pills.setAttribute('role','group');pills.setAttribute('aria-label','Pick a game');
+ const ex=el('div','ask-ex'),out=el('div','ask-res');out.setAttribute('aria-live','polite');
+ const lab=el('label','ask-l','What happened?');lab.htmlFor='ask-q';
+ const ta=el('textarea');ta.id='ask-q';ta.rows=3;ta.placeholder='For example: my opponent chained a card to my spell. What happens first?';
+ const row=el('div','ask-row'),go=el('button','btn primary','Find the rule');go.type='button';
+ row.append(go,el('span','muted','It searches the rules on this site. It does not read your game like a judge, so ask a judge at a tournament.'));
+ const mk=(k,label)=>{const b=el('button');b.type='button';b.dataset.k=k;b.style.setProperty('--c',k?GAMES[k].color:ALLC);b.innerHTML=gameIcon(k||'all',22);b.append(el('span','',label));return b};
+ const paintPills=()=>pills.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===sel)));
+ const paintEx=()=>{ex.textContent='';(ASK_EX[sel]||ASK_EX['']).forEach(t=>{const b=el('button','',t);b.type='button';b.addEventListener('click',()=>{ta.value=t;run()});ex.append(b)})};
+ pills.append(mk('','Any game'),...Object.keys(GAMES).map(k=>mk(k,GAMES[k].short)));
+ pills.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;paintPills();paintEx();if(ta.value.trim())run()});
+ function run(){
+  const q=ta.value.trim();out.textContent='';
+  if(!q){out.append(el('p','muted','Type what happened first, or tap an example.'));ta.focus();return}
+  const r=askFind(q,sel);
+  if(!r.res.length){const c=el('div','card');c.append(el('p','','Nothing on this site matched those words. Try fewer or simpler words, like the name of a rule or card, or pick a different game.'));out.append(c);return}
+  out.append(el('h2','',r.res.length===1?'Best match':'Best matches'));
+  r.res.forEach(e=>{const c=el('div','card'),t=el('span','tag',e.where);c.append(t,el('h3','',e.title));
+   const lo=e.text.toLowerCase();let idx=-1;for(const w of r.words){const i=lo.indexOf(w);if(i>=0&&(idx<0||i<idx))idx=i}
+   const st=Math.max(0,idx-40);c.append(el('p','muted',(st?'…':'')+e.text.slice(st,st+200)+(e.text.length>st+200?'…':'')));
+   const b=el('button','btn','Open this');b.type='button';b.addEventListener('click',()=>GS_GO(e.k,e.tab));c.append(b);out.append(c)});
+  out.append(el('p','muted','Not what you needed? Try other words, or open the Rules tab of your game.'))}
+ go.addEventListener('click',run);
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run()}});
+ paintPills();paintEx();card.append(pills,lab,ta,row,ex);wrap.append(card,out);app.append(wrap);setNav();
+}
 function openHelp(){
  if(document.querySelector('.overlay:not([hidden])'))return;
  const{box}=openOverlay();box.classList.add('help');
@@ -194,6 +242,7 @@ function openHelp(){
  const a=(href,t)=>{const e=el('a','',t);e.href=href;e.addEventListener('click',()=>box.querySelector('.x').click());return e};
  box.append(h2,
   sec('Pick a game',p('Start on All games and tap a game, or use the buttons under the logo to jump between games. Open a game, then start with the ',el('strong','','Learn'),' tab and work to the right.')),
+  sec('Stuck on a rule?',p('Open ',a('#/ask','What just happened?'),', pick your game and describe the situation. It shows the rules on this site that match.')),
   sec('Find anything',p('Press ',kbd('/'),' or the Search button to look through every game, rule, deck and combo at once.')),
   sec('Move around',p('With a tab selected, press ',kbd('\u2190'),' and ',kbd('\u2192'),' to switch tabs. ',kbd('Esc'),' closes a window.')),
   sec('Accounts and sync',p('You never need an account to learn. Signing in saves your settings online, so they follow you to your other devices, whichever way you sign in.')),
