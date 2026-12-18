@@ -17,7 +17,7 @@ magic:[
 {id:'green-ramp',name:'Green Ramp',tab:'Decks',from:'Green Ramp',also:['Green Ramp matchups'],tag:'Ramp',key:['Llanowar Elves','Primeval Titan','Craterhoof Behemoth'],
  groups:[['Mana',[[4,'Llanowar Elves'],[4,'Elvish Mystic'],[4,'Rampant Growth'],[4,'Farseek']]],
   ['Support',[[4,'Courser of Kruphix'],[4,'Kodama\'s Reach']]],
-  ['Finishers',[[4,'Primeval Titan'],[4,'Craterhoof Behemoth'],[4,'Terastodon']]],
+  ['Finishing moves',[[4,'Primeval Titan'],[4,'Craterhoof Behemoth'],[4,'Terastodon']]],
   ['Lands',[[24,'Forest']]]]},
 {id:'black-green-midrange',name:'Black-Green Midrange',tab:'Decks',from:'Black-Green Midrange',also:['Black-Green Midrange matchups'],tag:'Midrange',key:['Tarmogoyf','Liliana of the Veil','Abrupt Decay'],
  groups:[['Creatures',[[4,'Tarmogoyf'],[4,'Scavenging Ooze'],[4,'Courser of Kruphix'],[4,'Grim Flayer']]],

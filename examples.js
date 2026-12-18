@@ -71,7 +71,7 @@ G.splice(i+1,0,
  C('Silver Gate Cards','The basic ones: mostly the G-Power bonus.',['Atlantic Arena','Black Hole','Cliffs','Deep Well']),
  C('Copper Gate Cards','Unusual rules that can flip a battle.',['Lockdown','Catch-Up','Dark Earth','Doom Zone','River Styx']));
 delete G[i].x;
-const A=at(g,'Ability Cards'),j=A.findIndex(x=>x.t==='Three colors');
+const A=at(g,'Ability Cards'),j=A.findIndex(x=>x.t==='The three colors');
 A.splice(j+1,0,
  C('Green Ability Cards','Powerful, and often tied to one attribute.',['Posidon\'s Call','Freedom\'s Wind','Bright Torch','Copy Cat']),
  C('Blue Ability Cards','Simple G-Power boosts.',['Dragonoid Charge','Boost All','Earth Help','Dark Hole']),
@@ -86,7 +86,7 @@ put(g,'Colors','Red, Yellow, Green, Blue',['Red 1','Red Skip','Yellow 6','Yellow
 
 /* ---- First-deck guides, one small section per play style. Each: [button, what it feels like, who does it, [cards], [deck ids]] ---- */
 const guide=(g,tab,title,intro,secs,tip)=>{const T=GAMES[g].tabs;T[tab]=T[tab]||[];const L=T[tab],k=L.findIndex(x=>x.t===title),c={t:title,d:intro,l:null,g:'Start here',x:{w:1,sec:secs,tip2:tip}};if(k>-1)L[k]=c;else L.unshift(c)};
-const Q='How to pick your first deck';
+const Q='Find your play style';
 guide('vanguard','Top Deck',Q,'Choose by the <b>style and specialty</b> you want to fight with. Tap what sounds fun to you.',[
  ['Fill the board','You like calling units straight from your deck until every circle is full.','<b>Royal Paladin</b> does it best. <b>Neo Nectar</b> does it with copies, and <b>Gold Paladin</b> calls off the top of the deck. In nations: <b>Stoicheia</b>.',['King of Knights, Alfred','Barcgal','Pongal'],['royal-paladin','gold-paladin','stoicheia']],
  ['Use the soul','You like stacking cards under your vanguard and spending them later.','<b>Dark Irregulars</b> get stronger the bigger the soul is. <b>Pale Moon</b> calls units out of it. <b>Genesis</b> spends it in one big burst. In nations: <b>Dark States</b>.',['Amon\'s Follower, Vlad Specula','Hades Ringmaster','Goddess of Good Luck, Fortuna'],['dark-irregulars','pale-moon','genesis','dark-states']],
@@ -116,7 +116,7 @@ guide('magic','Top Deck',Q,'Choose by the style and specialty you want to play w
  ['Cheap tricks','You like one small threat and a hand full of answers.','<b>Izzet Tempo</b>.',['Delver of Secrets','Ponder','Lightning Bolt'],['izzet-tempo']],
  ['Big group games','You like playing with three friends at one table.','<b>Krenko, Mob Boss</b> in Commander.',['Krenko, Mob Boss'],['krenko-commander']]],
  'Play the same deck for ten games before you change it.');
-guide('buddyfight','Top Deck','How to pick your first World','Your flag decides which cards you can use, so choose by the style and specialty you want. Tap what sounds fun to you.',[
+guide('buddyfight','Top Deck','Find your World','Your flag decides which cards you can use, so choose by the style and specialty you want. Tap what sounds fun to you.',[
  ['Balanced','You like having an answer for everything.','<b>Dragon World</b>: strong monsters, shields and a big finishing move.',['Dragonblade, Dragobrave','Gargantua Punisher!!','Green Dragon Shield'],['dragon-world']],
  ['Pure attack','You like big weapons and monsters that hit again.','<b>Danger World</b>.',['Armorknight Cerberus','Boulder Piercing Spear'],['danger-world']],
  ['Surprise them','You like counters and sneaky finishing moves.','<b>Katana World</b>.',['Accelerate Ninja, Hayate','Secret Sword, Shooting Star'],['katana-world']],
@@ -128,7 +128,7 @@ guide('buddyfight','Top Deck','How to pick your first World','Your flag decides 
  ['Keep upgrading','You like stacking parts onto one dragon.','<b>Star Dragon World</b>.',[],[]],
  ['Myths and spells','You like mixing items, spells and legendary monsters.','<b>Legend World</b>.',['Staff of Mathaf','Sceptre of Midan'],['legend-world']]],
  'Play the same World for ten games before you switch.');
-guide('bakugan','Top Deck','How to pick your attribute','Gate Cards give each attribute a different bonus, so choose by how you want to battle. Tap what sounds fun to you.',[
+guide('bakugan','Top Deck','Find your attribute','Gate Cards give each attribute a different bonus, so choose by how you want to battle. Tap what sounds fun to you.',[
  ['Attack','You like winning with raw G-Power.','<b>Pyrus</b>, the fire attribute.',['Hurricane of Fire','Drago\'s Turf'],[]],
  ['Adapt','You like changing the battle after it starts.','<b>Aquos</b>, the water attribute.',['Water Home','Posidon\'s Call'],[]],
  ['Move around','You like quick, surprising plays.','<b>Ventus</b>, the wind attribute.',['Freedom\'s Wind'],[]],

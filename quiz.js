@@ -1,4 +1,4 @@
-/* ---- Who's that character? A picture quiz built from the character profiles ---- */
+/* ---- Guess the Character A picture quiz built from the character profiles ---- */
 const qel=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
 const QLEVELS=[{id:'easy',n:'Easy',s:20,m:1},{id:'normal',n:'Normal',s:10,m:2},{id:'hard',n:'Hard',s:5,m:3}];
 const QMODES=[{id:'zoom',n:'Close-up',d:'Starts zoomed in, then slowly zooms out.'},{id:'blur',n:'Blurry',d:'Starts blurred, then slowly sharpens.'}];
@@ -8,10 +8,10 @@ function quizPool(gk){
 const qBestKey=(lv,gk)=>lv+':'+(gk||'all');
 const qBest=(lv,gk)=>(GS_PREFS.get().quiz||{})[qBestKey(lv,gk)]||0;
 function quizPage(){
- setAccent(ALLC);document.title="Who's that character? · Game Synergy";app.textContent='';
+ setAccent(ALLC);document.title="Guess the Character · Game Synergy";app.textContent='';
  let gk='',lv='normal',md='zoom';
  const wrap=qel('div','enter quiz');
- wrap.innerHTML=`<section class="hero"><p class="eyebrow">Mini game</p><h1 class="grad">Who's that character?</h1><p class="muted lead">A character is hidden behind a close-up or a blur. Pick the right name before time runs out. Three misses and the run is over.</p></section>`;
+ wrap.innerHTML=`<section class="hero"><p class="eyebrow">Mini game</p><h1 class="grad">Guess the Character</h1><p class="muted lead">A character is hidden behind a close-up or a blur. Pick the right name before time runs out. Three misses and the run is over.</p></section>`;
  const setup=qel('div','card qsetup');
  const row=(label,items,get,set,icon)=>{const box=qel('div','qrow');box.append(qel('span','ask-l',label));const g=qel('div','ask-g');g.setAttribute('role','group');g.setAttribute('aria-label',label);
   items.forEach(it=>{const b=qel('button');b.type='button';b.setAttribute('aria-pressed',String(get()===it.id));if(icon&&it.id)b.style.setProperty('--c',GAMES[it.id].color);b.innerHTML=(icon?gameIcon(it.id||'all',26):'')+`<span>${it.n}</span>`;

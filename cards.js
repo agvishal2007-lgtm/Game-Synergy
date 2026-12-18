@@ -74,7 +74,7 @@ function adeckRest(id,seasons){
 const ONEBY=['Rules','Generations','History','Variants','House Rules','Keywords','Lore','Traps and Gear','Planeswalkers','Matchups','Anime Decks','Decks','Famous Decks','Card types','Colors','Attributes','Worlds','Nations','Gate Cards','Ability Cards'];
 const SECM={};
 function splitPage(t,l){
- const src=x=>x.g==='Source'||/^(Where|About these|They are not)/.test(x.t),end=l.filter(src),b=l.filter(x=>!src(x));
+ const src=x=>x.g==='Source'||/^(Where|Sources|Symbol sources|Logo sources|About these|Are house rules)/.test(x.t),end=l.filter(src),b=l.filter(x=>!src(x));
  const lessons=b.filter(x=>x.x&&x.x.lv),heads=b.filter(x=>x.x&&x.x.h);
  if(lessons.length>=5)return{top:b.filter(x=>!(x.x&&(x.x.lv||x.x.h))),secs:lessons.map(x=>[x.x.lv+'. '+x.t,[x]]),end,next:1};
  if(heads.length>=2){const top=[],secs=[];b.forEach(x=>{if(x.x&&x.x.h)secs.push([x.t,[x]]);else if(secs.length)secs[secs.length-1][1].push(x);else top.push(x)});return{top,secs,end}}
@@ -87,7 +87,7 @@ function sectioned(t,l,tl){
  if(pendingCard){const f=s.secs.findIndex(x=>x[1].some(c=>strip(c.t)===pendingCard));if(f>-1)j=f;pendingCard=null}
  if(j>=s.secs.length)j=0;
  const lbl=t==='Learn'?'Pick a lesson':'Pick one to read';
- return `${s.top.length?cards(s.top):''}<div class="psecs" data-k="${k}"><p class="psec-h" id="psec-h">${lbl}</p><div class="psec-b" role="group" aria-labelledby="psec-h">${s.secs.map(([n],i)=>`<button type="button" class="stab" data-ps="${i}" aria-pressed="${i===j}">${n}</button>`).join('')}</div>${s.secs.map(([n,c],i)=>`<div class="psx" data-sx="${i}"${i===j?'':' hidden'}>${cards(c)}${s.next?`<div class="psec-n">${i?`<button type="button" class="btn" data-ps="${i-1}">‹ ${s.secs[i-1][0]}</button>`:'<span></span>'}${i<s.secs.length-1?`<button type="button" class="primary" data-ps="${i+1}">Next: ${s.secs[i+1][0].replace(/^\d+\. /,'')} ›</button>`:''}</div>`:''}</div>`).join('')}</div>${s.end.length?`<details class="fold src"><summary>Where this comes from</summary>${cards(s.end)}</details>`:''}`}
+ return `${s.top.length?cards(s.top):''}<div class="psecs" data-k="${k}"><p class="psec-h" id="psec-h">${lbl}</p><div class="psec-b" role="group" aria-labelledby="psec-h">${s.secs.map(([n],i)=>`<button type="button" class="stab" data-ps="${i}" aria-pressed="${i===j}">${n}</button>`).join('')}</div>${s.secs.map(([n,c],i)=>`<div class="psx" data-sx="${i}"${i===j?'':' hidden'}>${cards(c)}${s.next?`<div class="psec-n">${i?`<button type="button" class="btn" data-ps="${i-1}">‹ ${s.secs[i-1][0]}</button>`:'<span></span>'}${i<s.secs.length-1?`<button type="button" class="primary" data-ps="${i+1}">Next: ${s.secs[i+1][0].replace(/^\d+\. /,'')} ›</button>`:''}</div>`:''}</div>`).join('')}</div>${s.end.length?`<details class="fold src"><summary>Sources</summary>${cards(s.end)}</details>`:''}`}
 let pendingCard=null;
 function pickSection(b){
  const w=b.closest('.psecs'),j=b.dataset.ps;SECM[w.dataset.k]=+j;
