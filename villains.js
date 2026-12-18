@@ -216,7 +216,10 @@ vanguard:[
   rel:[['shion','Enemy','Villain, behind his family\'s fall'],['ryuzu','Worked with him','Worked with him']]},
  {n:'Am Chouno',g:'Friend',id:'am',i:'am',c:'#2563eb',m:'wing',sub:'Granblue',team:'Rummy Labyrinth',d:'An idol who sings with Luna Yumizuki. In secret she was Ace, who worked for the Company to save her parents.',partner:['Vampire Princess of Night Fog, Nightrose'],
   s:[{n:'GIRS Crisis',t:'As Ace, Am tricks Shion and takes over his family\'s company.'},{n:'Stride Gate',t:'She is fired for trying to protect Luna, and joins Chrono\'s side to make up for it.'},{n:'NEXT',t:'She enters the Under-20 Championship with Luna and Saya.'}],
-  rel:[['shion','Took his family\'s company, later an ally','Took his family\'s company, later an ally'],['chrono','Ally','Once with the Company, later an ally'],['ryuzu','Worked for him, then quit','Worked for him, then quit']]}
+  rel:[['shion','Took his family\'s company, later an ally','Took his family\'s company, later an ally'],['chrono','Ally','Once with the Company, later an ally'],['ryuzu','Worked for him, then quit','Worked for him, then quit']]},
+ {n:'Luna Yumizuki',g:'Friend',id:'luna',i:'luna',c:'#f472b6',m:'moon',sub:'Pale Moon',team:'Rummy Labyrinth',d:'A cheerful pop idol who sings with Am Chouno. Chrono teaches her to play Vanguard.',l:['<b>Personality:</b> hard-working, a little clumsy, and shy with new people.','<b>Best card:</b> Masked Magician, Harri.'],decks:['pale-moon'],
+  s:[{n:'GIRS Crisis',t:'Luna learns Vanguard at Card Capital 2 so she can play with Am, and hosts the G Quest with her.'},{n:'Stride Gate',t:'She joins the Company\'s experiments to help Am, and loses herself. Am beats her in a fight and brings her back.'},{n:'NEXT',t:'She enters the Under-20 Championship with Am and Saya.'}],
+  rel:[['am','Singing partner and friend','Singing partner and friend'],['chrono','Friend, he taught her to play','Friend, learned to play from him'],['tokoha','Friend','Friend'],['kumi','Friend','Friend'],['shion','Friend','Friend']]}
 ]};
 for(const k in CAST)VILLAINS[k].push(...CAST[k]);
 (function(){const tab={buddyfight:'Characters',vanguard:'Characters',yugioh:'Characters',bakugan:'Characters'};

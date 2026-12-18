@@ -139,10 +139,10 @@ const PGEN={
   ['Link Joker','2013','m:aichi,kai,misaki,kamui,naoki,shingo f:ren,takuto,leon,kourin,emi,miwa,morikawa,kenji v:takuto-reversed b:tetsu,asaka,kyou'],
   ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki f:shingo,ren,leon,takuto,kourin,emi,miwa,morikawa,kenji v:gaillard b:tetsu,asaka,kyou'],
   ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi,ren,kenji v:ibuki,ryuzu,shouma b:aichi,misaki,kamui,morikawa','Vanguard G'],
-  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion f:kumi,ren v:ryuzu,shouma,am b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,leon,gaillard','Vanguard G'],
-  ['G: Stride Gate','2016','m:chrono,tokoha,shion f:kumi,am,ren v:ryuzu,shouma b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,tetsu,asaka','Vanguard G'],
-  ['G: NEXT','2016','m:chrono,tokoha,shion f:kumi,am b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa','Vanguard G'],
-  ['G: Z','2017','m:chrono,tokoha,shion f:kumi,am,ren b:ibuki,ryuzu,shouma,aichi,kai,kamui','Vanguard G']]},
+  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion f:kumi,luna,ren v:ryuzu,shouma,am b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,leon,gaillard','Vanguard G'],
+  ['G: Stride Gate','2016','m:chrono,tokoha,shion f:kumi,am,luna,ren v:ryuzu,shouma b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,tetsu,asaka','Vanguard G'],
+  ['G: NEXT','2016','m:chrono,tokoha,shion f:kumi,am,luna b:ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa','Vanguard G'],
+  ['G: Z','2017','m:chrono,tokoha,shion f:kumi,am,luna,ren b:ibuki,ryuzu,shouma,aichi,kai,kamui','Vanguard G']]},
  yugioh:{label:'Generation',list:[
   ['Duel Monsters','2000','m:yugi,joey r:kaiba v:pegasus,marik,yami-bakura,dartz'],
   ['GX','2004','m:jaden f:syrus,alexis r:chazz,zane,aster v:sartorius,yubel'],
@@ -184,6 +184,8 @@ function relGroup(p,r,l){
  if(/villain|enemy|corrupted/i.test(l))return 'Villains';
  if(/rival/i.test(l))return 'Rivals';
  return isVil(r)&&!ALLY.test(l)?'Villains':'Friends'}
+/* If a character picture fails to load, try it once more. */
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('.pimg')&&!i.dataset.again){i.dataset.again='1';setTimeout(()=>{i.src=i.src.replace('?v=','?again=1&v=')},1500)}},true);
 const pname=p=>p.name+(p.nick?` <span class="nick">(${p.nick})</span>`:'');
 const pthumb=p=>p.x&&p.x.img?`<img alt="" loading="lazy" src="${p.x.img}">`:(p.x&&p.x.p?portrait(...p.x.p):'');
 function pbody(){
