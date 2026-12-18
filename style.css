@@ -406,6 +406,9 @@ kbd{font:inherit;font-size:13px;font-weight:700;padding:1px 7px;border:1px solid
 
 .fig.ct .photo{object-fit:contain;padding:10px;background:none}
 .fig.ct.hasimg>svg{visibility:hidden}
+.fig.ct.logo{width:156px}
+.fig.ct.logo.hasimg>svg{display:none}
+.fig.ct.logo .photo{position:static;display:block;width:100%;height:auto;padding:8px 10px;box-sizing:border-box;background:#fff;border-radius:14px;object-fit:contain}
 
 .fig.pt .photo{object-fit:contain;background:#fff;border-radius:14px}
 .fig.pt .photo.wide{object-fit:cover}
