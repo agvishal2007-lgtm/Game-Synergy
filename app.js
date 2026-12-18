@@ -81,7 +81,7 @@ const TL=['History','Generations'];
 const deckFor=t=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[];return L.find(d=>(d.from===t&&d.tab===tab)||(d.also||[]).includes(t))};
 const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>`<div class="card${x.x&&x.x.f?' span':''}${x.s?' person':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}<h3>${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?`<ul>${x.l.map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${deckFor(x.t)&&!x.s?`<button type="button" class="deck-btn" data-deck="${deckFor(x.t).id}">View decklist &rsaquo;</button>`:''}${x.s?seasons(x.s):''}</div>`).join('')}</div>`;
 const sdecks=p=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[],out=[],d=p.k&&deckFor(p.k);if(d)out.push(d);(p.x||[]).forEach(id=>{const e=L.find(z=>z.id===id);if(e&&!out.includes(e))out.push(e)});return out};
-const buds=L=>`<div class="buds">${L.map(([n,s])=>{const im=BIMG[n],drum=n==='Drum Bunker Dragon',t=drum?'a':'div';return `<${t} class="bud"${drum?' href="#/buddyfight/c/drum"':''}><span class="pimg">${im?`<img src="images/char/${im}.webp" alt="" loading="lazy">`:''}</span><span><b>${n}</b>${s?`<small>${s}</small>`:''}</span></${t}>`}).join('')}</div>`;
+const buds=L=>`<div class="buds">${L.map(([n,s])=>{const im=BIMG[n],drum=n==='Drum Bunker Dragon',t=drum?'a':'div';return `<${t} class="bud"${drum?' href="#/buddyfight/c/drum"':''}><span class="pimg">${im?`<img src="${iv('images/char/'+im+'.webp')}" alt="" loading="lazy">`:''}</span><span><b>${n}</b>${s?`<small>${s}</small>`:''}</span></${t}>`}).join('')}</div>`;
 const seasons=s=>`<div class="stabs" role="tablist">${s.map((p,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${p.n}</button>`).join('')}</div>${s.map((p,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}>${p.t?`<p>${p.t}</p>`:''}${p.b?buds(p.b.map(n=>[n,'Buddy in '+p.n])):''}${p.l?`<ul>${(p.b?p.l.filter(y=>!y.startsWith('<b>Buddy:</b>')):p.l).map(y=>`<li>${y}</li>`).join('')}</ul>`:''}${(()=>{const L=sdecks(p);return L.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${L.length>1?'View the '+d.name+' decklist':'View decklist'} &rsaquo;</button>`).join('')})()}</div>`).join('')}`;
 // Game switcher: always visible, highlights where you are
 nav.innerHTML=`<a href="#/" data-k="" style="--c:${ALLC}">${gameIcon('all',30)}<span>All games</span></a>`+Object.keys(GAMES).map(k=>`<a href="#/${k}" data-k="${k}" style="--c:${GAMES[k].color}">${gameIcon(k,30)}<span>${GAMES[k].short}</span></a>`).join('');
@@ -436,9 +436,9 @@ function openHelp(){
 
 /* ---------- Deck viewer ---------- */
 const CARDC={};
-const ygoImg=n=>'images/ygo/'+String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.jpg';
-const bfImg=n=>'images/bf/'+String(n).toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.webp';
-const vgImg=n=>'images/vg/'+String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.webp';
+const ygoImg=n=>iv('images/ygo/'+String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.jpg');
+const bfImg=n=>iv('images/bf/'+String(n).toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.webp');
+const vgImg=n=>iv('images/vg/'+String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.webp');
 const FRAMES={normal:'#c9a95a',effect:'#b8693a',ritual:'#4a78b4',fusion:'#7a3fa0',synchro:'#d8d8d8',xyz:'#2a2a33',link:'#1a5fa0',spell:'#1d9e74',trap:'#a5307f',token:'#8a8a8a',skill:'#6b6bb5',normal_pendulum:'#b58a3c',effect_pendulum:'#9a6a3a',ritual_pendulum:'#4a78b4',fusion_pendulum:'#7a3fa0',synchro_pendulum:'#9aa6b0',xyz_pendulum:'#2f3040'};
 const ck=(g,n)=>g+':'+String(n).toLowerCase();
 async function loadInfo(g,names){

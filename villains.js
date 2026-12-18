@@ -222,4 +222,4 @@ for(const k in CAST)VILLAINS[k].push(...CAST[k]);
 (function(){const tab={buddyfight:'Characters',vanguard:'Characters',yugioh:'Characters',bakugan:'Characters'};
  for(const k in VILLAINS){const T=GAMES[k].tabs;let L=T[tab[k]];if(!Array.isArray(L))L=Object.values(T).find(t=>Array.isArray(t)&&t.some(x=>x.x&&x.x.p));
   let at=0;L.forEach((x,i)=>{if(x.x&&x.x.p)at=i+1});
-  L.splice(at,0,...VILLAINS[k].map(v=>({t:v.n,d:v.d,l:v.l||null,g:v.g||'Villain',x:{p:[v.n.split(' ')[0],v.c,v.m],img:'images/char/'+v.i+'.webp'+(v.fx?'#'+v.fx:'')}})))}})();
+  L.splice(at,0,...VILLAINS[k].map(v=>({t:v.n,d:v.d,l:v.l||null,g:v.g||'Villain',x:{p:[v.n.split(' ')[0],v.c,v.m],img:iv('images/char/'+v.i+'.webp'+(v.fx?'#'+v.fx:''))}})))}})();
