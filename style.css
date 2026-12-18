@@ -406,3 +406,5 @@ kbd{font:inherit;font-size:13px;font-weight:700;padding:1px 7px;border:1px solid
 
 .fig.ct .photo{object-fit:contain;padding:10px;background:none}
 .fig.ct.hasimg>svg{visibility:hidden}
+
+.fig.pt .photo{object-fit:contain;background:#fff;border-radius:14px}
