@@ -101,18 +101,19 @@ function profile(id){
  const P=PEOPLE[game],i=P.list.findIndex(p=>p.id===id),p=P.list[i],g=GAMES[game];
  if(!p){app.innerHTML=`<div class="enter"><p class="pback"><a href="#/${game}">&lsaquo; Back to ${g.short||g.name}</a></p><div class="card"><h3>Character not found</h3><p class="muted">That page doesn't exist. Pick someone from the list instead.</p></div></div>`;return}
  setAccent(g.color);
- const ds=pdecks(game,p),prev=P.list[(i+P.list.length-1)%P.list.length],next=P.list[(i+1)%P.list.length];
+ const sk=new Set((p.seasons||[]).map(s=>s.k&&deckFor(s.k)).filter(Boolean).map(d=>d.id));
+ const ds=pdecks(game,p).filter(d=>!sk.has(d.id)),prev=P.list[(i+P.list.length-1)%P.list.length],next=P.list[(i+1)%P.list.length];
  const owner=p.partnerOf&&P.list.find(x=>x.id===p.partnerOf);
  const rel=p.rel.map(([rid,lbl])=>[P.list.find(x=>x.id===rid),lbl]).filter(r=>r[0]);
  const src={vanguard:'Facts come from the fan-run Cardfight!! Vanguard Wiki. The pictures are official art from the anime and belong to Bushiroad.',yugioh:'Facts come from the fan-run Yu-Gi-Oh! Wiki. The pictures are official art from the anime and belong to Konami.',bakugan:'Facts come from the fan-run Bakugan Wiki. The pictures are official art from the anime and belong to Spin Master.',buddyfight:'Facts come from the fan-run Future Card Buddyfight Wiki. The pictures are official art from the anime and belong to Bushiroad.',magic:'The card used, loyalty and abilities come from Scryfall. The one-line story notes are from memory. Magic: The Gathering is owned by Wizards of the Coast.'}[game]||'';
  app.innerHTML=`<div class="enter profile"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>
  <section class="phero card"><div class="pimg big">${pthumb(p)}</div><div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${p.name}</h1>${p.d?`<p class="lead">${p.d}</p>`:''}
  <div class="chips">${[p.role,p.sub,p.team].filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
- ${ds.length||rel.length?`<div class="pact">${ds.length?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div>`:''}</div></section>
+ ${(ds.length&&!p.seasons)||rel.length?`<div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div>`:''}</div></section>
  ${p.partner.length||owner?`<section class="card psec"><h2>${owner?'Partner':PARTNER[game]}</h2>${owner?`<p>Buddy of <a href="#/${game}/c/${owner.id}">${owner.name}</a>.</p>`:''}${p.partner.length?`<ul class="plist">${p.partner.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${p.about.length?`<section class="card psec"><h2>About</h2><ul>${p.about.map(y=>`<li>${y}</li>`).join('')}</ul></section>`:''}
- ${p.seasons?`<section class="card psec"><h2>${game==='magic'?'Story':'Season by season'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(p.seasons)}</section>`:''}
- ${ds.length?`<section class="card psec"><h2>Decks to try</h2><p class="muted">Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.</p><div class="pdecks">${ds.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${d.name} &rsaquo;</button>`).join('')}</div></section>`:''}
+ ${p.seasons?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Deck journey'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(p.seasons)}</section>`:''}
+ ${ds.length?`<section class="card psec"><h2>${p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.</p><div class="pdecks">${ds.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${d.name} &rsaquo;</button>`).join('')}</div></section>`:''}
  ${rel.length?`<section class="card psec" id="related"><h2>Friends and rivals</h2><div class="prel">${rel.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${r.name}</b><small>${l}</small></span></a>`).join('')}</div></section>`:''}
  <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
  ${src?`<p class="muted cr psrcnote">${src}</p>`:''}</div>`;
