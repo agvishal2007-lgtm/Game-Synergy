@@ -183,7 +183,7 @@ function openSearch(){
  list.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=[...list.querySelectorAll('.res')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();if(e.key==='ArrowUp'&&i===0)inp.focus();else bs[Math.min(bs.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))].focus()});
  box.append(h2,inp,list);paint();inp.focus()}
 /* ---- What just happened? (searches this site's own rules, no outside service) ---- */
-const ASK_EX={'':['how do I win','mulligan','what is a chain'],magic:['the stack','mulligan','commander damage'],vanguard:['how do I guard','trigger check','ride deck'],uno:['draw four','say uno','stacking'],yugioh:['chain','tribute summon','spell speed'],bakugan:['gate card','double stand','how do I win']};
+const ASK_EX={'':['how do I win','mulligan','what is a chain'],magic:['the stack','mulligan','commander damage'],vanguard:['how do I guard','trigger check','ride deck'],uno:['draw four','say uno','stacking'],yugioh:['chain','tribute summon','spell speed'],buddyfight:['size limit','buddy call','link attack'],bakugan:['gate card','double stand','how do I win']};
 const ASK_STOP=new Set('a an the i my me you your yours is are was were be been am do does did done can could would should will to of in on at for from with and or but if then when what whats why how it its this that these those they them their there here just got get gets have has had into out up down not no so as by about after before again also than too very really only some any'.split(' '));
 function askFind(q,gk){
  const raw=q.toLowerCase().replace(/[^a-z0-9\s'+-]/g,' ').split(/\s+/).filter(x=>x.length>1&&!ASK_STOP.has(x));
@@ -257,6 +257,7 @@ function openHelp(){
 /* ---------- Deck viewer ---------- */
 const CARDC={};
 const ygoImg=n=>'images/ygo/'+String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.jpg';
+const bfImg=n=>'images/bf/'+String(n).toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.webp';
 const vgImg=n=>'images/vg/'+String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.webp';
 const FRAMES={normal:'#c9a95a',effect:'#b8693a',ritual:'#4a78b4',fusion:'#7a3fa0',synchro:'#d8d8d8',xyz:'#2a2a33',link:'#1a5fa0',spell:'#1d9e74',trap:'#a5307f',token:'#8a8a8a',skill:'#6b6bb5',normal_pendulum:'#b58a3c',effect_pendulum:'#9a6a3a',ritual_pendulum:'#4a78b4',fusion_pendulum:'#7a3fa0',synchro_pendulum:'#9aa6b0',xyz_pendulum:'#2f3040'};
 const ck=(g,n)=>g+':'+String(n).toLowerCase();
@@ -286,17 +287,17 @@ async function loadInfo(g,names){
 }
 function tileFrame(g,d,info,meta){
  if(g==='yugioh')return FRAMES[info&&info.frame]||'#6b7280';
- if(g==='vanguard')return d.color||'#6b7280';return '#6b7280'}
+ if(g==='vanguard'||g==='buddyfight')return d.color||'#6b7280';return '#6b7280'}
 function openDeck(id){
  const g=game,d=((typeof DECKS!=='undefined'&&DECKS[g])||[]).find(x=>x.id===id);if(!d)return;
  const{box}=openOverlay();box.classList.add('deck');
  const names=d.groups.flatMap(x=>x[1].map(c=>c[1]));
- const SIDE=['Extra Deck','Ride deck','Commander'],sideG=d.groups.filter(x=>SIDE.includes(x[0]));
+ const SIDE=['Extra Deck','Ride deck','Commander','Flag and buddy'],sideG=d.groups.filter(x=>SIDE.includes(x[0]));
  const total=d.groups.filter(x=>!SIDE.includes(x[0])).reduce((a,x)=>a+x[1].reduce((y,c)=>y+c[0],0),0);
  const extra=sideG.reduce((a,x)=>a+x[1].reduce((y,c)=>y+c[0],0),0),sideLbl=sideG.length&&(sideG[0][0]==='Ride deck'?'ride':sideG[0][0]==='Commander'?'Commander':'Extra');
  const diff=new Set(names).size;
  const head=el('div','dv-head');head.append(el('h2',null,d.name));
- const chips=el('div','chips');[d.tag,total+' cards'+(extra?' + '+extra+' '+sideLbl:''),diff+' different'].forEach(t=>chips.append(el('span','chip',t)));head.append(chips);
+ const chips=el('div','chips');[d.tag,total+' cards'+(extra?' + '+(sideG[0][0]==='Flag and buddy'?'Flag and buddy':extra+' '+sideLbl):''),diff+' different'].forEach(t=>chips.append(el('span','chip',t)));head.append(chips);
  const cp=el('button','btn dv-copy','Copy list');cp.type='button';
  cp.addEventListener('click',async()=>{const txt=d.groups.map(x=>x[0]+'\n'+x[1].map(c=>c[0]+' '+c[1]).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);cp.textContent='Copied';}catch{cp.textContent='Could not copy'}setTimeout(()=>cp.textContent='Copy list',1800)});
  const tbtn=el('button','btn dv-copy','Test hand');tbtn.type='button';tbtn.setAttribute('aria-expanded','false');head.append(cp,tbtn);box.append(head);
@@ -313,14 +314,15 @@ function openDeck(id){
    b.style.setProperty('--fc',tileFrame(g,d,null,meta));
    const art=el('span','ct-art');
    if(g==='vanguard'){art.append(el('span','ct-g','G'+meta.g));if(meta.p)art.append(el('span','ct-p',String(meta.p)));const im=el('img');im.alt='';im.loading='lazy';im.src=vgImg(name);im.addEventListener('load',()=>b.classList.add('has-img'));im.addEventListener('error',()=>im.remove());art.append(im)}
+   if(g==='buddyfight'){art.append(el('span','ct-g',(meta.t||'?')[0]));if(meta.p)art.append(el('span','ct-p',String(meta.p)));const im=el('img');im.alt='';im.loading='lazy';im.src=bfImg(name);im.addEventListener('load',()=>b.classList.add('has-img'));im.addEventListener('error',()=>im.remove());art.append(im)}
    b.append(art,el('span','ct-n',name),el('span','ct-c','×'+cnt));
    b.addEventListener('click',()=>showCard(b,cnt,name,meta));grid.append(b);tiles.push({b,name,art})});
   sec.append(grid);box.append(sec)});
- const src={magic:'Card pictures and text from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.',yugioh:'Card pictures and text from YGOPRODeck, with pictures stored on this site. Yu-Gi-Oh! is owned by Konami.',vanguard:'Card pictures and stats from the fan-run Cardfight!! Vanguard Wiki, with pictures stored on this site. Vanguard is owned by Bushiroad.'}[g];
+ const src={magic:'Card pictures and text from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.',yugioh:'Card pictures and text from YGOPRODeck, with pictures stored on this site. Yu-Gi-Oh! is owned by Konami.',vanguard:'Card pictures and stats from the fan-run Cardfight!! Vanguard Wiki, with pictures stored on this site. Vanguard is owned by Bushiroad.',buddyfight:'Card pictures and text from the fan-run Future Card Buddyfight Wiki, with pictures stored on this site. Future Card Buddyfight is owned by Bushiroad.'}[g];
  box.append(el('p','muted cr',(d.note?d.note+' ':'')+src));
  let shown=null;
  /* ---- Test hand: shuffle the main deck, draw an opening hand, mulligan, draw turn by turn ---- */
- const HS={magic:7,yugioh:5,vanguard:5}[g]||7;
+ const HS={magic:7,yugioh:5,vanguard:5,buddyfight:6}[g]||7;
  const pool=[];d.groups.filter(x=>!SIDE.includes(x[0])).forEach(([gn,list])=>list.forEach(([cnt,name,meta])=>{for(let i=0;i<cnt;i++)pool.push({name,gn})}));
  let lib=[],hand=[],turn=1,mull=0,usedV=false,mode=null;const sel=new Set();
  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -352,7 +354,7 @@ function openDeck(id){
    b.addEventListener('click',()=>{if(mode){if(sel.has(i))sel.delete(i);else if(mode.t==='bottom'?sel.size<mode.n:true)sel.add(i);paint()}else if(t0)t0.b.click()});
    grid.append(b)});
   test.append(grid);
-  test.append(el('p','muted',{magic:'Mulligan: draw a fresh 7, then put one card on the bottom of your deck for each mulligan you have taken. The hand is random, so try it many times.',vanguard:'Vanguard lets you mulligan once: put back any cards and draw that many. Your ride deck is kept apart from this shuffle.',yugioh:'There is no mulligan in Yu-Gi-Oh!, so you play the hand you draw. Your Extra Deck is kept apart from this shuffle.'}[g]||''))}
+  test.append(el('p','muted',{magic:'Mulligan: draw a fresh 7, then put one card on the bottom of your deck for each mulligan you have taken. The hand is random, so try it many times.',vanguard:'Vanguard lets you mulligan once: put back any cards and draw that many. Your ride deck is kept apart from this shuffle.',yugioh:'There is no mulligan in Yu-Gi-Oh!, so you play the hand you draw. Your Extra Deck is kept apart from this shuffle.',buddyfight:'You draw six cards. In the real game the top two cards of your deck then go into your gauge, which this tester does not do. The rules I read do not mention a mulligan, so you play the hand you draw. Your Flag and buddy are kept apart from this shuffle.'}[g]||''))}
  tbtn.addEventListener('click',()=>{const open=test.hidden;test.hidden=!open;tbtn.setAttribute('aria-expanded',String(open));tbtn.textContent=open?'Hide test hand':'Test hand';if(open){if(!hand.length)newHand();test.scrollIntoView({block:'nearest',behavior:'auto'})}});
  function showCard(btn,cnt,name,meta){
   tiles.forEach(t=>t.b.removeAttribute('aria-pressed'));btn.setAttribute('aria-pressed','true');shown=name;
@@ -360,13 +362,15 @@ function openDeck(id){
   const art=el('div','dv-art');art.style.setProperty('--fc',tileFrame(g,d,info,meta));
   if((g==='magic'||g==='yugioh')&&info&&info.big){const im=el('img');im.alt=name;im.src=info.big;im.addEventListener('error',()=>{im.remove();art.append(el('span','dv-ph',name))});art.append(im)}
   else if(g==='vanguard'){const im=el('img');im.alt=name;im.src=vgImg(name);im.addEventListener('error',()=>{im.remove();art.append(el('span','ct-g big','Grade '+meta.g));if(meta.p)art.append(el('span','ct-p big',meta.p+' power'))});art.append(im)}
+  else if(g==='buddyfight'){const im=el('img');im.alt=name;im.src=bfImg(name);im.addEventListener('error',()=>{im.remove();art.append(el('span','dv-ph',name))});art.append(im)}
   else art.append(el('span','dv-ph',name));
   const txt=el('div','dv-text');txt.append(el('h3',null,name),el('p','dv-copies','×'+cnt+' in this deck'));
   if(g==='vanguard'){const bits=['Grade '+meta.g,meta.p?'Power '+meta.p:'',meta.s!=null&&meta.g<3?'Shield '+meta.s:'',meta.t?meta.t+' trigger':''].filter(Boolean);txt.append(el('p','dv-line',bits.join(' · ')));if(meta.n)txt.append(el('p',null,meta.n));else txt.append(el('p','muted','No skill. It is all about its stats.'))}
+  else if(g==='buddyfight'){const bits=[meta.t,meta.s!=null?'Size '+meta.s:'',meta.p?'Power '+meta.p:'',meta.d?'Defense '+meta.d:'',meta.c?'Critical '+meta.c:''].filter(Boolean);txt.append(el('p','dv-line',bits.join(' · ')));if(meta.a)txt.append(el('p','muted',meta.a));if(meta.n)txt.append(el('p','dv-ct',meta.n));else txt.append(el('p','muted','No skill. It is all about its stats.'))}
   else if(info){if(info.cost||info.line)txt.append(el('p','dv-line',[info.cost,info.line].filter(Boolean).join(' · ')));if(info.text)txt.append(el('p','dv-ct',info.text));if(info.stat)txt.append(el('p','dv-line',info.stat));if(info.extra)txt.append(el('p','muted',info.extra))}
   else txt.append(el('p','muted',status.dataset.fail?'Card details could not load. You may be offline.':'Loading card details…'));
   detail.append(art,txt);detail.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
- if(g!=='vanguard'){
+ if(g==='magic'||g==='yugioh'){
   status.textContent='Loading card pictures and text…';
   loadInfo(g,names).then(()=>{
    status.textContent='';
