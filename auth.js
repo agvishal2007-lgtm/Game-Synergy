@@ -161,7 +161,7 @@ async function startSync(u){
   if(m.ahead){clearTimeout(timer);timer=setTimeout(()=>push(),500)}
  },e=>failPhase(e))}
 /* Redraw a settings page when settings arrive from another device, unless someone is typing in it. */
-function refreshPage(){const k=pageKey();if(k&&k!=='privacy'&&k!=='terms'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app form')))renderPage(k)}
+function refreshPage(){const k=pageKey();if(k&&k!=='privacy'&&k!=='terms'&&k!=='credits'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app form')))renderPage(k)}
 addEventListener('gs-prefs',()=>{if(!auth.currentUser)return;clearTimeout(timer);sync.phase='syncing';paintSync();timer=setTimeout(()=>push(),500)});
 addEventListener('online',()=>{if(auth.currentUser&&(sync.pending||sync.phase==='offline'))push()});
 addEventListener('offline',()=>{if(auth.currentUser){sync.phase='offline';sync.pending=true;paintSync()}});
@@ -341,7 +341,7 @@ function termsView(){
   h('h2',{},'What this site is'),
   h('p',{},'Game Synergy is a free, fan-made learning site run by one person. It is not affiliated with or endorsed by Wizards of the Coast, Bushiroad, Konami or Mattel. Game names, card names and characters belong to their owners. The icons and drawings here are original.'),
   h('h2',{},'The guides'),
-  h('ul',{},li('The rules, decks, history and lore are written from general knowledge and are not checked against the official rulebooks. Some pages are marked Unverified. If the official rules say something different, the official rules win.'),li('Guides are for learning and fun. They are not official, tournament-approved or professional advice.'),li('Everything is provided as it is, with no promise that it is complete, correct or always available.')),
+  h('ul',{},li('The rules, decks, history and lore are short summaries, and where they come from is listed on the Credits page. If the official rules say something different, the official rules win.'),li('Guides are for learning and fun. They are not official, tournament-approved or professional advice.'),li('Everything is provided as it is, with no promise that it is complete, correct or always available.')),
   h('h2',{},'Accounts'),
   h('ul',{},li('An account is optional. Every guide works without one.'),li('Accounts are for people aged 13 and older. If you are younger, ask a parent or guardian first.'),li('Keep your sign-in details to yourself. You are responsible for what happens on your account.'),li('Do not try to break the site, get into someone else\'s account, or use it to harm others.'),li('Accounts that misuse the site may be turned off. You can delete your own account at any time from Account & sign-in.')),
   h('h2',{},'Changes'),
@@ -561,12 +561,12 @@ function renderPage(k){
  const seg=k.split('/');
  if(seg[0]==='account'){location.replace('#/settings/account');return}
  root.textContent='';
- root.append(seg[0]==='privacy'?privacyView():seg[0]==='terms'?termsView():settingsView(seg[1]||''));
+ root.append(seg[0]==='privacy'?privacyView():seg[0]==='terms'?termsView():seg[0]==='credits'?creditsView():settingsView(seg[1]||''));
  const cat=CATS.find(c=>c.slug===seg[1]);
  paintSync();
- document.title=(seg[0]==='privacy'?'Privacy Policy':seg[0]==='terms'?'Terms of Use':cat?cat.title+' · Settings':'Settings')+' · Game Synergy';
+ document.title=(seg[0]==='privacy'?'Privacy Policy':seg[0]==='terms'?'Terms of Use':seg[0]==='credits'?'Credits':cat?cat.title+' · Settings':'Settings')+' · Game Synergy';
 }
-const pageKey=()=>{const k=location.hash.slice(2);return ['account','privacy','terms','settings'].includes(k.split('/')[0])?k:''};
+const pageKey=()=>{const k=location.hash.slice(2);return ['account','privacy','terms','credits','settings'].includes(k.split('/')[0])?k:''};
 addEventListener('gs-page',e=>renderPage(e.detail));
 addEventListener('hashchange',()=>{if(pageKey()&&!document.getElementById('app').firstChild)renderPage(pageKey())});
 if(pageKey())renderPage(pageKey());
@@ -575,5 +575,5 @@ if(pageKey())renderPage(pageKey());
 onAuthStateChanged(auth,async u=>{
  ready=true;paintHeader(u);
  if(u){remember(u);startSync(u);if(pending)await finishLink(u)}else stopSync();
- if(pageKey()&&pageKey()!=='privacy'&&pageKey()!=='terms'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app form')))renderPage(pageKey());
+ if(pageKey()&&pageKey()!=='privacy'&&pageKey()!=='terms'&&pageKey()!=='credits'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app form')))renderPage(pageKey());
 },()=>{ready=true;paintHeader(null)});

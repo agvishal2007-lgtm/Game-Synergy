@@ -23,7 +23,7 @@ function quizPage(){
  const go=qel('button','primary qgo','Play');go.type='button';
  setup.append(best,go);
  const play=qel('div','qplay');play.hidden=true;
- wrap.append(setup,play,qel('p','muted cr','Pictures are the official character art used on each profile page, from the fan wikis and Scryfall, and belong to their owners. This is a fan-made game.'));
+ wrap.append(setup,play);
  app.append(wrap);addEventListener('gs-auth',onSync);
  go.addEventListener('click',()=>start());
  let run=null,tick=null;

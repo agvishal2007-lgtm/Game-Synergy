@@ -131,7 +131,7 @@ LS(7,'Which set to buy','Choose by the style and specialty you want to brawl wit
 GD('More guides','More detail on every rule.',[['Gameplay page','https://bakugan.fandom.com/wiki/Gameplay','Bakugan Wiki, written by fans']])
 ];
 GAMES.bakugan.tabs.Strategy=[
-HD('Choosing your pieces','The rules come from a fan wiki and the printed cards. The advice is ours.'),
+HD('Choosing your pieces','How to build a team that works together.'),
 TP('Pick three that cover each other','Two of one attribute and one of another is a good start.',['All the same attribute makes your cards stronger, but one bad gate hurts all three.','Three different ones always have an answer, but your Ability Cards fit fewer of them.','Carry one low G-Power Bakugan for gates that reward the smaller one.']),
 TP('Make the gates fit your team','Compare the bonus numbers on the card before you choose.',['Pick gates that give your attribute 100 or more than the others.','<b>Example:</b> Charging Ground gives Aquos and Ventus 150 but Haos only 50.'],{cs:[['Charging Ground','Aquos and Ventus'],["Fury's Gate",'Haos and Darkus'],['River Styx','Pyrus and Ventus']]}),
 TP('Bring cards that work together','Three Ability Cards is not many. Each must count.',['One that starts or forces a battle.','One that adds G-Power during a battle.','One that brings something back, like Posidon\'s Call.']),

@@ -222,7 +222,7 @@ function people(){
  return `${P.intro.length?cards(P.intro):''}<div class="pbar"><label class="inp psearch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Search ${P.tab.toLowerCase()}…" aria-label="Search ${P.tab.toLowerCase()}" autocomplete="off" value="${pq.replace(/"/g,'&quot;')}"></label>
  <div class="psels">${W?`<label class="psel"><span>${W.label}</span><select id="pgen">${pgenOpts(W)}</select></label>`:''}<label class="psel"><span>Show</span><select id="pshow">${pshow()}</select></label></div></div>
  <div id="pbody">${body}</div>
- ${P.notes.length?`<h2 class="psrc">Sources</h2>${cards(P.notes)}`:''}`}
+ ${P.notes.length?`<h2 class="psrc">Good to know</h2>${cards(P.notes)}`:''}`}
 function filterPeople(){
  const C=[...app.querySelectorAll('.pcard')];if(!C.length)return;const w=pq.toLowerCase().split(/\s+/).filter(Boolean);let n=0;
  C.forEach(c=>{const ok=(!pf||c.dataset.r===pf||c.dataset.g===pf)&&w.every(x=>c.dataset.n.includes(x));c.hidden=!ok;if(ok)n++});
@@ -238,7 +238,6 @@ function profile(id){
  const ds=pdecks(game,p).filter(d=>!sk.has(d.id)),prev=P.list[(i+P.list.length-1)%P.list.length],next=P.list[(i+1)%P.list.length];
  const owner=p.partnerOf&&P.list.find(x=>x.id===p.partnerOf);
  const rel=p.rel.map(([rid,lbl])=>[P.list.find(x=>x.id===rid),lbl]).filter(r=>r[0]);
- const src={vanguard:'Facts come from the fan-run Cardfight!! Vanguard Wiki. The pictures are official art from the anime and belong to Bushiroad.',yugioh:'Facts come from the fan-run Yu-Gi-Oh! Wiki. The pictures are official art from the anime and belong to Konami.',bakugan:'Facts come from the fan-run Bakugan Wiki. The pictures are official art from the anime and belong to Spin Master.',buddyfight:'Facts come from the fan-run Future Card Buddyfight Wiki. The pictures are official art from the anime and belong to Bushiroad.',magic:'The card used, loyalty and abilities come from Scryfall. The one-line story notes were checked against the fan-run Magic wiki. Magic: The Gathering is owned by Wizards of the Coast.'}[game]||'';
  app.innerHTML=`<div class="enter profile"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>
  <section class="phero card"><div class="pimg big">${pthumb(p)}</div><div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${pname(p)}</h1>${p.who?`<p class="pwho">${p.who}</p>`:''}${p.d?`<p class="lead">${p.d}</p>`:''}
  <div class="chips">${[MVIL.includes(p.name)?'Villain':'',p.role,p.sub,p.team].filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
@@ -251,7 +250,7 @@ function profile(id){
  ${ds.length?`<section class="card psec"><h2>${game==='magic'?'Decks that play this card':p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">${game==='magic'?'Decklists on this site that run a version of this planeswalker.':'Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.'}</p><div class="pdecks">${ds.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${d.name} &rsaquo;</button>`).join('')}</div></section>`:''}
  ${rel.length?`<section class="card psec" id="related">${['Allies','Friends','Rivals','Rivals and enemies','Villains'].map(n=>[n,rel.filter(([r,l])=>relGroup(p,r,l)===n)]).filter(x=>x[1].length).map(([n,L])=>`<div class="prelg"><h2>${n}</h2><div class="prel">${L.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${pname(r)}</b><small>${l}</small></span></a>`).join('')}</div></div>`).join('')}</section>`:''}
  <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
- ${src?`<p class="muted cr psrcnote">${src}</p>`:''}</div>`;
+ </div>`;
  document.title=p.name+' · '+g.name+' · Game Synergy'}
 /* ---- Section menu: every game's sections sit under the same few choices. A section not listed here falls under Learn, so nothing can go missing. ---- */
 const TGROUPS={
@@ -293,7 +292,7 @@ function route(){
  else if(k==='ask'){game='';tab=undefined;askPage()}
  else if(k==='quiz'){game='';tab=undefined;quizPage()}
  else if(k==='calc'){game='';tab=undefined;calcPage()}
- else if(['account','privacy','terms','settings'].includes(k.split('/')[0])){game='';tab=undefined;app.textContent='';setAccent(ALLC);dispatchEvent(new CustomEvent('gs-page',{detail:k}))}
+ else if(['account','privacy','terms','credits','settings'].includes(k.split('/')[0])){game='';tab=undefined;app.textContent='';setAccent(ALLC);dispatchEvent(new CustomEvent('gs-page',{detail:k}))}
  else{game='';tab=undefined;home()}
  setNav();scrollTo(0,0);
 }
@@ -527,8 +526,7 @@ function openDeck(id){
    b.append(art,el('span','ct-n',name),el('span','ct-c','×'+cnt));if(d.anime){const ws=epShort(meta.w);if(ws||d.eps)b.append(el('span','ct-e'+(Array.isArray(meta.w)?'':' out'),ws||'Not recorded'))}
    b.addEventListener('click',()=>openCard(name,names,{g,meta:metas,anime:d.anime,ser:d.ser}));grid.append(b);tiles.push({b,name,art})});
   sec.append(grid);box.append(sec)});
- const src={magic:'Card pictures and text from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.',yugioh:'Card pictures and text from YGOPRODeck, with pictures stored on this site. Yu-Gi-Oh! is owned by Konami.',vanguard:'Card pictures and stats from the fan-run Cardfight!! Vanguard Wiki, with pictures stored on this site. Vanguard is owned by Bushiroad.',buddyfight:'Card pictures and text from the fan-run Future Card Buddyfight Wiki, with pictures stored on this site. Future Card Buddyfight is owned by Bushiroad.'}[g];
- box.append(el('p','muted cr',(d.note?d.note+' ':'')+src));
+ if(d.note)box.append(el('p','muted cr',d.note));
  /* ---- Test hand: shuffle the main deck, draw an opening hand, mulligan, draw turn by turn ---- */
  const HS={magic:7,yugioh:5,vanguard:5,buddyfight:6}[g]||7;
  const pool=[];d.groups.filter(x=>!SIDE.includes(x[0])).forEach(([gn,list])=>list.forEach(([cnt,name,meta])=>{for(let i=0;i<cnt;i++)pool.push({name,gn})}));

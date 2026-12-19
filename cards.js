@@ -5,7 +5,6 @@ const getJson=(store,g,dir)=>store[g]||(store[g]=fetch(iv(`${dir}/${g}.json`)).t
 const cardText=g=>getJson(CTX,g,'cards');
 const UNOT={Number:'Play it on the same color or the same number. It scores its number when someone else goes out.',Skip:'The next player loses their turn. Worth 20 points.',Reverse:'Play goes the other way. With two players it works like a Skip. Worth 20 points.','Draw Two':'The next player draws 2 cards and loses their turn. Worth 20 points.',Wild:'Play it on anything, then name the next color. Worth 50 points.','Wild Draw Four':'Name the next color. The next player draws 4 and loses their turn. Only allowed when you have no card of the color in play. Worth 50 points.'};
 const unoInfo=n=>{if(n.startsWith('Wild'))return[['Wild card','50 points'],UNOT[n],''];const[c,...k]=n.split(' '),v=k.join(' '),num=/^\d$/.test(v);return[[c,num?'Number card':'Action card',num?(v==='1'?'1 point':v+' points'):'20 points'],UNOT[num?'Number':v],'']};
-const CSRC={vanguard:'Text from the fan-run Cardfight!! Vanguard Wiki. Vanguard is owned by Bushiroad.',yugioh:'Text from YGOPRODeck and the fan-run Yu-Gi-Oh! Wiki. Yu-Gi-Oh! is owned by Konami.',magic:'Picture and text from Scryfall. Magic: The Gathering is owned by Wizards of the Coast.',buddyfight:'Text from the fan-run Future Card Buddyfight Wiki. Buddyfight is owned by Bushiroad.',bakugan:'Text from the fan-run Bakugan Wiki. Bakugan is owned by Spin Master.',uno:'Drawn for this site, with the rules in our own words. UNO is owned by Mattel.'};
 function openCard(name,list,opt){
  const g=(opt&&opt.g)||game,L=(list&&list.length?list:[name]).filter((x,i,a)=>a.indexOf(x)===i);let i=Math.max(0,L.indexOf(name));
  const{box}=openOverlay();box.classList.add('cardv');box.setAttribute('aria-label','Card');
@@ -34,14 +33,14 @@ function openCard(name,list,opt){
    if(c[1]){txt.append(ruleText(c[1],g));const wl=wordList(g,c[1]);if(wl)txt.append(wl)}else txt.append(el('p','muted','No ability. It is all about its stats.'));
    if(c[2]){txt.append(el('h3',null,'Flavor text'),el('p','cv-flavor',c[2]))}
    if(x.an)txt.append(el('p','muted','This card was only in the anime or manga, so there is no real card to buy.'));
-   txt.append(el('p','muted cr',CSRC[g]||''))
+   
   }).catch(()=>{if(L[i]===cur)txt.append(el('p','muted','The card text could not load. You may be offline.'))})}
  show()}
 
 /* ---- The real decks from the show ---- */
 // Vanguard only: the four cards you ride in order, grade 0 up to grade 3. No other game here has a ride deck.
 const rideOf=(g,d)=>g!=='vanguard'?null:d.anime?d.ride:typeof DRIDE!=='undefined'&&DRIDE[d.id]?[...DRIDE[d.id],2]:null;
-const RIDEN=['We picked one card per grade from this deck. In the show, the ride changes from fight to fight.','This is the ride deck the fan wiki lists.','Ride these in order: start on grade 0 and go up one grade each turn.'];
+const RIDEN=['We picked one card per grade from this deck. In the show, the ride changes from fight to fight.','This is the ride deck from the show.','Ride these in order: start on grade 0 and go up one grade each turn.'];
 function rideStrip(line){
  const c=line.slice(0,4),w=el('section','ride');w.append(el('h3',null,'Ride line'));const o=el('ol','ride-l');
  c.forEach((n,i)=>{if(!n)return;const li=el('li'),b=el('button','ride-c');b.type='button';b.setAttribute('aria-label','Grade '+i+': '+n+'. Open the card');
@@ -55,7 +54,7 @@ function adeckFor(id,season){
  L.forEach((d,i)=>{const h=d[0].split(' · ')[0],k=sKey(season);
   if(game==='vanguard'?h===season||(season==='G era'&&/^(G |Z$|Stride)/.test(h))||(season==='Later'&&/^(NEXT|Movie)/.test(h)):k.length>3&&sKey(d[0]).includes(k))out.push(i)});
  return out}
-const ADNOTE='These are the exact cards the fan wikis saw each character play. The show never reveals a whole deck, so some lists are short and some are over the usual size.';
+const ADNOTE='These are the exact cards each character played. The show never reveals a whole deck, so some lists are short and some are over the usual size.';
 async function openAdeck(ref){
  const[id,j]=ref.split(':'),i=+j,g=game,p=PEOPLE[g].list.find(x=>x.id===id),d=ADK[g][id][i];
  try{

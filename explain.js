@@ -102,6 +102,6 @@ const epRuns=L=>{const o=[];L.forEach(n=>{const l=o[o.length-1];if(l&&n===l[1]+1
 const epShort=w=>{if(!w)return'';if(typeof w==='string')return'Out '+MON[+w.slice(5)-1]+' '+w.slice(0,4);const r=epRuns(w),c=r.slice(0,2);return'Ep '+c.join(', ')+(r.length>2?'\u00a0+':'')};
 function epBox(w,ser,g){
  const e=el('div','cv-ep');
- if(Array.isArray(w))e.append(el('b',null,(w.length>1?'Episodes ':'Episode ')+epRuns(w).join(', ')),el('span',null,(SERN[ser]?SERN[ser]+(/!$/.test(SERN[ser])?' ':'. '):'')+'Where the fan wiki shows this card in this deck. There may be more.'));
- else e.append(el('b',null,w?'Came out in '+MON[+w.slice(5)-1]+' '+w.slice(0,4):'Episode not recorded'),el('span',null,''+(g==='yugioh'&&!ser?'This deck has no episode pages on the wiki, for example because it is from a movie.':'The wiki lists it in this deck, but no episode page for this part of the story shows it.')+''+(w?' The release month gives you a rough idea.':'')));
+ if(Array.isArray(w))e.append(el('b',null,(w.length>1?'Episodes ':'Episode ')+epRuns(w).join(', ')),el('span',null,(SERN[ser]?SERN[ser]+(/!$/.test(SERN[ser])?' ':'. '):'')+'There may be more.'));
+ else e.append(el('b',null,w?'Came out in '+MON[+w.slice(5)-1]+' '+w.slice(0,4):'Episode not recorded'),el('span',null,''+(g==='yugioh'&&!ser?'No episode is listed for this deck, for example because it is from a movie.':'It belongs to this deck, but we don\'t know which episode shows it.')+''+(w?' The release month gives you a rough idea.':'')));
  return e}
