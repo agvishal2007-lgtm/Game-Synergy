@@ -183,3 +183,67 @@ for(const [id,name,world,d,by] of [["b-sky-ninja-yamigarasu", "Sky Ninja, Yamiga
  L.push({about:[],animeIntro:'',deckType:'',decks:[],partner:[],rel:[],seasons:null,team:'',id,name,d,role:'Buddy',sub:world?world+' buddy':'Buddy',
   who:'Buddy of '+by.map(o=>L.find(p=>p.id===o).name).join(' and '),partnerOf:by[0],
   x:{p:[name,'#f97316','flame'],img:iv(BIMG[name]?'images/char/'+BIMG[name]+'.webp':'images/bf/'+slug+'.webp')}})}
+
+// Links added to both pages: [id, other id, what the other is to them, what they are to the other].
+// A third and fourth entry give each side its own wording; without them both pages say Rival.
+const PREL={buddyfight:[
+ ['drum','azi'],
+ ['drum','abygale'],
+ ['drum','b-martial-arts-dragon-emperor-duel-sieger'],
+ ['bal','azi'],
+ ['bal','abygale','Rival, once his teammate','Rival, once took him in'],
+ ['zanya','genma'],
+ ['genma','kemura'],
+ ['cross-astrologia','agito'],
+ ['cross-astrologia','garga'],
+ ['b-count-dawn','commander-i']
+],vanguard:[
+ ['naoki','shingo'],
+ ['ren','kai'],
+ ['kourin','rekka'],
+ ['masanori','zakusa'],
+ ['hiroki','taiyou']
+],yugioh:[
+ ['joey','weevil'],
+ ['joey','mako'],
+ ['weevil','yugi'],
+ ['kite','astral'],
+ ['shark','quattro'],
+ ['bronk','yuma'],
+ ['nelson','yuma'],
+ ['nistro','yuma'],
+ ['mina','carly'],
+ ['bohman','yusaku'],
+ ['varis','yusaku'],
+ ['devack','yusei'],
+ ['primo','yusei'],
+ ['atem','seto'],
+ ['shay','kite'],
+ ['zuzu','julia'],
+ ['duke','solomon']
+],bakugan:[
+ ['dan','masquerade'],
+ ['dan','spectra'],
+ ['dan','barodius'],
+ ['dan','sid'],
+ ['dan-kouzo','magnus'],
+ ['shun','airzel'],
+ ['marucho','klaus'],
+ ['runo','julio'],
+ ['ace','mylene'],
+ ['fabia','kazarina'],
+ ['kazarina','gill'],
+ ['anubias','sellon'],
+ ['drago','helios']
+]};
+// Every buddy page links back to its fighters, and the fighters link to it.
+(function(){
+ const L=PEOPLE.buddyfight.list,byId=Object.fromEntries(L.map(p=>[p.id,p]));
+ const link=(a,b,l)=>{const p=byId[a];if(!p||!byId[b])return;p.rel=(p.rel||[]).slice();if(!p.rel.some(r=>r[0]===b))p.rel.push([b,l])};
+ for(const b of L)if(b.role==='Buddy'||b.partnerOf)for(const o of L)if(o!==b&&o.role!=='Buddy'&&((o.partner||[]).includes(b.name)||b.partnerOf===o.id)){link(b.id,o.id,'Buddy');link(o.id,b.id,'Buddy')}
+})();
+for(const k in PREL)for(const [a,b,al,bl] of PREL[k])for(const [from,to,l] of [[a,b,al],[b,a,bl]]){
+ const L=PEOPLE[k].list,p=L.find(x=>x.id===from);if(!p||!L.some(x=>x.id===to))continue;
+ // A rivalry is added to whatever the link already said.
+ const old=(p.rel||[]).find(r=>r[0]===to),text=l||(old&&old[1]!=='Buddy'?(/rival/i.test(old[1])?old[1]:old[1]+' · rival'):'Rival');
+ p.rel=(p.rel||[]).filter(r=>r[0]!==to);p.rel.push([to,text])}
