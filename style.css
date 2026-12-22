@@ -707,3 +707,13 @@ footer .linkbtn{background:none;border:0;padding:0;min-height:0;box-shadow:none;
 .settings-nav{margin:14px 0 18px;padding:0}
 .settings-nav a,.opts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;text-align:center;white-space:normal}
 @media(max-width:700px){.settings-nav,.opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opts>:last-child:nth-child(odd){grid-column:1/-1}}
+/* Find your clan */
+.cq-box{display:grid;gap:14px;max-width:640px;margin:0 auto}.cq-box h2{margin:10px 0 14px}
+.cq-bar{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent) var(--p),var(--s3) var(--p))}
+.cq-opts{display:grid;gap:10px}
+.cq-opt{min-height:52px;padding:10px 16px;border-radius:14px;font:inherit;font-weight:700;background:var(--s3);color:var(--text);border:1px solid var(--line);cursor:pointer;text-align:left}
+.cq-opt:hover{border-color:var(--acc-t)}
+.cq-back{margin-top:14px}
+.cq-act{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.cq-act .btn{display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.cq-link{margin-top:14px}.cq-link h3{margin:0 0 4px}

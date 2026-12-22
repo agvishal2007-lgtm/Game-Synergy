@@ -131,6 +131,7 @@ function home(){
  ${favHome()}
  <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search every game, rule, deck and combo.</li><li><b>Testing a deck?</b> Open a decklist and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck on a rule?</b> Try <b>Rule Finder</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
  <h2>Rule Finder</h2><a class="card ask-card" href="#/ask"><span class="tag live">NEW</span><h3>Find the rule for a situation</h3><p class="muted">Describe what happened in your game, in your own words, and see the rules on this site that match, with a button to open each one.</p></a>
+ <h2>Find your clan</h2><a class="card ask-card" href="#/clan"><span class="tag live">NEW</span><h3>Which Vanguard clan suits you?</h3><p class="muted">Seven quick questions, then your clan, a runner-up and a deck to try.</p></a>
  <h2>Guess the Character</h2><a class="card ask-card" href="#/quiz"><span class="tag live">NEW</span><h3>Name the character from a close-up</h3><p class="muted">A quick picture quiz with characters from every game. Three levels, a timer and a best score.</p></a>
  <h2>Battle calculator</h2><a class="card ask-card" href="#/calc"><span class="tag live">NEW</span><h3>Who wins this fight?</h3><p class="muted">Type in power, ATK, G-Power or cards left, and see who wins and by how much. Works for every game, including Uno scoring.</p></a></div>`;
  document.title='Game Synergy';greet();
@@ -290,7 +291,7 @@ function page(anim,focusKey){
  const g=GAMES[game],t=g.tabs[tab];
  setAccent(g.color);const[sec,cnt]=stats(game);
  app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${menu()}
- ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+sectioned(tab,t,TL.includes(tab))}</div>`;
+ ${game==='vanguard'&&(tab==='Clans'||tab==='Nations')?'<a class="card ask-card cq-link" href="#/clan"><h3>Not sure which to pick?</h3><p class="muted">Take the quiz and find your clan ›</p></a>':''}${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+sectioned(tab,t,TL.includes(tab))}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';
@@ -304,6 +305,7 @@ function route(){
  else if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||(prev!==k&&prefs().fresh)||!keys.includes(tab))tab=keys[0];if(pendingTab&&keys.includes(pendingTab))tab=pendingTab;pendingTab=null;page(true)}
  else if(k==='ask'){game='';tab=undefined;askPage()}
  else if(k==='quiz'){game='';tab=undefined;quizPage()}
+ else if(k==='clan'){game='vanguard';tab=undefined;clanPage()}
  else if(k==='calc'){game='';tab=undefined;calcPage()}
  else if(['account','privacy','terms','credits','settings'].includes(k.split('/')[0])){game='';tab=undefined;app.textContent='';setAccent(ALLC);dispatchEvent(new CustomEvent('gs-page',{detail:k}))}
  else{game='';tab=undefined;home()}
@@ -372,7 +374,7 @@ function searchIndex(){
    if(v==='people'&&typeof PEOPLE!=='undefined'&&PEOPLE[k]){const P=PEOPLE[k];for(const c of [...P.intro,...P.notes])out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' '))});
     for(const p of P.list)out.push({href:'#/'+k+'/c/'+p.id,k,title:p.name,where:(g.short||g.name)+' \u203a '+tn+' \u203a Profile',text:strip([p.nick,p.who,p.d,p.sub,p.team,p.partner.join(' '),p.about.join(' '),p.animeIntro,(p.seasons||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' ')].join(' '))})}
    if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' ')+' '+(c.s||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' '))})}}
- for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],['#/calc','Battle calculator','Who wins a fight: power, ATK, G-Power and Uno scoring'],['#/ask','Rule Finder','Describe a situation and find the rule'],['#/quiz',"Guess the Character",'Picture quiz: name the character from a close-up or a blur'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
+ for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],['#/clan','Find your clan','Vanguard quiz: which clan suits how you play'],['#/calc','Battle calculator','Who wins a fight: power, ATK, G-Power and Uno scoring'],['#/ask','Rule Finder','Describe a situation and find the rule'],['#/quiz',"Guess the Character",'Picture quiz: name the character from a close-up or a blur'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
  return SIDX=out}
 function runSearch(q){
  const w=q.toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return[];
