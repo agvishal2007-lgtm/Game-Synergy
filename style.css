@@ -822,3 +822,4 @@ a.ptile:hover{border-color:var(--accent)}
 .vbar.vdrop .pick.many.open .pick-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}
 }
 @media(max-width:759px){.vbar.vdrop .pick.many.open .pick-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;max-height:65vh}}
+.psec>details.fold>summary{padding:9px 0;cursor:pointer}

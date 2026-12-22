@@ -212,7 +212,7 @@ function paintCombo(){
 let ver='';
 const syncVer=()=>{ver=(prefs().ver||{})[game]||''};
 const inV=tags=>!ver||!tags||tags[0]==='*'||tags.includes(ver);
-const vtag=x=>VERS[game].cards[x.t]||VERS[game].def;
+const vtag=x=>(x.x&&x.x.vk)||VERS[game].cards[x.t]||VERS[game].def;
 const vdeck=id=>!ver||inV(VERS[game].decks[id]);
 /* One tab's cards for the picked version: tagged cards from other versions go, and so does a heading left with nothing under it. */
 function vcards(l,tn){
@@ -225,13 +225,13 @@ function vcards(l,tn){
 const vtabs=k=>{const T=GAMES[k].tabs,all=Object.keys(T);return k===game&&ver&&VERS[k].hideEmpty?all.filter(t=>(t!==VERS[k].dup||ver===VERS[k].def[0])&&(!Array.isArray(T[t])||(t==='Decks'&&showDecks())||vcards(T[t],t).some(x=>x.g!=='Source'))):all};
 const vgone=(tn,l)=>ver&&!VERS[game].mixed.includes(tn)&&!(tn==='Decks'&&showDecks())&&l.some(x=>VERS[game].cards[x.t])&&!l.some(x=>VERS[game].cards[x.t]&&inV(VERS[game].cards[x.t]));
 /* The version a series belongs to. Most games use one name for both; Vanguard groups several series into one version. */
-const sver=(n,id)=>{const V=VERS[game]||{};return V.eras?(n==='Later'&&V.later[id])||Object.keys(V.eras).find(k=>V.eras[k].includes(n))||'':n};
+const sver=(n,id)=>{const V=VERS[game]||{};if(V.home&&id)return (PGEN[game].list.find(x=>x.g.some(g=>g[1].includes(id)))||{}).n||'';return V.eras?(n==='Later'&&V.later[id])||Object.keys(V.eras).find(k=>V.eras[k].includes(n))||'':n};
 const pgens=p=>[...new Set(PGEN[game].list.filter(x=>x.g.some(g=>g[1].includes(p.id))).map(x=>sver(x.n)))];
 /* A character's buddies in the picked version. One with no season on record is always kept. */
 const vbuds=p=>{const B=game==='buddyfight'&&BUDS[p.name];if(!ver||!B||!Object.keys(B).length)return p.partner;return p.partner.filter(n=>(B[ver]||[]).includes(n))};
 const inVer=p=>{if(!ver||pgens(p).includes(ver))return true;if(VERS[game].eras)return ((ADK[game]||{})[p.id]||[]).some((_,i)=>adver(p.id,i)===ver);const o=game==='buddyfight'&&PEOPLE[game].list.filter(q=>q.partner.some(n=>budPage(n)===p));return !!o&&o.some(q=>pgens(q).includes(ver)&&vbuds(q).some(n=>budPage(n)===p))};
 /* The version a deck from the show belongs to: its own label, then versions.js, then the only version its owner is in. */
-function adver(id,i){if(VERS[game].eras)return VERS[game].adecks[id+':'+i]||VERS[game].label(ADK[game][id][i][0].split(' \u00b7 ')[0]);const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
+function adver(id,i){if(VERS[game].eras)return VERS[game].adecks[id+':'+i]||VERS[game].label(ADK[game][id][i][0].split(' \u00b7 ')[0],id);const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
 function showDecks(){
  const A=ver&&typeof ADK!=='undefined'&&ADK[game];if(!A)return '';
  const L=PEOPLE[game].list.map(p=>[p,(A[p.id]||[]).map((_,i)=>i).filter(i=>adver(p.id,i)===ver)]).filter(x=>x[1].length);
