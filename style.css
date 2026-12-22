@@ -842,3 +842,16 @@ a.ptile:hover{border-color:var(--accent)}
 button.ptile{width:100%;font:inherit;color:var(--text);text-align:left;cursor:pointer}
 button.ptile::after{content:'\203A';margin-left:auto;font-size:24px;font-weight:700;color:var(--acc-t)}
 button.ptile:hover,button.ptile:focus-visible{border-color:var(--acc-t)}
+/* Drop-downs: card pictures stay tucked away until opened. */
+.dd{border:1px solid var(--line);border-radius:12px;background:var(--s0);margin:8px 0;min-width:0}
+.dd>summary,.fold>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.dd>summary{min-height:44px;padding:8px 14px;font-weight:700}
+.dd>summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}
+.dd>summary small{margin-left:auto;font-weight:400;opacity:.75}
+.dd>summary::after{content:'\25BE';color:var(--acc-t)}
+.fold>summary{justify-content:center;min-height:44px}
+.fold>summary>h2,.fold>summary>h3{margin:0}
+.fold>summary::after{content:'\25BE';color:var(--acc-t);font-size:20px}
+.fold[open]>summary{margin-bottom:12px}
+details[open]>summary::after{transform:rotate(180deg)}
+.dd>.shots{padding:4px 12px 12px;margin:0;flex-wrap:wrap;justify-content:center}

@@ -124,8 +124,8 @@ function rideStrip(line){
   const im=el('img');im.alt='';im.src=vgImg(n);im.addEventListener('error',()=>im.remove());b.append(im,el('b',null,'Grade '+i),el('span',null,n));b.addEventListener('click',()=>openCard(n,c.filter(Boolean),{g:'vanguard'}));li.append(b);o.append(li)});
  w.append(o,el('p','muted',RIDEN[line[4]]));return w}
 const adeckBtn=(id,i,season)=>{const[full,ace,c,,,d5]=ADK[game][id][i],n=season&&full.startsWith(season+' · ')?full.slice(season.length+3):full,rl=game==='vanguard'&&ARIDE[id]&&ARIDE[id][i];
- const q=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;'),av=rl?rl.slice(0,4).map((x,g)=>x&&['Grade '+g,x]).filter(Boolean):ace?[['Ace',ace]]:[];
- return `<div class="adk-w"><button type="button" class="deck-btn adk" data-adeck="${id}:${i}"><b>${n}</b><small>${[c+' cards seen',d5?'From '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ')}</small></button>${av.length?`<div class="shots adk-cards">${av.map(([g,x])=>`<button type="button" class="adk-c" data-shot="${q(x)}" aria-label="${g}: ${q(x)}. Open the card"><small>${g}</small><span>${x}</span></button>`).join('')}</div>`:''}</div>`};
+ const av=rl?rl.slice(0,4).map((x,g)=>x&&[x,'Grade '+g]).filter(Boolean):ace?[[ace.replace(/\s*(\(Eps?\.[^)]*\)|x\d+)$/,''),'Ace']]:[];
+ return `<div class="adk-w"><button type="button" class="deck-btn adk" data-adeck="${id}:${i}"><b>${n}</b><small>${[c+' cards seen',d5?'From '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ')}</small></button>${av.length?dd(rl?'Ride cards':'Ace card',av.length,shotRow(av)):''}</div>`};
 const sKey=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/s\b/g,'').trim();
 // Some Vanguard tabs are named after the arc instead of the season number.
 const VGARC={'Asia Circuit':'Season 2','Link Joker':'Season 3','Legion Mate':'Season 4'};
