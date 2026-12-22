@@ -153,7 +153,7 @@ const PEOPLE={};
 })();
 // Who each character is to the others. Shown on their card and profile, in place of a plain "Friend" or "Rival".
 const PWHO={
- vanguard:{kai:"Aichi's rival and friend",misaki:'Team Q4',kamui:"Team Q4, Emi's admirer",naoki:"Aichi's clubmate",shingo:"Naoki's self-declared rival",tokoha:"Chrono's teammate",shion:"Chrono's teammate and rival",
+ vanguard:{kai:"Aichi's rival and friend",misaki:"Card Capital's quiet genius",kamui:"Team Q4, Emi's admirer",naoki:"Aichi's clubmate",shingo:"Naoki's self-declared rival",tokoha:"Chrono's teammate",shion:"Chrono's teammate and rival",
   ren:"Kai's old friend",kenji:'Leader of Team Caesar',takuto:'Host of the VF Circuit',emi:"Aichi's little sister",miwa:"Kai's best friend",morikawa:"Aichi's friend, once a bully",kourin:"Aichi's friend and clubmate",kumi:"Tokoha's best friend",am:"Luna's singing partner",luna:"Am's singing partner",
   tetsu:"Ren's friend",asaka:'Fiercely loyal to Ren',kyou:"Ren's teammate",'takuto-reversed':'Possessed by the Void',leon:'Leader of Team Dreadnought',ibuki:"Kai's old classmate",ryuzu:'Founder of the Vanguard Association',gaillard:'Guards the sleeping Aichi',shouma:"Shion's greatest enemy"},
  yugioh:{kaiba:"Yugi's biggest rival",joey:"Yugi's best friend",syrus:"Jaden's best friend",alexis:"Jaden's close friend",chazz:"Jaden's main rival",zane:"Syrus's big brother",aster:"Jaden's rival, later ally",jack:"Yusei's rival and foster brother",crow:"Yusei's foster brother",akiza:"Yusei's friend",

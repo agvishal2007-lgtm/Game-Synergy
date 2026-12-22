@@ -315,7 +315,7 @@ function profile(id){
  const rel=p.rel.map(([rid,lbl])=>[P.list.find(x=>x.id===rid),lbl]).filter(r=>r[0]);
  app.innerHTML=`<div class="enter profile"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>
  <section class="phero card"><div class="pimg big">${pthumb(p)}</div><div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${pname(p)}</h1>${p.who?`<p class="pwho">${p.who}</p>`:''}${p.d?`<p class="lead">${p.d}</p>`:''}
- <div class="chips">${[MVIL.includes(p.name)?'Villain':'',p.role,p.sub,p.team].filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+ <div class="chips">${[MVIL.includes(p.name)?'Villain':'',p.role,p.sub,p.team].filter((c,i,a)=>c&&a.indexOf(c)===i).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
  <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
  ${p.partner.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&p.partner.length>1?'Buddies':PARTNER[game]}</h2>${owner?`<p>Buddy of <a href="#/${game}/c/${owner.id}">${owner.name}</a>.</p>`:''}${p.partner.length&&BUDS[p.name]?buds(p.partner.map(n=>[n,Object.keys(BUDS[p.name]).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?`<ul class="plist">${p.partner.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${aboutHTML(game,p)}
