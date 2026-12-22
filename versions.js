@@ -8,7 +8,7 @@ const VERS={
   cards:{
    'Hero World':['Hundred','Triple D','X','Ace'],'Star Dragon World':['Hundred','Triple D','X','Ace'],'Lost World':['Ace'],'Collaboration Worlds':['Ace'],
    'Gargantua Punisher':['Ace'],'Armorknights':['Season 1'],'Ninja Secret Swords':['Season 1'],'Purgatory Knights':['Season 1'],'Dance! Asmodai':['Season 1'],'Adventure Continent, Gunvellz':['Hundred'],'Magma and Freeza Horus':['Ace'],
-   'Dragon World matchups':['Ace'],'Danger World matchups':['Season 1'],'Katana World matchups':['Season 1'],'Darkness Dragon World matchups':['Season 1'],'Magic World matchups':['Season 1'],'Hero World matchups':['Hundred'],
+   'Dragon World matchups':['Ace'],'Danger World matchups':['Season 1'],'Katana World matchups':['Season 1'],'Darkness Dragon World matchups':['Season 1'],'Magic World matchups':['Season 1'],'Hero World matchups':['Hundred'],'Legend World matchups':['Ace'],'Sun Dragon matchups':['Triple D'],'Thunder Empire matchups':['X'],'Blessing of the Sun gauge':['Triple D'],'Bal Grand Strike!':['Triple D'],'Thunder Sword X Tempest Blade!':['X'],'Batzz clears a monster':['X'],
    'The manga (November 2013)':['Season 1'],'The anime and the card game (January 2014)':['Season 1'],'Early boosters':['Season 1'],'Cardfight!! Vanguard cameo':['Season 1'],
    'Hundred (2015)':['Hundred'],'Triple D and X (2016 to 2018)':['Triple D','X'],'Ace (2018 to 2019)':['Ace'],'The end of the game (2020)':['Ace'],
    'Cards that become real':['Season 1'],'Yamigedo and the Omni Lords':['Hundred'],'Gao meets Tasuku':['Season 1'],'The ABC Cup':['Season 1'],'Drum takes a new role':['Triple D'],'A new generation':['Ace'],
