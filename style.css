@@ -729,3 +729,10 @@ footer .linkbtn{background:none;border:0;padding:0;min-height:0;box-shadow:none;
 #greet~p{font-size:clamp(19px,3vw,23px);font-weight:600;color:#7dd3fc;max-width:34ch;margin-inline:auto;text-wrap:balance}
 html[data-theme=light] .tagline{color:#9a5b00}
 html[data-theme=light] #greet~p{color:#0b63a8}
+/* Breathing room between the logo and "Pick your game" on home */
+.hero:has(#greet){padding:34px 0 30px}
+.hero .greet{margin-bottom:30px}
+.hero:has(#greet) h1{margin:0 0 26px}
+.hero #greet~p{margin-block:0;line-height:1.6}
+.hero:has(#greet)+h2{margin-top:36px}
+body:has(#greet) .tagline{margin-top:18px}
