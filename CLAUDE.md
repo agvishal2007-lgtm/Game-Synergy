@@ -5,7 +5,7 @@
 - Don't paste long files or command output; summarize.
 - Run build/tests once per batch of changes, then check the affected flow once.
 - When the session gets long, tell me and give a copy-ready handoff (done, in progress, open errors, next step, model/effort).
-- Commit or push only when I ask.
+- Commit and push finished, checked work without asking (changed Dec 22, 2026 by King V).
 - Default to small checks: screenshot only the pages you changed, at one size, and run only the related tests.
 - Still catch mistakes: if a change touches shared styles or code used by many pages, also check other pages it could affect (including log-in, Planner and a phone size).
 - Before anything is published, run the full test set once. Say what you did not check.
