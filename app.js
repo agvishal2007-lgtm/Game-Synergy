@@ -223,15 +223,17 @@ function vcards(l,tn){
   .map(x=>x.x&&x.x.sec?{...x,x:{...x.x,sec:x.x.sec.filter(s=>!s[4].length||s[4].some(id=>inV(T[world(id)]))).map(s=>[...s.slice(0,4),s[4].filter(vdeck),...s.slice(5)])}}:x)}
 /* The sections to list in the menu: a game can hide the ones with nothing for the picked version. */
 const vtabs=k=>{const T=GAMES[k].tabs,all=Object.keys(T);return k===game&&ver&&VERS[k].hideEmpty?all.filter(t=>(t!==VERS[k].dup||ver===VERS[k].def[0])&&(!Array.isArray(T[t])||(t==='Decks'&&showDecks())||vcards(T[t],t).some(x=>x.g!=='Source'))):all};
-const vgone=(tn,l)=>ver&&!VERS[game].mixed.includes(tn)&&!(tn==='Decks'&&showDecks())&&l.some(x=>VERS[game].cards[x.t])&&!l.some(x=>VERS[game].cards[x.t]&&inV(VERS[game].cards[x.t]));
+const vgone=(tn,l)=>ver&&!(((VERS[game].extra||{})[ver]||{})[tn]||[]).length&&!VERS[game].mixed.includes(tn)&&!(tn==='Decks'&&showDecks())&&l.some(x=>VERS[game].cards[x.t])&&!l.some(x=>VERS[game].cards[x.t]&&inV(VERS[game].cards[x.t]));
 /* The version a series belongs to. Most games use one name for both; Vanguard groups several series into one version. */
 const sver=(n,id)=>{const V=VERS[game]||{};if(V.home&&id)return (PGEN[game].list.find(x=>x.g.some(g=>g[1].includes(id)))||{}).n||'';return V.eras?(n==='Later'&&V.later[id])||Object.keys(V.eras).find(k=>V.eras[k].includes(n))||'':n};
 const pgens=p=>[...new Set(PGEN[game].list.filter(x=>x.g.some(g=>g[1].includes(p.id))).map(x=>sver(x.n)))];
 /* A character's buddies in the picked version. One with no season on record is always kept. */
 const vbuds=p=>{const B=game==='buddyfight'&&BUDS[p.name];if(!ver||!B||!Object.keys(B).length)return p.partner;return p.partner.filter(n=>(B[ver]||[]).includes(n))};
-const inVer=p=>{if(!ver||pgens(p).includes(ver))return true;if(VERS[game].eras)return ((ADK[game]||{})[p.id]||[]).some((_,i)=>adver(p.id,i)===ver);const o=game==='buddyfight'&&PEOPLE[game].list.filter(q=>q.partner.some(n=>budPage(n)===p));return !!o&&o.some(q=>pgens(q).includes(ver)&&vbuds(q).some(n=>budPage(n)===p))};
+const inVer=p=>{if(!ver||pgens(p).includes(ver))return true;if((p.seasons||[]).some(s=>((VERS[game].span||{})[s.n]||(VERS[game].span?[sver(s.n)]:[])).includes(ver)))return true;if(VERS[game].eras)return ((ADK[game]||{})[p.id]||[]).some((_,i)=>adver(p.id,i)===ver);const o=game==='buddyfight'&&PEOPLE[game].list.filter(q=>q.partner.some(n=>budPage(n)===p));return !!o&&o.some(q=>pgens(q).includes(ver)&&vbuds(q).some(n=>budPage(n)===p))};
 /* The version a deck from the show belongs to: its own label, then versions.js, then the only version its owner is in. */
 function adver(id,i){if(VERS[game].eras)return VERS[game].adecks[id+':'+i]||VERS[game].label(ADK[game][id][i][0].split(' \u00b7 ')[0],id);const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
+/* A character's Bakugan in the picked series. A group whose label names no series is always kept. */
+const bkOf=id=>(ABK[id]||[]).filter(([n])=>!ver||!sver(n)||sver(n)===ver);
 function showDecks(){
  const A=ver&&typeof ADK!=='undefined'&&ADK[game];if(!A)return '';
  const L=PEOPLE[game].list.map(p=>[p,(A[p.id]||[]).map((_,i)=>i).filter(i=>adver(p.id,i)===ver)]).filter(x=>x[1].length);
@@ -388,8 +390,8 @@ function profile(id){
  setAccent(g.color);syncVer();
  /* A character who is not in the picked version keeps their full page, with a note saying so. */
  const picked=ver,here=inVer(p);if(!here)ver='';
- const vnote=!picked?'':`<div class="vnote" role="status"><span>${here?`Showing <b>${picked}</b> only.${VERS[game].eras&&!((ADK[game]||{})[p.id]||[]).some((_,i)=>adver(p.id,i)===picked)?' None of their decks from it are on this site yet.':''}`:`<b>${p.name}</b> is not in ${picked}, so this page shows everything.`}</span><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
- const SS=p.seasons&&ver?p.seasons.filter(s=>sver(s.n,p.id)===ver):p.seasons,VL=picked&&here?P.list.filter(inVer):P.list,vi=VL.indexOf(p),PB=vbuds(p);
+ const vnote=!picked?'':`<div class="vnote" role="status"><span>${here?`Showing <b>${picked}</b> only.${VERS[game].eras&&ADK[game]&&!((ADK[game]||{})[p.id]||[]).some((_,i)=>adver(p.id,i)===picked)?' None of their decks from it are on this site yet.':''}`:`<b>${p.name}</b> is not in ${picked}, so this page shows everything.`}</span><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
+ const SS=p.seasons&&ver?p.seasons.filter(s=>((VERS[game].span||{})[s.n]||[sver(s.n,p.id)]).includes(ver)):p.seasons,VL=picked&&here?P.list.filter(inVer):P.list,vi=VL.indexOf(p),PB=vbuds(p);
  const cid=charId(p.name),sk=new Set((SS||[]).filter(s=>!cid||!adeckFor(cid,s.n).length).flatMap(s=>sdecks(s)).map(d=>d.id));
  const ds=pdecks(game,p).filter(d=>!sk.has(d.id)&&vdeck(d.id)),prev=VL[(vi+VL.length-1)%VL.length],next=VL[(vi+1)%VL.length];
  const owner=p.partnerOf&&P.list.find(x=>x.id===p.partnerOf);
@@ -402,7 +404,7 @@ function profile(id){
  ${aboutHTML(game,p)}
  ${SS&&SS.length?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Decks through the series'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?SS.map(s=>({...s,b:BUDS[p.name][s.n]})):SS,charId(p.name))}</section>`:''}
  ${(h=>h?`<section class="card psec"><p class="muted">${ADNOTE}</p>${h}</section>`:'')(charId(p.name)?adeckRest(p.id,SS,ver&&VERS[game]?i=>adver(p.id,i)===ver:null):'')}
- ${game==='bakugan'&&ABK[p.id]?`<section class="card psec"><h2>All their Bakugan</h2>${ABK[p.id].map(([n,L])=>`<h3 class="adh">${n}</h3><ul class="bkl">${L.map(y=>`<li>${y}</li>`).join('')}</ul>`).join('')}</section>`:''}
+ ${game==='bakugan'&&bkOf(p.id).length?`<section class="card psec"><h2>All their Bakugan</h2>${bkOf(p.id).map(([n,L])=>`${n?`<h3 class="adh">${n}</h3>`:""}<ul class="bkl">${L.map(y=>`<li>${y}</li>`).join('')}</ul>`).join('')}</section>`:''}
  ${ds.length?`<section class="card psec"><h2>${game==='magic'?'Decks that play this card':p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">${game==='magic'?'Decklists on this site that run a version of this planeswalker.':'Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.'}</p><div class="pdecks">${ds.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${d.name} &rsaquo;</button>`).join('')}</div></section>`:''}
  ${rel.length?`<section class="card psec" id="related">${['Allies','Friends','Rivals','Rivals and enemies','Villains'].map(n=>[n,rel.filter(([r,l])=>relGroup(p,r,l)===n)]).filter(x=>x[1].length).map(([n,L])=>`<div class="prelg"><h2>${n}</h2><div class="prel">${L.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${pname(r)}</b><small>${l}</small></span></a>`).join('')}</div></div>`).join('')}</section>`:''}
  <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
@@ -435,7 +437,7 @@ function page(anim,focusKey){
  /* Search or a quiz sent you to a card from another version: go back to all versions so it can be seen. */
  if(ver&&pendingCard&&Array.isArray(t)&&t.some(c=>strip(c.t)===pendingCard)&&!vcards(t,tab).some(c=>strip(c.t)===pendingCard)){const all={...prefs().ver};delete all[game];GS_PREFS.set({ver:all});ver=''}
  setAccent(g.color);let[sec,cnt]=stats(game);if(ver){sec=vtabs(game).length;cnt=Object.entries(g.tabs).reduce((n,[tn,v])=>n+(Array.isArray(v)?vcards(v,tn).length:v==='people'?PEOPLE[game].list.filter(inVer).length:0),0)}
- app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${verBar()}${Object.entries(FQ).filter(([k,q])=>q.game===game).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
+ app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${verBar()}${Object.entries(FQ).filter(([k,q])=>q.game===game&&!(ver&&(VERS[game].noquiz||[]).includes(ver))).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
  ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+(vgone(tab,t)?verNone(tab):'')+sectioned(tab,vcards(t,tab),TL.includes(tab))+(tab==='Decks'?showDecks():'')}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();

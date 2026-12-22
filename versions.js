@@ -128,3 +128,49 @@ const VERS={
  const list=[[Y,'2000 to 2004'],[X,'2004 to 2008'],[F,'2008 to 2011'],[E,'2011 to 2014'],[A,'2014 to 2017'],[V,'2017 to 2019']];
  VERS.yugioh={ask:'Which Yu-Gi-Oh! series are you into?',hideEmpty:1,home:1,mixed:['Lore','Card types'],list,eras:Object.fromEntries(list.map(([k])=>[k,[k]])),later:{},
   label:(h,id)=>/\bGX$/.test(h)?X:sver('',id),cards,decks,adecks:{}}}
+
+/* Bakugan: the first four series share one toy game (old4); Battle Planet is a different game, so it brings its own lessons and rules.
+   Its rules were read on the fan-run Bakugan Wiki's "Trading Card Game/How to Play" page on Dec 22, 2026. span: a season tab that covers several series. */
+{const B='Battle Brawlers',N='New Vestroia',G='Gundalian Invaders',M='Mechtanium Surge',P='Battle Planet',old4=[B,N,G,M],cards={},T=GAMES.bakugan.tabs,put=(v,...t)=>t.forEach(x=>cards[x]=v);
+ for(const t of ['Learn','Rules','Board','Attributes','Gate Cards','Ability Cards','Strategy','Combos','Top Deck','Lore'])T[t].forEach(x=>cards[x.t]=old4);
+ put([N,G,M],'Bakugan Traps');put([G,M],'Battle Gear','How many you can bring');
+ put([B],'Series 1 (2006)','Series 2 (2008)','BakuPearl and BakuClear (November 2008)','Naga takes the Silent Core','Six worlds become one');
+ put([N],'New Vestroia');put([G],'Gundalian Invaders (2010)');put([M],'Mechtanium Surge (2011)');put([P],'Battle Planet (2019)','Battle Planet (2019 to 2023)');
+ put(old4,'The Dextra','Original (2007 to 2012)');put([],'Bakugan (2023)');
+ const src=()=>c('Where this comes from','These rules were read on the fan-run Bakugan Wiki on Dec 22, 2026. It is a fan wiki, so check the rulebook in your set if something looks different.',['<a href="https://bakugan.wiki/wiki/Trading_Card_Game/How_to_Play" target="_blank" rel="noopener">How to Play on the Bakugan Wiki</a>'],'Source');
+ const vids=(T.Learn.find(x=>x.t==='Which set to buy').x||{}).v;
+ const fac=(n,el,d,l)=>{const o=T.Attributes.find(x=>x.t===n);return c(n,d,l,el,o?{...o.x}:{sym:'crown'})};
+ const extra={[P]:{
+  Learn:[HD('Start here','Six lessons, in order. Battle Planet is its own game: its cards and rules do not mix with the first four series.'),
+   LS(1,'How to win','Make your rival run out of cards.',['When you lose a brawl, you take Damage: you flip that many cards from your deck into your used pile.','If you must take Damage and your deck is empty, you lose the game.']),
+   LS(2,'What you need to play','A deck, three Bakugan and six BakuCores.',['<b>Deck:</b> 40 cards, with up to 3 copies of a card.','<b>Bakugan:</b> 3 different ones, each with its Character Card.','<b>BakuCores:</b> 6 small tiles. Their symbols must match the ones on your Character Cards.','Every card in your deck must share a Faction with one of your Bakugan.']),
+   LS(3,'Energy','Cards from your hand pay for your other cards.',['At the start of each turn you draw a card. Then you may put one card from your hand face down as Energy.','Upright Energy is charged. Turn it sideways to pay for a card.','It all charges again at the end of the turn.']),
+   LS(4,'How to roll','Both players pick a Bakugan and roll it at the BakuCores.',['Stay at least two card lengths away. Roll it: no bouncing or dropping.','If nobody opens, both roll again.','If only one Bakugan opens and nobody rerolls, it wins the brawl.']),
+   LS(5,'How a brawl works','The highest B-Power wins.',['Take turns paying Energy to play cards from your hand.','When both players are done, the higher B-Power wins.','The loser takes the winner\u2019s total Damage.','<b>Example:</b> the winner\u2019s Bakugan has 3 Damage and a card adds 2. The loser flips 5 cards.']),
+   LS(6,'Watch it played','These official videos teach the game from start to finish.',['A starter deck is the easiest way in, because it has everything you need.'],{v:vids})],
+  Rules:[
+   c('Battle Planet setup','Lay out the tiles, then draw five cards.',['Make space for your deck, used pile, Energy, Bakugan and Character Cards, away from the rolling area.','Choose who goes first, such as with a coin toss.','Take turns placing BakuCores in the middle, called the Hide Matrix. Each one must touch a tile already there.','Each player draws 5 cards.']),
+   c('A turn has four phases','Start, Roll, Brawl and End. Both players play in each one.',['<b>Start:</b> draw a card, and add one Energy if you like.','<b>Roll:</b> each player rolls one unopened Bakugan.','<b>Brawl:</b> play cards and compare B-Power.','<b>End:</b> play any last cards, then charge all your Energy. Changes to B-Power and Damage wear off.']),
+   c('Which Bakugan can roll','Only a closed one.',['A Bakugan that wins a brawl stays open and can\u2019t be rolled until it is closed again, which is called Retract.','The loser\u2019s Bakugan closes and can roll next turn.']),
+   c('Ties','Both players flip the top card of their deck.',['The card with the higher Energy cost wins the brawl.']),
+   c('Taking Damage','Flip cards from your deck into your used pile.',['Add up the winner\u2019s Damage from its Bakugan, cards and BakuCores.','Only a Flip Card can stop it, and you need enough charged Energy to play it.','No other cards can be played while you take Damage.']),
+   c('An empty deck','Having no cards left does not lose the game by itself.',['If you can\u2019t draw, keep playing.','You lose when you take Damage with no cards in your deck.']),
+   src()],
+  Attributes:[
+   fac('Pyrus','Fire','Fire. In this series, attributes are called Factions.',['<b>Famous partner:</b> Drago with Dan Kouzo.']),
+   fac('Aquos','Water','Water.',['<b>Famous partner:</b> Hydorous with Shun Kazami.']),
+   fac('Ventus','Nature','Nature. It was Wind in the first four series.',['<b>Famous partner:</b> Trox with Wynton Styles.']),
+   fac('Haos','Light','Light.',['<b>Famous partner:</b> Pegatrix with Lia Venegas.']),
+   fac('Darkus','Darkness','Darkness.',['<b>Famous partner:</b> Nillious with Magnus Black.']),
+   c('Aurelus','The golden Faction. It is new here and takes the place of Subterra.',['<b>Famous partner:</b> Pharol with Ajit.','<b>Also Aurelus:</b> Tiko.'],'Creation',{...T.Attributes.find(x=>x.t==='Haos').x,ac:'#eab308'}),
+   c('Match your Factions','Your deck follows your Bakugan.',['You can mix Factions on your team of three.','Every card in your deck must match one of them, so fewer Factions means simpler choices.'])],
+  Strategy:[HD('Battle Planet tips','Our own advice, worked out from the rules.'),
+   c('Add Energy early','More Energy means bigger cards later.',['Put down a card in your first few turns, unless you need it soon.']),
+   c('Save Energy for a Flip Card','It is the only thing that stops Damage.',['If you spend all your Energy in the brawl and lose, a Flip Card can\u2019t save you.']),
+   c('Your deck is your life','Every point of Damage is one card gone.',['When your deck is thin, drawing extra cards brings you closer to losing.']),
+   c('Don\u2019t overspend when you are ahead','You only need the higher B-Power.',['Keep the rest of your hand for the next brawl, or add Damage instead.'])]}};
+ extra[P].Rules.splice(6,0,
+  c('Kinds of cards','Each one works at a different time.',['<b>Character:</b> belongs to one of your Bakugan and shows its B-Power and Damage. It is not part of your deck.','<b>Action:</b> an effect for this turn.','<b>Hero:</b> stays for the rest of the game, unless it is destroyed.','<b>Evo:</b> goes on top of its own Bakugan\u2019s Character Card and changes its numbers.','<b>Baku-Gear:</b> attaches to a Character Card to make it stronger.','<b>Flip:</b> played only when it is flipped over by Damage.','<b>Geogan:</b> stands in for your Bakugan until the end of the turn. You need the Geogan toy.']));
+ const list=[[B,'Season 1'],[N,'Season 2'],[G,'Season 3'],[M,'Season 4'],[P,'2018 onward']];
+ VERS.bakugan={ask:'Which Bakugan series are you into?',hideEmpty:1,mixed:[],list,cards,decks:{},adecks:{},later:{},label:()=>'',extra,noquiz:[P],span:{'Later seasons':[N,G,M]},
+  eras:{[B]:[B,'Season 1'],[N]:[N,'Season 2'],[G]:[G,'Season 3'],[M]:[M,'Season 4','Mechtanium Surge, Arc 1','Mechtanium Surge, Arc 2'],[P]:[P,'Armored Alliance','Geogan Rising','Evolutions','Legends','Bakugan Battle Planet/Bakugan Armored Alliance','Bakugan Geogan Rising']}}}
