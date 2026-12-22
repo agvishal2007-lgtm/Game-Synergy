@@ -222,18 +222,21 @@ function vcards(l,tn){
  return [...X,...l.filter(x=>inV(vtag(x)))].filter((x,i,a)=>!(x.x&&x.x.h)||(a[i+1]&&!(a[i+1].x&&a[i+1].x.h)))
   .map(x=>x.x&&x.x.sec?{...x,x:{...x.x,sec:x.x.sec.filter(s=>!s[4].length||s[4].some(id=>inV(T[world(id)]))).map(s=>[...s.slice(0,4),s[4].filter(vdeck),...s.slice(5)])}}:x)}
 /* The sections to list in the menu: a game can hide the ones with nothing for the picked version. */
-const vtabs=k=>{const T=GAMES[k].tabs,all=Object.keys(T);return k===game&&ver&&VERS[k].hideEmpty?all.filter(t=>(t!==VERS[k].dup||ver===VERS[k].def[0])&&(!Array.isArray(T[t])||vcards(T[t],t).some(x=>x.g!=='Source'))):all};
+const vtabs=k=>{const T=GAMES[k].tabs,all=Object.keys(T);return k===game&&ver&&VERS[k].hideEmpty?all.filter(t=>(t!==VERS[k].dup||ver===VERS[k].def[0])&&(!Array.isArray(T[t])||(t==='Decks'&&showDecks())||vcards(T[t],t).some(x=>x.g!=='Source'))):all};
 const vgone=(tn,l)=>ver&&!VERS[game].mixed.includes(tn)&&!(tn==='Decks'&&showDecks())&&l.some(x=>VERS[game].cards[x.t])&&!l.some(x=>VERS[game].cards[x.t]&&inV(VERS[game].cards[x.t]));
-const pgens=p=>PGEN[game].list.filter(x=>x.g.some(g=>g[1].includes(p.id))).map(x=>x.n);
+/* The version a series belongs to. Most games use one name for both; Vanguard groups several series into one version. */
+const sver=(n,id)=>{const V=VERS[game]||{};return V.eras?(n==='Later'&&V.later[id])||Object.keys(V.eras).find(k=>V.eras[k].includes(n))||'':n};
+const pgens=p=>[...new Set(PGEN[game].list.filter(x=>x.g.some(g=>g[1].includes(p.id))).map(x=>sver(x.n)))];
 /* A character's buddies in the picked version. One with no season on record is always kept. */
 const vbuds=p=>{const B=game==='buddyfight'&&BUDS[p.name];if(!ver||!B||!Object.keys(B).length)return p.partner;return p.partner.filter(n=>(B[ver]||[]).includes(n))};
-const inVer=p=>{if(!ver||pgens(p).includes(ver))return true;const o=game==='buddyfight'&&PEOPLE[game].list.filter(q=>q.partner.some(n=>budPage(n)===p));return !!o&&o.some(q=>pgens(q).includes(ver)&&vbuds(q).some(n=>budPage(n)===p))};
+const inVer=p=>{if(!ver||pgens(p).includes(ver))return true;if(VERS[game].eras)return ((ADK[game]||{})[p.id]||[]).some((_,i)=>adver(p.id,i)===ver);const o=game==='buddyfight'&&PEOPLE[game].list.filter(q=>q.partner.some(n=>budPage(n)===p));return !!o&&o.some(q=>pgens(q).includes(ver)&&vbuds(q).some(n=>budPage(n)===p))};
 /* The version a deck from the show belongs to: its own label, then versions.js, then the only version its owner is in. */
-function adver(id,i){const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
+function adver(id,i){if(VERS[game].eras)return VERS[game].adecks[id+':'+i]||VERS[game].label(ADK[game][id][i][0].split(' \u00b7 ')[0]);const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
 function showDecks(){
  const A=ver&&typeof ADK!=='undefined'&&ADK[game];if(!A)return '';
  const L=PEOPLE[game].list.map(p=>[p,(A[p.id]||[]).map((_,i)=>i).filter(i=>adver(p.id,i)===ver)]).filter(x=>x[1].length);
- return L.length?`<section class="card psec"><h2>Decks from the show</h2><p class="muted">${ADNOTE}</p>${L.map(([p,I])=>`<h3 class="adh"><a href="#/${game}/c/${p.id}">${p.name}</a></h3><div class="adks">${I.map(i=>adeckBtn(p.id,i,ver)).join('')}</div>`).join('')}</section>`:''}
+ const big=L.length>12,B=(p,I)=>`<div class="adks">${I.map(i=>adeckBtn(p.id,i,ver)).join('')}</div>`;
+ return L.length?`<section class="card psec"><h2>Decks from the show</h2><p class="muted">${ADNOTE}</p>${big?'<p class="muted">Tap a name to see their decks.</p>':''}${L.map(([p,I])=>big?`<details class="fold"><summary>${p.name} \u00b7 ${I.length} deck${I.length>1?'s':''}</summary>${B(p,I)}<p><a href="#/${game}/c/${p.id}">Open ${p.name}'s page &rsaquo;</a></p></details>`:`<h3 class="adh"><a href="#/${game}/c/${p.id}">${p.name}</a></h3>${B(p,I)}`).join('')}</section>`:''}
 function verBar(){
  const V=VERS[game];if(!V)return '';
  const btn=([k,y])=>`<button type="button" class="stab" data-ver="${k}" aria-pressed="${k===ver}"><b>${k||'All'}</b><small>${y}</small></button>`;
@@ -275,6 +278,7 @@ const PGEN={
   ['G: Stride Gate','2016','m:chrono,tokoha,shion f:kumi,am,luna,taiyou,rive,mamoru,hiroki,satoru,mikuru,ren v:ryuzu,shouma b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,tetsu,asaka','Vanguard G'],
   ['G: NEXT','2016','m:chrono,kazuma,tokoha,shion f:taiyou,kumi,satoru,henri,am,luna,saya,jaime,tsuneto,kei,karl,nome,shin r:rin,kariya v:kazumi,verno,noa b:kanzaki,ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa','Vanguard G'],
   ['G: Z','2017','m:chrono,kazuma,tokoha,shion f:taiyou,hiroki,kazumi,kumi,am,luna,ren,satoru v:noa b:kanzaki,ibuki,ryuzu,shouma,aichi,kai,kamui','Vanguard G'],
+  ['2018 reboot','2018','m:aichi,kai,misaki,kamui,kourin,shingo,naoki f:izaki,morikawa,emi,miwa,shin,leon,nagisa,gouki,kenji,rekka,suiko,mamoru,nome,tsuneto,kei,karl v:kyou,ren,asaka,tetsu,ibuki,takuto'],
   ['overDress','2021','m:yuyu,megumi,danji,tomari,zakusa f:haruka r:tohya,mirei,masanori'],
   ['will+Dress','2022','m:yuyu,megumi,tomari,zakusa f:urara,danji r:raika,michiru,taizo,tohya,mirei,masanori'],
   ['DivineZ','2024','m:akina,nao f:megumi,urara,yuyu,danji r:suo,taizo,masanori,raika,michiru']]},
@@ -326,8 +330,15 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.cl
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('.pimg')&&!i.dataset.again){i.dataset.again='1';setTimeout(()=>{i.src=i.src.replace('?v=','?again=1&v=')},1500)}},true);
 const pname=p=>p.name+(p.nick?` <span class="nick">(${p.nick})</span>`:'');
 const pthumb=p=>p.x&&p.x.img?`<img alt="" loading="lazy" src="${p.x.img}">`:(p.x&&p.x.p?portrait(...p.x.p):'');
+/* The groups on the Characters page for one version. A version made of several series joins them: each character keeps the role they first had. */
+function prows(v){
+ const R=PGEN[game].list,E=VERS[game]&&VERS[game].eras;if(!E)return R.find(x=>x.n===v);
+ const M=new Map(),seen=new Set();
+ for(const x of R)if(sver(x.n)===v)for(const[n,L]of x.g){if(!M.has(n))M.set(n,[]);L.forEach(id=>{if(!seen.has(id)){seen.add(id);M.get(n).push(id)}})}
+ const more=PEOPLE[game].list.filter(p=>!seen.has(p.id)&&inVer(p)).map(p=>p.id);if(more.length)M.set('Also appears',more);
+ return {g:[...M].filter(x=>x[1].length)}}
 function pbody(){
- const P=PEOPLE[game],pg=VERS[game]?ver:pgen,G=pg&&PGEN[game].list.find(x=>x.n===pg);
+ const P=PEOPLE[game],pg=VERS[game]?ver:pgen,G=pg&&prows(pg);
  const groups=G?G.g.map(([n,ids])=>[n,ids.map(id=>P.list.find(p=>p.id===id)).filter(Boolean)]):PORDER.map(n=>[n,P.list.filter(p=>pgroup(game,p)===n)]).filter(x=>x[1].length);
  let buddies=[];
  if(game==='buddyfight'){buddies=buddyList(groups.flatMap(x=>x[1]));const own=new Set(buddies.map(b=>b.page).filter(Boolean));groups.forEach(g=>g[1]=g[1].filter(p=>!own.has(p)))}
@@ -377,8 +388,8 @@ function profile(id){
  setAccent(g.color);syncVer();
  /* A character who is not in the picked version keeps their full page, with a note saying so. */
  const picked=ver,here=inVer(p);if(!here)ver='';
- const vnote=!picked?'':`<div class="vnote" role="status"><span>${here?`Showing <b>${picked}</b> only.`:`<b>${p.name}</b> is not in ${picked}, so this page shows everything.`}</span><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
- const SS=p.seasons&&ver?p.seasons.filter(s=>s.n===ver):p.seasons,VL=picked&&here?P.list.filter(inVer):P.list,vi=VL.indexOf(p),PB=vbuds(p);
+ const vnote=!picked?'':`<div class="vnote" role="status"><span>${here?`Showing <b>${picked}</b> only.${VERS[game].eras&&!((ADK[game]||{})[p.id]||[]).some((_,i)=>adver(p.id,i)===picked)?' None of their decks from it are on this site yet.':''}`:`<b>${p.name}</b> is not in ${picked}, so this page shows everything.`}</span><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
+ const SS=p.seasons&&ver?p.seasons.filter(s=>sver(s.n,p.id)===ver):p.seasons,VL=picked&&here?P.list.filter(inVer):P.list,vi=VL.indexOf(p),PB=vbuds(p);
  const cid=charId(p.name),sk=new Set((SS||[]).filter(s=>!cid||!adeckFor(cid,s.n).length).flatMap(s=>sdecks(s)).map(d=>d.id));
  const ds=pdecks(game,p).filter(d=>!sk.has(d.id)&&vdeck(d.id)),prev=VL[(vi+VL.length-1)%VL.length],next=VL[(vi+1)%VL.length];
  const owner=p.partnerOf&&P.list.find(x=>x.id===p.partnerOf);

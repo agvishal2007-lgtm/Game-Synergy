@@ -136,7 +136,7 @@ function addSeasonTabs(){
 // Which of a character's real decks belong to one season tab
 function adeckFor(id,season){
  const L=(typeof ADK!=='undefined'&&ADK[game]&&ADK[game][id])||[],out=[];
- L.forEach((d,i)=>{const h=d[0].split(' · ')[0],k=sKey(season);
+ L.forEach((d,i)=>{const h=d[0].split(' · ')[0],k=sKey(season);if(ver&&game==='vanguard'&&adver(id,i)!==ver)return;
   if(game==='vanguard'?h===season||VGARC[season]===h||(season==='G era'&&/^(G |Z$|Stride)/.test(h))||(season==='Later'&&/^(NEXT|Movie)/.test(h)):k.length>3&&sKey(d[0]).includes(k))out.push(i)});
  return out}
 const ADNOTE='These are the exact cards each character played. The show never reveals a whole deck, so some lists are short and some are over the usual size.';
