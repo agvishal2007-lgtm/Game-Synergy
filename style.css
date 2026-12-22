@@ -777,3 +777,7 @@ body:has(#greet) .tagline{margin-top:18px}
 /* Game header (icon, name, blurb, counts) is centred at every width */
 .ghead{flex-direction:column;justify-content:center;text-align:center;gap:14px}
 .ghead .chips{justify-content:center}
+/* Light mode: darker shades so pale text stays readable */
+[data-theme=light] .kv.good h4{color:#17763b}
+[data-theme=light] .kv.bad h4{color:#b8391a}
+[data-theme=light] .grad,[data-theme=light] .logo .l2{background-image:linear-gradient(90deg,#b45309,#c62f36,#6d46c9,#0b6f93,#0f7a4f,#b45309)}
