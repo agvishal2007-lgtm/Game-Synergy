@@ -46,7 +46,7 @@ function rideStrip(line){
  c.forEach((n,i)=>{if(!n)return;const li=el('li'),b=el('button','ride-c');b.type='button';b.setAttribute('aria-label','Grade '+i+': '+n+'. Open the card');
   const im=el('img');im.alt='';im.src=vgImg(n);im.addEventListener('error',()=>im.remove());b.append(im,el('b',null,'Grade '+i),el('span',null,n));b.addEventListener('click',()=>openCard(n,c.filter(Boolean),{g:'vanguard'}));li.append(b);o.append(li)});
  w.append(o,el('p','muted',RIDEN[line[4]]));return w}
-const adeckBtn=(id,i)=>{const[n,ace,c,,,d5]=ADK[game][id][i],rl=game==='vanguard'&&ARIDE[id]&&ARIDE[id][i];return `<button type="button" class="deck-btn adk" data-adeck="${id}:${i}"><b>${n}</b><small>${[ace?'Ace: '+ace:'',c+' cards seen',d5?'From '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ')}</small>${rl?`<small class="adk-r">${rl.slice(0,4).filter(Boolean).join(' <i>→</i> ')}</small>`:''}</button>`};
+const adeckBtn=(id,i,season)=>{const[full,ace,c,,,d5]=ADK[game][id][i],n=season&&full.startsWith(season+' · ')?full.slice(season.length+3):full,rl=game==='vanguard'&&ARIDE[id]&&ARIDE[id][i];return `<button type="button" class="deck-btn adk" data-adeck="${id}:${i}"><b>${n}</b><small>${[ace?'Ace: '+ace:'',c+' cards seen',d5?'From '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ')}</small>${rl?`<small class="adk-r">${rl.slice(0,4).filter(Boolean).join(' <i>→</i> ')}</small>`:''}</button>`};
 const sKey=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/s\b/g,'').trim();
 // Which of a character's real decks belong to one season tab
 function adeckFor(id,season){
