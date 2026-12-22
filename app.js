@@ -352,11 +352,11 @@ app.addEventListener('submit',async e=>{
 function greet(){
  const box=document.getElementById('greet');if(!box||box.querySelector('form'))return;
  const full=(prefs().name||(window.GS_USER&&window.GS_USER.name)||'').trim(),n=full.split(' ')[0];box.textContent='';
- const b=document.createElement('button');b.type='button';b.className='linkbtn';b.textContent=n?'Change name':'Add your name';
- if(n){const t=document.createElement('span');t.className='eyebrow';t.textContent='Welcome back, '+n;box.append(t)}
+ if(n){const t=document.createElement('p');t.className='hello grad';t.textContent='Welcome back, '+n;box.append(t);return}
+ const b=document.createElement('button');b.type='button';b.className='linkbtn';b.textContent='Add your name';
  b.addEventListener('click',()=>{
   const f=document.createElement('form'),i=document.createElement('input'),go=document.createElement('button'),no=document.createElement('button');
-  i.value=prefs().name||'';i.maxLength=40;i.placeholder='Your name';i.autocomplete='given-name';i.setAttribute('aria-label','Your name');
+  i.maxLength=40;i.placeholder='Your name';i.autocomplete='given-name';i.setAttribute('aria-label','Your name');
   go.className='btn';go.textContent='Save';no.type='button';no.className='btn';no.textContent='Cancel';
   const done=()=>{box.textContent='';greet()};
   f.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();window.GS_PREFS.set({name:i.value.trim()});done()});
