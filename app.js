@@ -137,7 +137,7 @@ const vidBox=v=>`<figure class="vid"><button type="button" class="vplay" data-vi
 const ytId=u=>(u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/)||[])[1];
 const guides=go=>{const links=go.filter(([,u])=>!ytId(u)),vids=go.filter(([,u])=>ytId(u));
  return (links.length?`<div class="guides">${links.map(([t,u,w])=>`<a href="${u}" target="_blank" rel="noopener noreferrer"><b>${t}</b><small>${w}</small></a>`).join('')}</div>`:'')+(vids.length?`<div class="vids">${vids.map(([t,u,w])=>vidBox([ytId(u),t,w])).join('')}</div>`:'')};
-const more=x=>!x?'':`${x.cs?shotRow(x.cs):''}${x.pay||x.back?`<div class="payback">${x.pay?`<div class="pay"><b>You pay</b><span>${x.pay}</span></div>`:''}${x.back?`<div class="back"><b>You get back</b><span>${x.back}</span></div>`:''}</div>`:''}${x.st?`<ol class="steps">${x.st.map(y=>`<li>${y}</li>`).join('')}</ol>`:''}${x.why?`<p class="why"><b>Why it works:</b> ${x.why}</p>`:''}${x.tip?`<p class="tipline"><b>Watch out:</b> ${x.tip}</p>`:''}${x.v?`<div class="vids n${Math.min(x.v.length,3)}">${x.v.map(vidBox).join('')}</div>`:''}${x.go?guides(x.go):''}`;
+const more=x=>!x?'':`${x.pv&&x.pv!==ver?`<p class="pvb"><button type="button" class="btn" data-ver="${x.pv}">${x.pv==='Classic'?'Go to Classic Uno':'See its rules and cards'} &rsaquo;</button></p>`:''}${x.cs?shotRow(x.cs):''}${x.pay||x.back?`<div class="payback">${x.pay?`<div class="pay"><b>You pay</b><span>${x.pay}</span></div>`:''}${x.back?`<div class="back"><b>You get back</b><span>${x.back}</span></div>`:''}</div>`:''}${x.st?`<ol class="steps">${x.st.map(y=>`<li>${y}</li>`).join('')}</ol>`:''}${x.why?`<p class="why"><b>Why it works:</b> ${x.why}</p>`:''}${x.tip?`<p class="tipline"><b>Watch out:</b> ${x.tip}</p>`:''}${x.v?`<div class="vids n${Math.min(x.v.length,3)}">${x.v.map(vidBox).join('')}</div>`:''}${x.go?guides(x.go):''}`;
 const showShot=b=>openCard(b.dataset.shot,[...b.closest('.shots').querySelectorAll('[data-shot]')].map(x=>x.dataset.shot));
 function playVid(b){const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.vid+'?autoplay=1&rel=0&playsinline=1';f.title=b.dataset.vt;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(f);f.focus()}
 const charId=n=>{const P=typeof PEOPLE!=='undefined'&&PEOPLE[game],q=P&&P.list.find(x=>x.name===n);return q&&typeof ADK!=='undefined'&&ADK[game]&&ADK[game][q.id]?q.id:''};
@@ -211,14 +211,18 @@ function paintCombo(){
 /* ---- Version picker (versions.js): `ver` is the version picked for the open game, or '' for all of them ---- */
 let ver='';
 const syncVer=()=>{ver=(prefs().ver||{})[game]||''};
-const inV=tags=>!ver||!tags||tags.includes(ver);
+const inV=tags=>!ver||!tags||tags[0]==='*'||tags.includes(ver);
+const vtag=x=>VERS[game].cards[x.t]||VERS[game].def;
 const vdeck=id=>!ver||inV(VERS[game].decks[id]);
 /* One tab's cards for the picked version: tagged cards from other versions go, and so does a heading left with nothing under it. */
-function vcards(l){
- if(!ver)return l;
+function vcards(l,tn){
+ if(!ver||!Array.isArray(l))return l;
+ const X=((VERS[game].extra||{})[ver]||{})[tn]||[];
  const T=VERS[game].cards,D=VERS[game].decks,world=id=>((DECKS[game]||[]).find(d=>d.id===id)||{}).tag;
- return l.filter(x=>inV(T[x.t])).filter((x,i,a)=>!(x.x&&x.x.h)||(a[i+1]&&!(a[i+1].x&&a[i+1].x.h)))
+ return [...X,...l.filter(x=>inV(vtag(x)))].filter((x,i,a)=>!(x.x&&x.x.h)||(a[i+1]&&!(a[i+1].x&&a[i+1].x.h)))
   .map(x=>x.x&&x.x.sec?{...x,x:{...x.x,sec:x.x.sec.filter(s=>!s[4].length||s[4].some(id=>inV(T[world(id)]))).map(s=>[...s.slice(0,4),s[4].filter(vdeck),...s.slice(5)])}}:x)}
+/* The sections to list in the menu: a game can hide the ones with nothing for the picked version. */
+const vtabs=k=>{const T=GAMES[k].tabs,all=Object.keys(T);return k===game&&ver&&VERS[k].hideEmpty?all.filter(t=>(t!==VERS[k].dup||ver===VERS[k].def[0])&&(!Array.isArray(T[t])||vcards(T[t],t).some(x=>x.g!=='Source'))):all};
 const vgone=(tn,l)=>ver&&!VERS[game].mixed.includes(tn)&&!(tn==='Decks'&&showDecks())&&l.some(x=>VERS[game].cards[x.t])&&!l.some(x=>VERS[game].cards[x.t]&&inV(VERS[game].cards[x.t]));
 const pgens=p=>PGEN[game].list.filter(x=>x.g.some(g=>g[1].includes(p.id))).map(x=>x.n);
 /* A character's buddies in the picked version. One with no season on record is always kept. */
@@ -231,12 +235,18 @@ function showDecks(){
  const L=PEOPLE[game].list.map(p=>[p,(A[p.id]||[]).map((_,i)=>i).filter(i=>adver(p.id,i)===ver)]).filter(x=>x[1].length);
  return L.length?`<section class="card psec"><h2>Decks from the show</h2><p class="muted">${ADNOTE}</p>${L.map(([p,I])=>`<h3 class="adh"><a href="#/${game}/c/${p.id}">${p.name}</a></h3><div class="adks">${I.map(i=>adeckBtn(p.id,i,ver)).join('')}</div>`).join('')}</section>`:''}
 function verBar(){
- const V=VERS[game];if(!V)return '';const L=[['','Everything'],...V.list],j=L.findIndex(x=>x[0]===ver),n=k=>k||'All';
+ const V=VERS[game];if(!V)return '';
+ const btn=([k,y])=>`<button type="button" class="stab" data-ver="${k}" aria-pressed="${k===ver}"><b>${k||'All'}</b><small>${y}</small></button>`;
+ /* Many versions: one button that opens a list, in groups. */
+ if(V.drop){const G=[...new Set(V.list.map(x=>x[2]))],now=V.list.find(x=>x[0]===ver);
+  return `<section class="vbar vdrop" aria-labelledby="vbar-h"><p id="vbar-h">${V.ask}</p><div class="pick many"><div class="pick-bar"><button type="button" class="pick-now" aria-expanded="false"><span>${ver||'All versions'}</span><small>${now?now[1]:V.list.length+' to pick from'}</small></button></div><div class="pick-list vlist" role="group" aria-labelledby="vbar-h">${btn(['','Every version'])}${G.map(g=>`<p class="vgrp">${g}</p>${V.list.filter(x=>x[2]===g).map(btn).join('')}`).join('')}</div></div></section>`}
+const L=[['','Everything'],...V.list],j=L.findIndex(x=>x[0]===ver),n=k=>k||'All';
  return `<section class="vbar" style="--n:${L.length}" aria-labelledby="vbar-h"><p id="vbar-h">${V.ask}</p>${picker(L.map(([k,y])=>`<button type="button" class="stab" data-ver="${k}" aria-pressed="${k===ver}"><b>${n(k)}</b><small>${y}</small></button>`),j,n(ver),'vlist','role="group" aria-labelledby="vbar-h"')}</section>`}
 const verNone=t=>`<div class="card vnone"><h3>No ${(TINFO[t]||[t])[0].toLowerCase()} from ${ver} here yet</h3><p class="muted">Only what every version shares is shown.</p><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
 function pickVer(v){
  const all={...prefs().ver};if(v)all[game]=v;else delete all[game];GS_PREFS.set({ver:all});
  for(const k in SECM)if(k.startsWith(game+'/'))delete SECM[k];
+ if(VERS[game].hideEmpty&&tab==='Variants'&&v)tab=Object.keys(GAMES[game].tabs)[0];
  const m=location.hash.match(/^#\/[a-z]+\/c\/([a-z0-9-]+)$/),y=scrollY;
  if(m)profile(m[1]);else page(false);
  scrollTo(0,y)}
@@ -403,19 +413,19 @@ const TINFO={Learn:['Basics','Start here, level by level'],Rules:['Rules','Setup
  Decks:['Decklists','Full decks you can copy'],'Famous Decks':['Famous decks','Decks people still talk about'],'Top Deck':['Deck styles','Find how you like to play'],Clans:['Clans','How each clan plays'],Nations:['Nations','How each nation plays'],Worlds:['Worlds','How each world plays'],'Gate Cards':['Gate Cards','The cards you battle on'],'Ability Cards':['Ability Cards','Boosts and tricks'],'Traps and Gear':['Traps and Gear','Extra power for battle'],Cards:['Card search','Look up any Magic card'],
  Strategy:['Tips','Play smarter'],Matchups:['Matchups','What beats what'],Combos:['Combos','Cards that work together']};
 const tgroup=t=>Object.keys(TGROUPS).find(g=>TGROUPS[g].includes(t))||'Learn';
-const tgroups=k=>{const T=Object.keys(GAMES[k].tabs);return Object.keys(TGROUPS).map(g=>[g,T.filter(t=>tgroup(t)===g).sort((a,b)=>TGROUPS[g].indexOf(a)-TGROUPS[g].indexOf(b))]).filter(x=>x[1].length)};
+const tgroups=k=>{const T=vtabs(k);return Object.keys(TGROUPS).map(g=>[g,T.filter(t=>tgroup(t)===g).sort((a,b)=>TGROUPS[g].indexOf(a)-TGROUPS[g].indexOf(b))]).filter(x=>x[1].length)};
 function menu(){
  const L=tgroups(game),cg=tgroup(tab),sub=(L.find(x=>x[0]===cg)||L[0])[1];
  return `<div class="gmenu" style="--g:${TGCOLOR[cg]}"><div class="tabs gtabs" role="group" aria-label="Sections" style="--n:${L.length}">${L.map(([g])=>`<button type="button" data-group="${g}" aria-pressed="${g===cg}" style="--g:${TGCOLOR[g]}"><i>${tabIcon(TGICON[g])}</i><span>${tglabel(g)}</span></button>`).join('')}</div>
  ${sub.length>1?picker(sub.map(t=>{const[n,h]=TINFO[t]||[t,''];return `<button type="button" data-tab="${t}" aria-pressed="${t===tab}"><i>${tabIcon(t)}</i><span><b>${n}</b>${h?`<small>${h}</small>`:''}</span></button>`}),sub.indexOf(tab),(TINFO[tab]||[tab])[0],`tabs subtabs n${sub.length}`,`role="group" aria-label="${tglabel(cg)}"`):''}</div>`}
 const search=()=>`<h2>Look up any Magic card</h2><form id="f"><input id="q" placeholder="Try: Lightning Bolt" aria-label="Card name" autocomplete="off"><button>Search</button></form><div id="out"></div>`;
 function page(anim,focusKey){
- syncVer();const g=GAMES[game],t=g.tabs[tab];
+ syncVer();if(ver&&VERS[game].hideEmpty&&!vtabs(game).includes(tab))tab=vtabs(game)[0];const g=GAMES[game],t=g.tabs[tab];
  /* Search or a quiz sent you to a card from another version: go back to all versions so it can be seen. */
- if(ver&&pendingCard&&Array.isArray(t)&&t.some(c=>strip(c.t)===pendingCard)&&!vcards(t).some(c=>strip(c.t)===pendingCard)){const all={...prefs().ver};delete all[game];GS_PREFS.set({ver:all});ver=''}
- setAccent(g.color);let[sec,cnt]=stats(game);if(ver)cnt=Object.values(g.tabs).reduce((n,v)=>n+(Array.isArray(v)?vcards(v).length:v==='people'?PEOPLE[game].list.filter(inVer).length:0),0);
+ if(ver&&pendingCard&&Array.isArray(t)&&t.some(c=>strip(c.t)===pendingCard)&&!vcards(t,tab).some(c=>strip(c.t)===pendingCard)){const all={...prefs().ver};delete all[game];GS_PREFS.set({ver:all});ver=''}
+ setAccent(g.color);let[sec,cnt]=stats(game);if(ver){sec=vtabs(game).length;cnt=Object.entries(g.tabs).reduce((n,[tn,v])=>n+(Array.isArray(v)?vcards(v,tn).length:v==='people'?PEOPLE[game].list.filter(inVer).length:0),0)}
  app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${verBar()}${Object.entries(FQ).filter(([k,q])=>q.game===game).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
- ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+(vgone(tab,t)?verNone(tab):'')+sectioned(tab,vcards(t),TL.includes(tab))+(tab==='Decks'?showDecks():'')}</div>`;
+ ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+(vgone(tab,t)?verNone(tab):'')+sectioned(tab,vcards(t,tab),TL.includes(tab))+(tab==='Decks'?showDecks():'')}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';
@@ -492,7 +502,7 @@ try{if(!location.hash.slice(2)&&prefs().start&&GAMES[prefs().start])location.rep
 addEventListener('hashchange',route);route();
 
 /* ---- Search and Help windows (top bar) ---- */
-const GS_GO=(k,t,c)=>{pendingTab=t||null;pendingCard=c||null;if(location.hash==='#/'+k)route();else location.hash='#/'+k};
+const GS_GO=(k,t,c,v)=>{if(v)GS_PREFS.set({ver:{...prefs().ver,[k]:v}});pendingTab=t||null;pendingCard=c||null;if(location.hash==='#/'+k)route();else location.hash='#/'+k};
 function openOverlay(){
  const opener=document.activeElement,ov=document.createElement('div');ov.className='overlay';
  const box=document.createElement('div');box.className='dialog wide';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
@@ -508,6 +518,8 @@ let SIDX=null;
 function searchIndex(){
  if(SIDX)return SIDX;const out=[];
  for(const k in GAMES){const g=GAMES[k];out.push({k,title:g.name,where:'Game',text:g.blurb});
+  /* Cards that only show once a version is picked: opening one picks it. */
+  const VX=(VERS[k]||{}).extra||{};for(const v in VX)for(const tn in VX[v])for(const c of VX[v][tn])if(tn!=='Learn'&&c.t!=='More guides')out.push({k,tab:tn,ver:v,title:strip(c.t),where:g.short+' \u203a '+v+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' '))});
   for(const tn in g.tabs){out.push({k,tab:tn,title:tn,where:g.short||g.name,text:''});const v=g.tabs[tn];
    if(v==='people'&&typeof PEOPLE!=='undefined'&&PEOPLE[k]){const P=PEOPLE[k];for(const c of [...P.intro,...P.notes])out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' '))});
     for(const p of P.list)out.push({href:'#/'+k+'/c/'+p.id,k,title:p.name,where:(g.short||g.name)+' \u203a '+tn+' \u203a Profile',text:strip([p.nick,p.who,p.d,p.sub,p.team,p.partner.join(' '),p.about.join(' '),p.animeIntro,(p.seasons||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' ')].join(' '))})}
@@ -530,7 +542,7 @@ function openSearch(){
  const h2=el('h2','','Search');h2.id='gs-search-h';box.setAttribute('aria-labelledby','gs-search-h');
  const inp=el('input');inp.type='search';inp.placeholder='Search games, rules, decks\u2026';inp.setAttribute('aria-label','Search Game Synergy');inp.autocomplete='off';
  const list=el('ul','results');list.setAttribute('aria-live','polite');list.style.listStyle='none';
- const go=e=>{close();if(e.href)location.hash=e.href;else GS_GO(e.k,e.tab,e.title)};
+ const go=e=>{close();if(e.href)location.hash=e.href;else GS_GO(e.k,e.tab,e.title,e.ver)};
  const row=(e,words)=>{const li=el('li'),b=el('button','res');b.type='button';
   const t=el('strong');t.append(hl(e.title,words));const wh=el('span','where',e.where);b.append(t,wh);
   if(e.text&&words.length){const i=Math.max(0,e.text.toLowerCase().indexOf(words[0])-30);const sn=el('span','snip');sn.append((i?'\u2026':'')+'');sn.append(hl(e.text.slice(i,i+140),words));b.append(sn)}
@@ -588,7 +600,7 @@ function askPage(){
   r.res.forEach(e=>{const c=el('div','card'),t=el('span','tag',e.where);c.append(t,el('h3','',e.title));
    const lo=e.text.toLowerCase();let idx=-1;for(const w of r.words){const i=lo.indexOf(w);if(i>=0&&(idx<0||i<idx))idx=i}
    const st=Math.max(0,idx-40);c.append(el('p','muted',(st?'…':'')+e.text.slice(st,st+200)+(e.text.length>st+200?'…':'')));
-   const b=el('button','btn','Open this');b.type='button';b.addEventListener('click',()=>GS_GO(e.k,e.tab,e.title));c.append(b);out.append(c)});
+   const b=el('button','btn','Open this');b.type='button';b.addEventListener('click',()=>GS_GO(e.k,e.tab,e.title,e.ver));c.append(b);out.append(c)});
   out.append(el('p','muted','Not what you needed? Try other words, or open the Rules tab of your game.'))}
  go.addEventListener('click',run);
  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run()}});

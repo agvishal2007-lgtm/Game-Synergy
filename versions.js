@@ -19,3 +19,72 @@ const VERS={
   /* Pages where most cards are shared, so they never count as empty. */
   mixed:['Worlds','Lore'],
   adecks:{'genma:0':'Season 1','genma:1':'Hundred'}}};
+
+/* Uno: every version is its own game, so a card belongs to Classic unless it is tagged. '*' = every version.
+   hideEmpty: a section with nothing for the picked version leaves the menu. extra: cards only shown for one version.
+   Rules for Flip!, Attack, No Mercy, All Wild and Flex! were read on UnoRules.com, a fan site, on Dec 22, 2026. */
+{const V=(k,sub,grp,card)=>[k,sub,grp,card??'Uno '+k];
+ const CARDS='New cards and rules',GADGET='With a machine or gadget',OTHER='A different kind of game';
+ const L=[V('Classic','The original, 1971','The original',''),
+  V('Flip!','Two-sided cards',CARDS),V('No Mercy','168 harsh cards',CARDS,"Uno Show 'Em No Mercy"),V('All Wild','Every card is wild',CARDS),V('Flex!','Power cards',CARDS),V('Teams!','Play in pairs',CARDS),V('Party!','6 to 14 players',CARDS),V('Dare','Draw or do a dare',CARDS),V('Remix','Write on the cards',CARDS),V('Elite','NFL player cards',CARDS),V('H2O','Waterproof cards',CARDS),V('Junior','Ages 3 to 5',CARDS),
+  V('Attack','Card launcher',GADGET),V('Blast','Card Blaster',GADGET),V('Spin','Spin the wheel',GADGET),V('Triple Play','Three piles',GADGET),V('Power Grab','Power Towers',GADGET),V('Flash','Beat the timer',GADGET),V('Wild Jackpot','Lever and spinner',GADGET),V('Roboto','Talking robot',GADGET),V('Royal Revenge','King and Jester',GADGET),
+  V('Stacko','Block tower',OTHER),V('Hearts','Trick-taking',OTHER),V('DOS','Uno’s spin-off',OTHER,'DOS')];
+ const ALL=['*'],five=['Classic','Flip!','Attack','No Mercy','Flex!'];
+ const T={};GAMES.uno.tabs.History.forEach(x=>T[x.t]=ALL);
+ T['Sort by color, then plan']=T['Keep two colors, not four']=T['Remember who draws on what']=five;
+ T['Playing your hand']=T['Playing the table']=T['Save attacks for the leader']=[...five,'All Wild'];
+ T['Play high numbers first']=five;T['Save the Wilds']=['Classic','Attack','Flex!'];T["Don't look like the threat"]=['Classic','Flip!','Flex!'];T['When to challenge a Wild Draw Four']=['Classic','Flex!'];
+ const src=(t,u)=>c('More guides','Where these rules come from, with more detail.',null,'',{w:1,go:[[t,'https://www.unorules.com/'+u+'/','UnoRules.com, a fan site']]});
+ const uno2='If someone catches you before the next player goes, you draw 2.';
+ const R={
+  'Flip!':{Rules:[
+   c('Flip! setup','2 to 10 players, 112 cards, 7 cards each.',['Every card has a light side and a dark side. A round always starts on the light side.','Hold your cards with the light side toward you. Everyone else can see your dark sides.','The draw pile sits with the dark side up. Turn its top card over to start the discard pile.']),
+   c('Your turn in Flip!','Match the color, number or symbol on the side in play.',['If you can’t play, draw one card. You may play it if it fits.','You may choose not to play even if you could.','Draw cards can’t be stacked.']),
+   c('Playing a Flip card','Everything turns over: every hand, the draw pile and the discard pile.',['Play it on its own color or on another Flip card.','The Flip card you played ends up at the bottom of the discard pile.','The new side stays in play until someone plays another Flip card.'],'',{cs:['Flip Card · Flip']}),
+   c('Challenging in Flip!','Both wild draw cards are only allowed when you have no card of the color in play.',['<b>Wild Draw Two:</b> if they cheated, they draw the 2. If they didn’t, you draw 4.','<b>Wild Draw Color:</b> if they cheated, they draw until they get the color. If they didn’t, you draw until you get it, plus 2 more.'],'',{cs:['Wild Draw Two · Flip','Wild Draw Color · Flip']}),
+   c('Saying UNO in Flip!','Say it when you play your second-to-last card.',[uno2,'If your last card is a draw card, the next player still draws, and those cards count for points.']),
+   c('Flip! scoring','Count only the side the round ended on. First to 500 wins.',['Number cards: their number. Draw One: 10.','Draw Five, Reverse, Skip and Flip: 20. Skip Everyone: 30.','Wild: 40. Wild Draw Two: 50. Wild Draw Color: 60.']),src('Uno Flip! rules','uno-flip-rules')],
+   Strategy:[c('Read the backs','You can see the dark side of everyone’s cards, and they can see yours.',['Before you flip, look at what the next player will be holding.','If their dark sides look strong, stay on the light side.']),
+    c('Flip when you are behind','The dark side has the big cards.',['Draw Five and Wild Draw Color can undo a leader’s good round.','If you are about to win, a flip can ruin it, so play your last cards fast.'])]},
+  'Attack':{Rules:[
+   c('Attack setup','2 to 10 players, 112 cards and a battery-powered launcher. 7 cards each.',['Put the rest of the cards inside the launcher and turn one over to start the discard pile.']),
+   c('Your turn in Attack','Match the color, number or symbol, or play a Wild.',['If you can’t play, press the launcher button once.','If nothing comes out, you are safe and your turn ends.','If cards shoot out, take them all, even one stuck halfway.']),
+   c('Two players in Attack','Reverse works like a Skip, so you go again.',['After a Hit 2, play comes straight back to you.'],'',{cs:['Hit 2 · Attack']}),
+   c('Saying UNO in Attack','Say it when you play your second-to-last card.',['If you are caught, you press the launcher button twice.']),
+   c('Attack scoring','First to 500 wins.',['Number cards: their number.','Reverse, Skip and Hit 2: 20. Discard All: 30. Wild cards: 50.']),
+   c('Older Attack sets','They have a few cards the newer set dropped.',['<b>Trade Hands:</b> swap hands with another player. You can’t go out with it.','<b>Wild All Hit:</b> everyone else presses the button once.','<b>Wild Hit Fire:</b> the next player presses until cards come out.']),src('Uno Attack rules','uno-attack-rules')],
+   Strategy:[c('Save Discard All','It is best when your hand is mostly one color.',['Build up that color first, then drop it all at once.'],'',{cs:['Discard All · Attack']}),
+    c('A press can miss','The launcher often does nothing.',['If nothing comes out, you lose your turn but gain no cards.'])]},
+  'No Mercy':{Rules:[
+   c('No Mercy setup','2 to 6 players, 168 cards, 7 cards each.',['If the first card turned over is an action card, skip it and turn over the next one until you get a number.']),
+   c('Your turn in No Mercy','Match the color, number or symbol.',['If you can’t play, keep drawing until you get a card you can play.']),
+   c('Stacking in No Mercy','Here it is an official rule.',['When a draw card hits you, you can play a draw card of equal or higher value and pass the total on.','<b>Example:</b> a Draw 2, then your Draw 4. The next player takes 6, or passes it on.','The first player who can’t answer draws the whole total.'],'',{cs:['Red Draw Two','Draw Four · No Mercy','Wild Draw Six · No Mercy','Wild Draw Ten · No Mercy']}),
+   c('The Mercy Rule','Hold 25 or more cards and you are out of the game.',['Your cards are set aside and go back in when the draw pile runs out.']),
+   c('Sevens and zeros','In No Mercy these two numbers move whole hands.',['<b>7:</b> swap hands with a player you choose.','<b>0:</b> everyone passes their hand to the next player.'],'',{cs:['Red 7','Blue 0']}),
+   c('Winning No Mercy','Play your last card, or be the only one left.',['For several rounds, play to 1000 points.','Number cards: their number. Color action cards: 20. Wild cards: 50.','Each player knocked out by the Mercy Rule: 250.']),src('Uno Show ’Em No Mercy rules','uno-show-em-no-mercy-rules')],
+   Strategy:[c('Keep one draw card','It is your shield against a stack.',['A Wild Draw 10 can answer almost anything.','Without one, you take everything that has piled up.']),
+    c('Watch the 25','A player close to 25 cards can be knocked out.',['At 15 or more cards, get rid of cards before you attack.','A 7 lets you give a huge hand to someone else.'])]},
+  'All Wild':{Rules:[
+   c('All Wild setup','2 to 10 players, 112 cards, 7 cards each.',['Turn one card over to start. If it has an action, ignore it this once.']),
+   c('Your turn in All Wild','Play any card. Nothing has to match.',['If the card has an action, do it.','The plain Wild does nothing extra. You can name a color for fun, but it changes nothing.']),
+   c('Saying UNO in All Wild','Say it when you are down to one card.',[uno2,'After a Forced Swap, whoever now holds one card has to say it.']),
+   c('All Wild scoring','The first player out wins. For several rounds, play to 500.',['Plain Wild: 20. Every other card: 50.']),src('Uno All Wild rules','uno-all-wild-rules')],
+   Strategy:[c('Save your swap','Wild Forced Swap is strongest near the end.',['Hold it until someone has one or two cards and you have more.','Don’t play it when your own hand is the smallest.'],'',{cs:['Wild Forced Swap · All Wild']}),
+    c('Play plain Wilds first','Everyone plays a card every turn, so the action cards decide the game.',['Keep your skips and draws for when someone is about to go out.'])]},
+  'Flex!':{Rules:[
+   c('Flex! setup','2 to 8 players, 112 cards, 7 cards each.',['Everyone also gets a Power Card, green side (On) facing them.','If the first card turned over is an action card, put it under and turn over another.']),
+   c('Your turn in Flex!','Match the color, number or symbol.',['If you can’t play, draw one card. You may play it if it fits.','Some cards have a second color, the flex side. With your Power Card on green, you can use it to match.','Using the flex side to match doesn’t change the color in play.']),
+   c('Your Power Card','It turns to red (Off) each time you use a flex side.',['It turns back when you play a number with the Flip symbol, when someone plays a Wild All Flip, or when everyone’s card is red.','A Flip symbol always turns your card over, so it can also switch a green one off.']),
+   c('Challenging in Flex!','Flex Wild Draw Four can be challenged when its normal side is used.',['If they had a card that matched, they draw the 4. If not, you draw 6.','Any Wild in their hand counts as a match.']),
+   c('Saying UNO in Flex!','Say it when you are down to one card.',[uno2]),
+   c('Flex! scoring','First out wins. For several rounds, play to 500.',['Number cards (1 to 8): their number. Action cards: 20. Wild cards: 50.']),src('Uno Flex! rules','uno-flex-rules')],
+   Strategy:[c('Time your Power Card','Use it when it changes the round, not just to get rid of a card.',['Flex Skip gives you another turn. Flex Draw Two hits everyone else.','Keep a number with the Flip symbol to switch it back on.'],'',{cs:['Flex Skip · Flex','Flex Draw Two · Flex']})]}};
+ const extra={},byT=Object.fromEntries(GAMES.uno.tabs.Variants.map(x=>[x.t,x]));
+ for(const[k,,,t]of L){if(!t)continue;const card=byT[t],E=extra[k]={...(R[k]||{})};
+  T[t]=[k];card.x={...card.x,pv:k};
+  E.Learn=[{...card,g:'How it is different',x:{...card.x,pv:''}},c('New to Uno?','Learn the classic game first. Most versions use the same turn and add to it.',null,'',{pv:'Classic'})];
+  /* Its special cards, one by one, with what each does. Points are left out: they differ between versions. */
+  const names=[...new Set([...((card.x.cs||[]).map(n=>Array.isArray(n)?n[0]:n)),...Object.keys(UNOV).filter(n=>n.endsWith(' · '+k.replace('!','')))])];
+  if(names.length)E['Card types']=names.map(n=>c(n.split(' · ')[0].replace(/^(Red|Blue|Green|Yellow) (?=Draw|Skip|Reverse)/,''),unoInfo(n)[1].replace(/ Worth \d+ points\./,'').replace(/ It scores its number[^.]*\./,''),null,n.startsWith('Wild')||(UNOV[n]||[])[0]==='Wild'?'Wild card':'Color card',{cs:[n]}))}
+ for(const t of ['Uno Disney 100','Nonpartisan Uno','Uno Cowboys','Other themed decks'])T[t]=['Classic'];
+ VERS.uno={ask:'Which Uno are you playing?',drop:1,hideEmpty:1,def:['Classic'],list:L,cards:T,decks:{},adecks:{},mixed:[],dup:'Variants',extra}}

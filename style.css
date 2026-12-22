@@ -814,3 +814,11 @@ a.ptile:hover{border-color:var(--accent)}
 }
 .vnote{display:flex;align-items:center;justify-content:center;gap:10px 16px;flex-wrap:wrap;text-align:center}
 .vnone{text-align:center}
+.vgrp{grid-column:1/-1;margin:8px 0 0!important;text-align:left!important;font-size:14px;color:var(--mut)}
+.pvb{margin:12px 0 0}
+@media(min-width:760px){
+.vbar.vdrop .pick-bar{display:grid;max-width:420px}
+.vbar.vdrop .pick.many .pick-list{display:none}
+.vbar.vdrop .pick.many.open .pick-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}
+}
+@media(max-width:759px){.vbar.vdrop .pick.many.open .pick-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;max-height:65vh}}
