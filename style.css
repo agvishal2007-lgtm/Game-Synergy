@@ -774,3 +774,6 @@ body:has(#greet) .tagline{margin-top:18px}
 .enter>*+*,.gmenu>*+*,.psecs>*+*,.psx>*+*,.card>*+.pick,.card>.pick+*,.board+*{margin-top:var(--gap)!important}
 .pick>.pick-list{margin-bottom:0!important}
 .spanel>:first-child{margin-top:0}
+/* Game header (icon, name, blurb, counts) is centred at every width */
+.ghead{flex-direction:column;justify-content:center;text-align:center;gap:14px}
+.ghead .chips{justify-content:center}
