@@ -125,11 +125,19 @@ function rideStrip(line){
  w.append(o,el('p','muted',RIDEN[line[4]]));return w}
 const adeckBtn=(id,i,season)=>{const[full,ace,c,,,d5]=ADK[game][id][i],n=season&&full.startsWith(season+' · ')?full.slice(season.length+3):full,rl=game==='vanguard'&&ARIDE[id]&&ARIDE[id][i];return `<button type="button" class="deck-btn adk" data-adeck="${id}:${i}"><b>${n}</b><small>${[ace?'Ace: '+ace:'',c+' cards seen',d5?'From '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ')}</small>${rl?`<small class="adk-r">${rl.slice(0,4).filter(Boolean).join(' <i>→</i> ')}</small>`:''}</button>`};
 const sKey=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/s\b/g,'').trim();
+// Some Vanguard tabs are named after the arc instead of the season number.
+const VGARC={'Asia Circuit':'Season 2','Link Joker':'Season 3','Legion Mate':'Season 4'};
+// A character with a deck from season 1 to 4 and no tab for that season gets one, so the deck is not buried.
+function addSeasonTabs(){
+ const A=(typeof ADK!=='undefined'&&ADK.vanguard)||{};
+ for(const p of PEOPLE.vanguard.list){if(!p.seasons||!A[p.id])continue;
+  const has=new Set(p.seasons.map(s=>VGARC[s.n]||s.n)),no=n=>+((VGARC[n]||n).match(/^Season (\d)$/)||[0,9])[1];
+  [...new Set(A[p.id].map(d=>d[0].split(' · ')[0]))].filter(h=>/^Season [1-4]$/.test(h)&&!has.has(h)).sort().forEach(h=>{const i=p.seasons.findIndex(s=>no(s.n)>no(h));p.seasons.splice(i<0?p.seasons.length:i,0,{n:h})})}}
 // Which of a character's real decks belong to one season tab
 function adeckFor(id,season){
  const L=(typeof ADK!=='undefined'&&ADK[game]&&ADK[game][id])||[],out=[];
  L.forEach((d,i)=>{const h=d[0].split(' · ')[0],k=sKey(season);
-  if(game==='vanguard'?h===season||(season==='G era'&&/^(G |Z$|Stride)/.test(h))||(season==='Later'&&/^(NEXT|Movie)/.test(h)):k.length>3&&sKey(d[0]).includes(k))out.push(i)});
+  if(game==='vanguard'?h===season||VGARC[season]===h||(season==='G era'&&/^(G |Z$|Stride)/.test(h))||(season==='Later'&&/^(NEXT|Movie)/.test(h)):k.length>3&&sKey(d[0]).includes(k))out.push(i)});
  return out}
 const ADNOTE='These are the exact cards each character played. The show never reveals a whole deck, so some lists are short and some are over the usual size.';
 async function openAdeck(ref){
@@ -182,3 +190,5 @@ function pickSection(b){
  if(!b.classList.contains('stab')){const now=w.querySelector('.pick-now'),t=now&&now.offsetParent?now:cur;t.focus({preventScroll:true});w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
 // A card split into small parts (the first-deck guides)
 const secCard=x=>`${picker(x.sec.map((s,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${s[0]}</button>`),0,x.sec[0][0],'gsec','role="tablist"')}${x.sec.map((s,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}><p>${s[1]}</p><p>${s[2]}</p>${s[3].length?shotRow(s[3]):''}${s[4].length?`<div class="pdecks">${s[4].map(id=>{const d=(DECKS[game]||[]).find(z=>z.id===id);return d?`<button type="button" class="deck-btn" data-deck="${id}">See the ${d.name} deck ›</button>`:''}).join('')}</div>`:''}</div>`).join('')}${x.tip2?`<p class="tipline"><b>Then:</b> ${x.tip2}</p>`:''}`;
+
+addSeasonTabs();

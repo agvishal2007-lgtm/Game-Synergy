@@ -267,6 +267,8 @@ function relGroup(p,r,l){
  if(/rival/i.test(l))return 'Rivals';
  return isVil(r)&&!ALLY.test(l)?'Villains':'Friends'}
 /* If a character picture fails to load, try it once more. */
+/* A wide picture fills its square box, so no empty strips show above and below it. */
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('.pimg')&&i.naturalWidth>i.naturalHeight*1.15)i.classList.add('fill')},true);
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('.pimg')&&!i.dataset.again){i.dataset.again='1';setTimeout(()=>{i.src=i.src.replace('?v=','?again=1&v=')},1500)}},true);
 const pname=p=>p.name+(p.nick?` <span class="nick">(${p.nick})</span>`:'');
 const pthumb=p=>p.x&&p.x.img?`<img alt="" loading="lazy" src="${p.x.img}">`:(p.x&&p.x.p?portrait(...p.x.p):'');
@@ -304,7 +306,7 @@ function filterPeople(){
 const pdecks=(k,p)=>{const L=(typeof DECKS!=='undefined'&&DECKS[k])||[],ids=new Set(p.decks);const w1=k==='magic'?p.name.split(/[ ,]/)[0]:'';L.forEach(d=>{const al=d.also||[];if(w1&&d.groups.some(g=>g[1].some(c=>c[1].startsWith(w1+' ')||c[1].startsWith(w1+','))))ids.add(d.id);if(al.includes(p.name)||(p.seasons||[]).some(s=>(s.k&&al.includes(s.k))||(s.x||[]).includes(d.id)))ids.add(d.id)});return L.filter(d=>ids.has(d.id))};
 // About stories are one file per game (story-<game>.js), fetched the first time a character page in that game opens.
 // A game that gets a story file must be added to STORYF.
-const STORY={},STORYF=['vanguard','magic','yugioh'],STORYV=document.currentScript.src.split('?v=')[1]||'';
+const STORY={},STORYF=['vanguard','magic','yugioh','buddyfight'],STORYV=document.currentScript.src.split('?v=')[1]||'';
 function loadStory(k){
  if(!STORYF.includes(k)||k in STORY)return;
  STORY[k]=null;
