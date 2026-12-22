@@ -199,4 +199,4 @@ const VERS={
  VERS.magic={ask:'Which Magic era are you into?',hideEmpty:1,byCard:1,mixed:['Lore','Card types','Generations'],list:[[L,'2007 to 2009'],[Z,'2009 to 2011'],[I,'2011 to 2014'],[T,'2014 to 2016'],[K,'2016 to 2018']],cards,decks,adecks:{},extra}}
 
 /* Run again now that the Dress decks know their series, so each gets its own season tab. */
-if(typeof addSeasonTabs==="function")addSeasonTabs();
+if(typeof addSeasonTabs==="function"){addSeasonTabs();fillStory()}

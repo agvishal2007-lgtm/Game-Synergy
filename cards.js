@@ -131,6 +131,7 @@ const sKey=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/s\b/g,'').trim
 const VGARC={'Asia Circuit':'Season 2','Link Joker':'Season 3','Legion Mate':'Season 4'};
 // A character with a deck from a series and no tab for it gets one, so the deck sits under its own series.
 const VGORDER=['Season 1','Asia Circuit','Season 2','Link Joker','Season 3','Legion Mate','Season 4','Neon Messiah','Later','Before G','Vanguard G','G era','GIRS Crisis','Stride Gate','NEXT','Z','2018 reboot','overDress','will+Dress','DivineZ'];
+function fillStory(){if(typeof VSTORY==="undefined")return;for(const p of PEOPLE.vanguard.list){const M=VSTORY[p.name];if(M&&p.seasons)p.seasons=p.seasons.map(s=>!s.t&&!(s.l&&s.l.length)&&M[s.n]?Object.assign({},s,{t:M[s.n]}):s)}}
 function addSeasonTabs(){
  const A=(typeof ADK!=='undefined'&&ADK.vanguard)||{},no=n=>{const i=VGORDER.indexOf(n);return i<0?99:i};
  for(const p of PEOPLE.vanguard.list){if(!p.seasons||!A[p.id])continue;
@@ -233,3 +234,4 @@ const secCard=x=>`${picker(x.sec.map((s,j)=>`<button type="button" role="tab" cl
 
 addSeasonTabs();
 addArcTabs();
+fillStory();
