@@ -116,7 +116,7 @@ const VERS={
    A deck from the show belongs there too, unless its label names GX. [] = only under All: no series on this site owns it. */
 {const Y='Duel Monsters',X='GX',F="5D's",E='ZEXAL',A='ARC-V',V='VRAINS',cards={},decks={},T=GAMES.yugioh.tabs,put=(v,...t)=>t.forEach(x=>cards[x]=v);
  const S={'dark-magician':Y,'blue-eyes':Y,'red-eyes':Y,'elemental-hero':X,'cyber-dragon':X,'evil-hero':X,synchro:F,blackwing:F,utopia:E,pendulum:A,salamangreat:V,cyberse:V};
- for(const d of DECKS.yugioh)decks[d.id]=cards[d.name]=cards[d.name+' matchups']=S[d.id]?[S[d.id]]:[];
+ for(const d of DECKS.yugioh)decks[d.id]=cards[d.name]=cards[d.name+' matchups']=cards[d.from+' matchups']=S[d.id]?[S[d.id]]:[];
  T.Generations.forEach(x=>{const g=x.g||'';if(/^\d{4}/.test(g)&&g!=='2022')cards[x.t]=/Duel Monsters|Worldwide/.test(g)?[Y]:[X,F,E,A,V].filter(k=>g.includes('\u00b7 '+k))});
  T.Lore.forEach(x=>{if(x.t!=='Each series is its own world')cards[x.t]=[Y]});T['Legendary Moments'].forEach(x=>cards[x.t]=[Y]);
  /* Each new kind of monster arrived with a series, and every later series still has it. */
@@ -128,7 +128,7 @@ const VERS={
  put([V],"Falco's reusable Traps",'Micro Coder Link Summon');put([],'Gateway of the Six search');put([A],'Monkeyboard Pendulum setup');put([E],'Utopia Double finisher');put([Y,E],'Burn finisher');
  const list=[[Y,'2000 to 2004'],[X,'2004 to 2008'],[F,'2008 to 2011'],[E,'2011 to 2014'],[A,'2014 to 2017'],[V,'2017 to 2019']];
  VERS.yugioh={ask:'Which Yu-Gi-Oh! series are you into?',hideEmpty:1,home:1,mixed:['Lore','Card types'],list,eras:Object.fromEntries(list.map(([k])=>[k,[k]])),later:{},
-  label:(h,id)=>/\bGX$/.test(h)?X:sver('',id),cards,decks,adecks:{}}}
+  label:(h,id)=>h===A?A:/\bGX$/.test(h)?X:sver('',id),cards,decks,adecks:{}}}
 
 /* Bakugan: the first four series share one toy game (old4); Battle Planet is a different game, so it brings its own lessons and rules.
    Its rules were read on the fan-run Bakugan Wiki's "Trading Card Game/How to Play" page on Dec 22, 2026. span: a season tab that covers several series. */
