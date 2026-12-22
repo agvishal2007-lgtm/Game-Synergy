@@ -114,6 +114,8 @@ const seasons=(s,cid)=>`<div class="stabs" role="tablist">${s.map((p,j)=>`<butto
 // Game switcher: always visible, highlights where you are
 nav.innerHTML=`<a href="#/" data-k="" style="--c:${ALLC}">${gameIcon('all',30)}<span>All games</span></a>`+Object.keys(GAMES).map(k=>`<a href="#/${k}" data-k="${k}" style="--c:${GAMES[k].color}">${gameIcon(k,30)}<span>${GAMES[k].short}</span></a>`).join('');
 function setNav(){
+ // The home page already has "Pick your game", so the switcher only shows elsewhere.
+ nav.parentElement.hidden=!game&&!!app.querySelector('#greet');
  nav.querySelectorAll('a').forEach(a=>{const on=a.dataset.k===game;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');if(on)a.scrollIntoView({inline:'center',block:'nearest'})});
 }
 function favHome(){
@@ -478,7 +480,7 @@ function openHelp(){
  const kbd=t=>el('kbd','',t);
  const a=(href,t)=>{const e=el('a','',t);e.href=href;e.addEventListener('click',()=>box.querySelector('.x').click());return e};
  box.append(h2,
-  sec('Pick a game',p('Start on All games and tap a game, or use the buttons under the logo to jump between games. Open a game, then pick ',el('strong','','Learn'),', ',el('strong','','Story'),', ',el('strong','','Build'),' or ',el('strong','','Strategy'),'. The smaller buttons under it are the sections inside. New to a game? Start with Learn.')),
+  sec('Pick a game',p('Tap a game on the home page. Inside a game, the buttons under the logo jump between games, and the logo takes you home. Open a game, then pick ',el('strong','','Learn'),', ',el('strong','','Story'),', ',el('strong','','Build'),' or ',el('strong','','Strategy'),'. The smaller buttons under it are the sections inside. New to a game? Start with Learn.')),
   sec('Stuck on a rule?',p('Open ',a('#/ask','Rule Finder'),', pick your game and describe the situation. It shows the rules on this site that match.')),
   sec('Find anything',p('Press ',kbd('/'),' or the Search button to look through all the games, rules and decks at once.')),
   sec('Move around',p('With a section button selected, press ',kbd('\u2190'),' and ',kbd('\u2192'),' to move to the next one. ',kbd('Esc'),' closes a window.')),
