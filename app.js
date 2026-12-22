@@ -292,6 +292,19 @@ function filterPeople(){
  const pc=document.getElementById('pcount');if(pc)pc.textContent=n===C.length?'':n?`Showing ${n} of ${C.length}`:'Nobody matches. Try a shorter word or pick Everyone.';
  const sh=document.getElementById('pshow');if(sh)sh.value=pf}
 const pdecks=(k,p)=>{const L=(typeof DECKS!=='undefined'&&DECKS[k])||[],ids=new Set(p.decks);const w1=k==='magic'?p.name.split(/[ ,]/)[0]:'';L.forEach(d=>{const al=d.also||[];if(w1&&d.groups.some(g=>g[1].some(c=>c[1].startsWith(w1+' ')||c[1].startsWith(w1+','))))ids.add(d.id);if(al.includes(p.name)||(p.seasons||[]).some(s=>(s.k&&al.includes(s.k))||(s.x||[]).includes(d.id)))ids.add(d.id)});return L.filter(d=>ids.has(d.id))};
+// About stories are one file per game (story-<game>.js), fetched the first time a character page in that game opens.
+// A game that gets a story file must be added to STORYF.
+const STORY={},STORYF=['vanguard','magic'],STORYV=document.currentScript.src.split('?v=')[1]||'';
+function loadStory(k){
+ if(!STORYF.includes(k)||k in STORY)return;
+ STORY[k]=null;
+ const s=document.createElement('script');s.src=`story-${k}.js?v=${STORYV}`;
+ s.onload=()=>{const box=document.getElementById('pstory');if(!box||box.dataset.g!==k)return;const p=PEOPLE[k].list.find(x=>x.id===box.dataset.p);box.outerHTML=aboutHTML(k,p)};
+ s.onerror=()=>{delete STORY[k];s.remove()};
+ document.head.append(s)}
+function aboutHTML(k,p){
+ const st=(STORY[k]||{})[p.id];
+ return `<div id="pstory" class="psx" data-g="${k}" data-p="${p.id}">${st?`<section class="card psec"><h2>About</h2><div class="kvs">${st.map(([h,t])=>`<div class="kv"><h4>${h}</h4><p>${t}</p></div>`).join('')}</div></section>`:''}${p.about.length?`<section class="card psec"><h2>${st?'How they play':'About'}</h2>${parts(p.about)}</section>`:''}</div>`}
 function profile(id){
  const P=PEOPLE[game],i=P.list.findIndex(p=>p.id===id),p=P.list[i],g=GAMES[game];
  if(!p){app.innerHTML=`<div class="enter"><p class="pback"><a href="#/${game}">&lsaquo; Back to ${g.short||g.name}</a></p><div class="card"><h3>Character not found</h3><p class="muted">That page doesn't exist. Pick someone from the list instead.</p></div></div>`;return}
@@ -305,7 +318,7 @@ function profile(id){
  <div class="chips">${[MVIL.includes(p.name)?'Villain':'',p.role,p.sub,p.team].filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
  <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
  ${p.partner.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&p.partner.length>1?'Buddies':PARTNER[game]}</h2>${owner?`<p>Buddy of <a href="#/${game}/c/${owner.id}">${owner.name}</a>.</p>`:''}${p.partner.length&&BUDS[p.name]?buds(p.partner.map(n=>[n,Object.keys(BUDS[p.name]).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?`<ul class="plist">${p.partner.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
- ${(st=>`${st?`<section class="card psec"><h2>About</h2><div class="kvs">${st.map(([k,v])=>`<div class="kv"><h4>${k}</h4><p>${v}</p></div>`).join('')}</div></section>`:''}${p.about.length?`<section class="card psec"><h2>${st?'How they play':'About'}</h2>${parts(p.about)}</section>`:''}`)((STORY[game]||{})[p.id])}
+ ${aboutHTML(game,p)}
  ${p.seasons?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Decks through the series'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?p.seasons.map(s=>({...s,b:BUDS[p.name][s.n]})):p.seasons,charId(p.name))}</section>`:''}
  ${(h=>h?`<section class="card psec"><p class="muted">${ADNOTE}</p>${h}</section>`:'')(charId(p.name)?adeckRest(p.id,p.seasons):'')}
  ${game==='bakugan'&&ABK[p.id]?`<section class="card psec"><h2>All their Bakugan</h2>${ABK[p.id].map(([n,L])=>`<h3 class="adh">${n}</h3><ul class="bkl">${L.map(y=>`<li>${y}</li>`).join('')}</ul>`).join('')}</section>`:''}
@@ -313,7 +326,8 @@ function profile(id){
  ${rel.length?`<section class="card psec" id="related">${['Allies','Friends','Rivals','Rivals and enemies','Villains'].map(n=>[n,rel.filter(([r,l])=>relGroup(p,r,l)===n)]).filter(x=>x[1].length).map(([n,L])=>`<div class="prelg"><h2>${n}</h2><div class="prel">${L.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${pname(r)}</b><small>${l}</small></span></a>`).join('')}</div></div>`).join('')}</section>`:''}
  <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
  </div>`;
- document.title=p.name+' · '+g.name+' · Game Synergy'}
+ document.title=p.name+' · '+g.name+' · Game Synergy';
+ loadStory(game)}
 /* ---- Section menu: every game's sections sit under the same few choices. A section not listed here falls under Learn, so nothing can go missing. ---- */
 const TGROUPS={
  Learn:['Learn','Rules','Attributes','Colors','Card types','Keywords','House Rules','Variants','Formats'],
