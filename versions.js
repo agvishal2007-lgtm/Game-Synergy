@@ -136,7 +136,7 @@ const VERS={
  for(const t of ['Learn','Rules','Board','Attributes','Gate Cards','Ability Cards','Strategy','Combos','Top Deck','Lore'])T[t].forEach(x=>cards[x.t]=old4);
  put([N,G,M],'Bakugan Traps');put([G,M],'Battle Gear','How many you can bring');
  put([B],'Series 1 (2006)','Series 2 (2008)','BakuPearl and BakuClear (November 2008)','Naga takes the Silent Core','Six worlds become one');
- put([N],'New Vestroia');put([G],'Gundalian Invaders (2010)');put([M],'Mechtanium Surge (2011)');put([P],'Battle Planet (2019)','Battle Planet (2019 to 2023)');
+ put([N],'New Vestroia');put([G],'Gundalian Invaders (2010)');put([M],'Mechtanium Surge (2011)');put([P],'Battle Planet (2019)','Battle Planet (2019 to 2023)'); put([P],'Armored Alliance (2020)','Geogan Rising (2021)','Evolutions (2022)','Legends (2023)');
  put(old4,'The Dextra','Original (2007 to 2012)');put([],'Bakugan (2023)');
  const src=()=>c('Where this comes from','These rules were read on the fan-run Bakugan Wiki on Dec 22, 2026. It is a fan wiki, so check the rulebook in your set if something looks different.',['<a href="https://bakugan.wiki/wiki/Trading_Card_Game/How_to_Play" target="_blank" rel="noopener">How to Play on the Bakugan Wiki</a>'],'Source');
  const vids=(T.Learn.find(x=>x.t==='Which set to buy').x||{}).v;

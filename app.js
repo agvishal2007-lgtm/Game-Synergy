@@ -308,7 +308,7 @@ const PGEN={
   ['New Vestroia','Season 2','m:dan,drago,mira,marucho,shun f:ace,baron,elfin,runo,julie,alice,apollonir v:spectra,gus,mylene,shadow,volt,lync,hydron,clay,helios,zenoheld b:klaus,chan,joe,michael,preyas'],
   ['Gundalian Invaders','Season 3','m:dan,drago,marucho,shun,fabia,ren f:jake,julie,serena,nurzak,mason v:barodius,gill,airzel,kazarina,stoica,sid,lena,jesse,zenet'],
   ['Mechtanium Surge','Season 4','m:dan,drago,marucho,shun f:rafe,paige,mira,runo,julie,spectra,helios,fabia,ren,nurzak,gus r:gunz v:magmel,anubias,sellon,wiseman'],
-  ['Battle Planet','2018 on','m:dan-kouzo,wynton,lia,shun-bp,ajit r:magnus,benton,strata v:philomena','New series']]},
+  ['Battle Planet','2018 on','m:dan-kouzo,wynton,lia,lightning,shun-bp,ajit r:magnus,benton,strata v:philomena,haavik','New series']]},
  buddyfight:{label:'Generation',list:[
   ['Season 1','2014','m:gao,drum,tasuku f:jack,baku,kuguru,tetsuya,asmodai,zanya,akatsuki,kazane,kiri,jin,megumi,paruko,suzuha,genma,yota,hanako,takashi,tsurugi,stella,commander-i,kemura r:noboru,shosetsu v:kyoya,rouga,shido,sofia,raremaro,davide,elf,gremlin,sueroku,nobari,azi'],
   ['Hundred','2015','m:gao,drum,tasuku f:jack,baku,kuguru,tetsuya,asmodai,zanya,kazane,kiri,genma,paruko,hanako,tsurugi r:noboru v:ikazuchi,davide,kyoya,shido,sofia b:rouga,shosetsu'],
