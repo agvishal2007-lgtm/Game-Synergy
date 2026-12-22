@@ -129,7 +129,7 @@ magic:{short:"Magic",color:"#ff9f43",name:"Magic: The Gathering",blurb:"Five col
  "Legendary Moments":[
   c("The Lightning Helix topdeck","Pro Tour Honolulu 2006. Craig Jones needed a miracle against Olivier Ruel, drew Lightning Helix off the top at the critical moment, and burned him out. One of the most replayed draws in Magic history.")]
  }},
-vanguard:{short:"Vanguard",color:"#4cc9f0",name:"Cardfight!! Vanguard",blurb:"Ride your avatar. Check your triggers. Believe.",
+vanguard:{short:"Vanguard",color:"#4cc9f0",name:"Cardfight!! Vanguard",blurb:"Imagine it. Imagination becomes your strength.",
  tabs:{
  "Learn":[],
  "Rules":[
@@ -349,7 +349,7 @@ vanguard:{short:"Vanguard",color:"#4cc9f0",name:"Cardfight!! Vanguard",blurb:"Ri
  "Combos":[],
  "Top Deck":[c("Find your play style","Choose your first deck by the <b>style and specialty</b> you want to fight with. Ask yourself what you want to be doing every turn, then find the clan or nation that does it best. The ones below are examples.",["<b>You like using the soul:</b> Dark Irregulars or Pale Moon. Dark Irregulars get stronger the bigger the soul is, and Pale Moon calls units out of it. Genesis spends it in one big burst. In nations: Dark States.", "<b>You like building up rear-guards:</b> Royal Paladin. It calls units straight from the deck. Neo Nectar does it with copies. In nations: Stoicheia.", "<b>You like standing units and attacking again:</b> Nova Grappler, the clan Kamui uses. Aqua Force is the other one, if you like counting your attacks.", "<b>You like burning the other board:</b> Kagero retires rear-guards, and Narukami hits several at once. In nations: Dragon Empire.", "<b>You like stopping people from playing:</b> Link Joker locks, Megacolony paralyzes and Nubatama attacks the hand. In nations: Brandt Gate.", "<b>You like one giant vanguard:</b> Dimension Police.", "<b>You like drawing and knowing what comes next:</b> Oracle Think Tank. In nations: Keter Sanctuary.", "<b>You like giving things up for power:</b> Shadow Paladin or Tachikaze.", "<b>You like bringing units back:</b> Granblue from the drop zone, Bermuda Triangle from your hand.", "<b>Then:</b> play the same deck for ten games before you change any cards, so you learn what it really does."],"Start here")]
  }},
-uno:{short:"Uno",color:"#ff5a5f",name:"Uno",blurb:"Friendships end here.",
+uno:{short:"Uno",color:"#ff5a5f",name:"Uno",blurb:"UNO!",
  tabs:{
  "Learn":[],
  "Rules":[
@@ -410,7 +410,7 @@ uno:{short:"Uno",color:"#ff5a5f",name:"Uno",blurb:"Friendships end here.",
   c("Sources","Stacking and Seven-O are listed as house rules on Wikipedia.",null,"Source")],
  "Combos":[]
  }},
-yugioh:{short:"Yu-Gi-Oh!",color:"#a78bfa",name:"Yu-Gi-Oh!",blurb:"It's time to duel. Summon big, chain smart.",
+yugioh:{short:"Yu-Gi-Oh!",color:"#a78bfa",name:"Yu-Gi-Oh!",blurb:"It's time to duel!",
  tabs:{
  "Learn":[],
  "Rules":[
@@ -543,7 +543,7 @@ yugioh:{short:"Yu-Gi-Oh!",color:"#a78bfa",name:"Yu-Gi-Oh!",blurb:"It's time to d
  "Legendary Moments":[
   c("Exodia the Forbidden One","Get all five pieces in your hand at once and you win on the spot. It is the most famous win condition in the game.")]
  }},
-bakugan:{short:"Bakugan",color:"#f472b6",name:"Bakugan",blurb:"Roll it, stand it, win the Gate.",
+bakugan:{short:"Bakugan",color:"#f472b6",name:"Bakugan",blurb:"Bakugan, brawl!",
  tabs:{
  "Learn":[],
  "Rules":[
@@ -626,7 +626,7 @@ bakugan:{short:"Bakugan",color:"#f472b6",name:"Bakugan",blurb:"Roll it, stand it
   c("Six worlds become one","At the end of the first season, the six attribute worlds of Vestroia merge into New Vestroia, with a noble Dragonoid as its new core."),
   c("The Dextra","Holding all six attributes at once wins the game on the spot. Dan is the only character to pull it off, with his Perfect Dragonoid, who is all six attributes at once.")]
  }},
-buddyfight:{short:"Buddyfight",color:"#14b8a6",name:"Future Card Buddyfight",blurb:"Raise the flag. Call your buddy. Win the fight.",
+buddyfight:{short:"Buddyfight",color:"#14b8a6",name:"Future Card Buddyfight",blurb:"Raise the flag!",
  tabs:{
  "Learn":[],
  "Rules":[
