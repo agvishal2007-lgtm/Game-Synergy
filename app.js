@@ -88,7 +88,35 @@ const UNOC={Red:'#e5383b',Blue:'#2563eb',Green:'#2f9e44',Yellow:'#f2b705'};
 const unoRev=(x,y,z,f)=>`<g transform="translate(${x} ${y}) rotate(45) scale(${z})" fill="${f}">${[0,180].map(r=>`<path transform="rotate(${r})" d="M-12-23L-1-9H-7V2Q-7 8-1 8V18Q-17 18-17 2V-9H-23Z"/>`).join('')}</g>`;
 const unoSkip=(x,y,r,c)=>`<g fill="none" stroke="${c}" stroke-width="${r*.34}"><circle cx="${x}" cy="${y}" r="${r}"/><path d="M${x-r*.7} ${y+r*.7}L${x+r*.7} ${y-r*.7}"/></g>`;
 const unoMini=(x,y,f)=>`<rect x="${x-8}" y="${y-12}" width="16" height="24" rx="3" fill="${f}" stroke="#fff" stroke-width="2" transform="rotate(15 ${x} ${y})"/><rect x="${x-9}" y="${y-13}" width="18" height="26" rx="4" fill="none" stroke="#15171f" stroke-width=".8" transform="rotate(15 ${x} ${y})"/>`;
-function unoCard(n){const[c,...k]=n.split(' '),w=c==='Wild',bl=k[0]==='Customizable',v=w?(k[0]==='Draw'?'+4':''):k.join(' ')==='Draw Two'?'+2':k[0],q=Object.values(UNOC),col=w?'#15171f':UNOC[c];
+// Symbols for the other versions' cards, drawn on a 80x120 card around (40,60)
+function unoSym(s,c){
+ const t=(v,z,y=60)=>`<text x="40" y="${y+z*.35}" text-anchor="middle" font-size="${z}" font-weight="900" fill="${c}">${v}</text>`;
+ const p=(d,fill=c,more='')=>`<path d="${d}" fill="${fill}" ${more}/>`, line=d=>p(d,'none',`stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`);
+ const card=(x,y)=>unoMini(x,y,c), dot=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+ const person=(x,y)=>dot(x,y-9)+p(`M${x-9} ${y+9}q0-13 9-13t9 13z`);
+ const G={
+  skip:()=>unoSkip(40,60,15,c), rev:()=>unoRev(40,60,.9,c), skipall:()=>unoSkip(34,50,10,c)+unoSkip(46,70,10,c),
+  flip:()=>line('M27 54a14 14 0 0 1 25-3M53 66a14 14 0 0 1-25 3')+p('M55 44v13H43z')+p('M25 76V63h12z'),
+  'color?':()=>Object.values(UNOC).map((f,i)=>`<rect x="${i%2?41:25}" y="${i>1?58:40}" width="14" height="16" rx="3" fill="${f}"/>`).join('')+t('?',20,88),
+  'rev+4':()=>unoRev(40,47,.55,c)+t('+4',20,76), 'ALL+2':()=>t('ALL',17,50)+t('+2',22,72), 'team+2':()=>person(31,50)+person(50,50)+t('+2',20,76),
+  '+2name':()=>t('+2',22,48)+line('M28 72h24'), '+4name':()=>t('+4',22,48)+line('M28 72h24'),
+  team:()=>person(31,60)+person(50,60), target:()=>line('M40 40v10M40 70v10M20 60h10M50 60h10')+`<circle cx="40" cy="60" r="13" fill="none" stroke="${c}" stroke-width="4"/>`+dot(40,60,4),
+  swap:()=>line('M26 52h26m-7-8 8 8-8 8M54 70H28m7-8-8 8 8 8'), spin:()=>`<circle cx="40" cy="60" r="18" fill="none" stroke="${c}" stroke-width="4"/>`+line('M40 42v36M22 60h36M27 47l26 26M53 47 27 73'),
+  drop:()=>p('M40 38q17 22 17 31a17 17 0 0 1-34 0q0-9 17-31z'), gift:()=>line('M25 57h30v24H25zM22 50h36v7H22zM40 50v31M40 50c-14-2-10-14 0 0 10-14 14-2 0 0'),
+  burst:()=>p('M40 36l6 15 15-6-7 14 14 8-16 4 3 16-13-10-9 13-2-16-16 1 12-11-10-12 16 3z'),
+  two:()=>card(46,54)+card(33,68), tower:()=>p('M30 80V46h5v-6h4v6h2v-6h4v6h5v34z'), hand:()=>p('M29 62V46a3 3 0 0 1 6 0v11V41a3 3 0 0 1 6 0v16-14a3 3 0 0 1 6 0v17-9a3 3 0 0 1 6 0v19q0 14-12 14-10 0-18-16a3 3 0 0 1 5-3z'),
+  lines:()=>[46,56,66,76].map(y=>line(`M29 ${y}h22`)).join(''), pass:()=>line('M40 56V40m-7 7 7-7 7 7')+card(40,72),
+  crown:()=>p('M22 74l-2-29 12 11 8-18 8 18 12-11-2 29zM22 77h36v6H22z'), jester:()=>p('M24 74q-6-24-6-26 14 2 16 14 2-20 6-24 4 4 6 24 2-12 16-14 0 2-6 26z')+dot(18,46,4)+dot(40,36,4)+dot(62,46,4)+p('M24 77h32v6H24z'),
+  point:()=>line('M24 62h24m-9-9 10 9-10 9')+dot(58,62,5), pile:()=>card(46,50)+card(40,60)+card(33,70), link:()=>`<g fill="none" stroke="${c}" stroke-width="5" transform="rotate(-35 40 60)"><rect x="18" y="52" width="26" height="16" rx="8"/><rect x="36" y="52" width="26" height="16" rx="8"/></g>`,
+  tally:()=>line('M31 45v30M40 45v30M49 45v30'), name:()=>line('M28 68h24')+t('abc',13,52), skipto:()=>line('M26 64c4-28 26-28 29-2m-9-6 9 7 6-10')+line('M28 80h24'),
+  shield:()=>p('M40 38l18 6v16q-3 17-18 24-15-7-18-24V44z'), mark:()=>line('M31 45v30M41 45v30')+t('+',26,60).replace('x="40"','x="55"'),
+  pen:()=>p('M27 73l3-10 22-22 7 7-22 22z')+line('M27 82h26'), star:()=>p('M40 38l6 15 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1z'),
+  recover:()=>G.flip()+t('1',16), recover3:()=>G.flip()+t('3',16), heart:()=>p('M40 80C16 63 20 42 32 42q6 0 8 7 2-7 8-7c12 0 16 21-8 38z'),
+  pass8:()=>t('8',36,54)+line('M27 80h26m-7-6 7 6-7 6')};
+ return G[s]?G[s]():t(s,s.length>4?13:s.length>2?17:s.length>1?26:38);
+}
+const UNOX={Pink:'#d6336c',Teal:'#0f8b8d',Purple:'#7048e8'};
+function unoCard(n){const V=typeof UNOV!=='undefined'&&UNOV[n];if(V)return unoFace(V[0],V[1]);const[c,...k]=n.split(' '),w=c==='Wild',bl=k[0]==='Customizable',v=w?(k[0]==='Draw'?'+4':''):k.join(' ')==='Draw Two'?'+2':k[0],q=Object.values(UNOC),col=w?'#15171f':UNOC[c];
  const wheel=`<g transform="rotate(20 40 60)">${[['M40 60V18A24 42 0 0 1 64 60Z',0],['M40 60H64A24 42 0 0 1 40 102Z',1],['M40 60V102A24 42 0 0 1 16 60Z',2],['M40 60H16A24 42 0 0 1 40 18Z',3]].map(([d,i])=>`<path d="${d}" fill="${q[i]}"/>`).join('')}</g>`;
  const oval='<ellipse cx="40" cy="60" rx="24" ry="42" fill="#fff" transform="rotate(20 40 60)"/>';
  const num=(x,y,size,fill,more='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${fill}" ${more}>${v}</text>${v==='6'||v==='9'?`<rect x="${x-size*.25}" y="${y+size*.08}" width="${size*.5}" height="${size*.09}" fill="${fill}"/>`:''}`;
@@ -96,7 +124,12 @@ function unoCard(n){const[c,...k]=n.split(' '),w=c==='Wild',bl=k[0]==='Customiza
   :oval+(v==='Reverse'?unoRev(40,60,.9,col):v==='Skip'?unoSkip(40,60,15,col):v==='+2'?unoMini(45,52,col)+unoMini(35,68,col):num(40,75,42,col));
  const corner=v==='Reverse'?unoRev(14,17,.27,'#fff'):v==='Skip'?unoSkip(14,16,5,'#fff'):v?num(v.length>1?17:14,21,14,'#fff'):w?'<g transform="translate(14 17) scale(.18) translate(-40 -60)">'+wheel+'</g>':'';
  return `<svg class="ucard" viewBox="0 0 80 120" aria-hidden="true"><rect width="80" height="120" rx="10" fill="#fff"/><rect x="5" y="5" width="70" height="110" rx="7" fill="${col}"/>${mid}${corner}<g transform="rotate(180 40 60)">${corner}</g></svg>`}
-const shotRow=n=>`<div class="shots">${n.map(y=>{const[name,cap]=Array.isArray(y)?y:[y,''],src=shotSrc(game,name),in_=`${game==='uno'?unoCard(name):`<img loading="lazy" alt="" src="${src}" onerror="this.closest('.shot').classList.add('nopic')">`}<span>${name}</span>${cap?`<small>${cap}</small>`:''}`;
+function unoFace(c,s){
+ const w=c==='Wild',col=w?'#15171f':UNOC[c]||UNOX[c],ink=w?'#15171f':col;
+ const oval='<ellipse cx="40" cy="60" rx="27" ry="44" fill="#fff" transform="rotate(20 40 60)"/>';
+ const corner=w?Object.values(UNOC).map((f,i)=>`<rect x="${9+i%2*7}" y="${9+(i>1)*7}" width="6" height="6" rx="1.5" fill="${f}"/>`).join(''):`<g transform="translate(14 16) scale(.28) translate(-40 -60)">${unoSym(s,'#fff')}</g>`;
+ return `<svg class="ucard" viewBox="0 0 80 120" aria-hidden="true"><rect width="80" height="120" rx="10" fill="#fff"/><rect x="5" y="5" width="70" height="110" rx="7" fill="${col}"/>${oval}${unoSym(s,ink)}${corner}<g transform="rotate(180 40 60)">${corner}</g></svg>`}
+const shotRow=n=>`<div class="shots">${n.map(y=>{const[name,cap]=Array.isArray(y)?y:[y,''],src=shotSrc(game,name),in_=`${game==='uno'?unoCard(name):`<img loading="lazy" alt="" src="${src}" onerror="this.closest('.shot').classList.add('nopic')">`}<span>${game==='uno'?name.split(' · ')[0]:name}</span>${cap?`<small>${cap}</small>`:''}`;
  return `<button type="button" class="shot" data-shot="${name.replace(/"/g,'&quot;')}" aria-label="See ${name.replace(/"/g,'&quot;')} and read what it does">${in_}</button>`}).join('')}</div>`;
 const vidBox=v=>`<figure class="vid"><button type="button" class="vplay" data-vid="${v[0]}" data-vt="${v[1].replace(/"/g,'&quot;')}" aria-label="Play video: ${v[1].replace(/"/g,'&quot;')}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg" onerror="this.remove()"><i aria-hidden="true"></i></button><figcaption><b>${v[1]}</b><small>${v[2]}</small></figcaption></figure>`;
 // Guide links open in a new tab, but YouTube ones play on the page like the other videos
@@ -283,7 +316,7 @@ function profile(id){
  document.title=p.name+' · '+g.name+' · Game Synergy'}
 /* ---- Section menu: every game's sections sit under the same few choices. A section not listed here falls under Learn, so nothing can go missing. ---- */
 const TGROUPS={
- Learn:['Learn','Rules','Attributes','Colors','Card types','Keywords','House Rules','Variants'],
+ Learn:['Learn','Rules','Attributes','Colors','Card types','Keywords','House Rules','Variants','Formats'],
  Story:['Characters','Planeswalkers','Brawlers','Teams','Generations','History','Lore'],
  Decks:['Decks','Famous Decks','Top Deck','Clans','Nations','Worlds','Gate Cards','Ability Cards','Traps and Gear','Cards'],
  Strategy:['Strategy','Matchups','Combos']};
@@ -291,7 +324,7 @@ const TGICON={Learn:'Learn',Story:'Characters',Decks:'Decks',Strategy:'Combos'};
 const TGCOLOR={Learn:'#4cc9f0',Story:'#b39cff',Decks:'#ffab57',Strategy:'#4fe0a5'};
 const tglabel=g=>g==='Decks'?'Build':g;
 // The name on each small button, and a few words on what is inside.
-const TINFO={Learn:['Basics','Start here, level by level'],Rules:['Rules','Setup, the table and your turn'],Attributes:['Attributes','What each element does'],Colors:['Colors','What each color is good at'],'Card types':['Card types','What each kind of card does'],Keywords:['Keywords','Special words on the cards'],'House Rules':['House rules','Rules people add at home'],Variants:['Other versions','Uno Flip, Uno Attack and more'],
+const TINFO={Learn:['Basics','Start here, level by level'],Rules:['Rules','Setup, the table and your turn'],Attributes:['Attributes','What each element does'],Colors:['Colors','What each color is good at'],'Card types':['Card types','What each kind of card does'],Keywords:['Keywords','Special words on the cards'],'House Rules':['House rules','Rules people add at home'],Variants:['Other versions','Uno Flip, Uno Attack and more'],Formats:['Formats and versions','Other ways the game is played'],
  Characters:['Characters','Heroes, friends, rivals, villains'],Planeswalkers:['Planeswalkers','The faces of Magic'],Brawlers:['Brawlers','Heroes and villains'],Teams:['Teams','Who fights together'],Generations:['Generations','Every era, in order'],History:['History','How the game changed'],Lore:['Lore','The world behind the game'],
  Decks:['Decklists','Full decks you can copy'],'Famous Decks':['Famous decks','Decks people still talk about'],'Top Deck':['Deck styles','Find how you like to play'],Clans:['Clans','How each clan plays'],Nations:['Nations','How each nation plays'],Worlds:['Worlds','How each world plays'],'Gate Cards':['Gate Cards','The cards you battle on'],'Ability Cards':['Ability Cards','Boosts and tricks'],'Traps and Gear':['Traps and Gear','Extra power for battle'],Cards:['Card search','Look up any Magic card'],
  Strategy:['Tips','Play smarter'],Matchups:['Matchups','What beats what'],Combos:['Combos','Cards that work together']};
