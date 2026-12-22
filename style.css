@@ -724,3 +724,8 @@ footer .linkbtn{background:none;border:0;padding:0;min-height:0;box-shadow:none;
 .greet input{min-width:0;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
 .greet .btn{min-height:44px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
 .hero h1{text-wrap:balance}
+/* Bigger, coloured tagline and home intro line */
+.tagline{font-size:clamp(18px,3.4vw,23px);font-weight:800;color:#ffd166;text-wrap:balance}
+#greet~p{font-size:clamp(19px,3vw,23px);font-weight:600;color:#7dd3fc;max-width:34ch;margin-inline:auto;text-wrap:balance}
+html[data-theme=light] .tagline{color:#9a5b00}
+html[data-theme=light] #greet~p{color:#0b63a8}
