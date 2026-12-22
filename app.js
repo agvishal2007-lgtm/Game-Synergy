@@ -18,6 +18,7 @@ function clean(o){const r={};if(!o||typeof o!=='object')return r;
  for(const k of['calm','hideSoon','fresh'])if(o[k]===true)r[k]=true;
  if(Array.isArray(o.fav)){const f=[...new Set(o.fav.filter(x=>typeof x==='string'&&/^[cd]:[a-z]+:[a-z0-9-]{1,60}$/.test(x)))].slice(0,200);if(f.length)r.fav=f}
  if(o.quiz&&typeof o.quiz==='object'){const q={};for(const k in o.quiz){const [lv,g,x]=k.split(':'),n=o.quiz[k];if(x===undefined&&['easy','normal','hard'].includes(lv)&&(g==='all'||Object.hasOwn(GAMES,g))&&Number.isInteger(n)&&n>0&&n<1e7)q[k]=n}if(Object.keys(q).length)r.quiz=q}
+ if(o.ver&&typeof o.ver==='object'){const v={};for(const k in o.ver)if(Object.hasOwn(VERS,k)&&VERS[k].list.some(x=>x[0]===o.ver[k]))v[k]=o.ver[k];if(Object.keys(v).length)r.ver=v}
  if(typeof o.name==='string'&&o.name.trim())r.name=o.name.trim().slice(0,24);
  if(typeof o.start==='string'&&GAMES[o.start])r.start=o.start;
  if(typeof o.accent==='string'&&/^#[0-9a-f]{6}$/i.test(o.accent))r.accent=o.accent.toLowerCase();
@@ -154,7 +155,7 @@ const parts=l=>{
  // A deck: strengths and weaknesses first, the turn-by-turn plan one tap away.
  return `<div class="pros">${good?box(good,'good'):''}${bad?box(bad,'bad'):''}</div>${rest.length?`<details class="plan"><summary>How to play it</summary><div class="kvs">${body}</div></details>`:''}`};
 const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>x.x&&x.x.h?`<div class="ghd"><h2>${x.t}</h2>${x.d?`<p class="muted">${x.d}</p>`:''}</div>`:`<div class="card${x.x&&(x.x.f||x.x.w)?' span':''}${x.x&&x.x.lv?' lesson':''}${x.s?' person':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}${x.x&&x.x.tag?`<span class="tag">${x.x.tag}</span>`:''}<h3>${x.x&&x.x.lv?`<span class="lnum">${x.x.lv}</span>`:''}${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?parts(x.l):''}${more(x.x)}${x.x&&x.x.sec?secCard(x.x):''}${deckFor(x.t)&&!x.s?`<button type="button" class="deck-btn" data-deck="${deckFor(x.t).id}">View decklist &rsaquo;</button>`:''}${x.s?seasons(x.s,charId(x.t)):''}${x.s&&charId(x.t)?(h=>h?h:'')(adeckRest(charId(x.t),x.s)):''}</div>`).join('')}</div>`;
-const sdecks=p=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[],out=[],d=p.k&&deckFor(p.k);if(d)out.push(d);(p.x||[]).forEach(id=>{const e=L.find(z=>z.id===id);if(e&&!out.includes(e))out.push(e)});return out};
+const sdecks=p=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[],out=[],d=p.k&&deckFor(p.k);if(d)out.push(d);(p.x||[]).forEach(id=>{const e=L.find(z=>z.id===id);if(e&&!out.includes(e))out.push(e)});return out.filter(d=>vdeck(d.id))};
 // The buddy's own page, whether it is listed under its full name or its short one. Only monster pages count.
 const budPage=n=>{const A=PEOPLE.buddyfight.list.filter(p=>p.partnerOf||p.role==='Buddy'||['batzz','jack','garga','asmodai','azi'].includes(p.id));return A.find(p=>p.name===n)||A.find(p=>p.name.endsWith(', '+n))||A.find(p=>n.endsWith(', '+p.name))};
 /* Partner tiles, the same in every game: a picture, the name, and a short line. A tile with a page to open is a link. */
@@ -207,6 +208,38 @@ function paintCombo(){
  b.querySelector('[data-a=next]').textContent=step==COMBO.steps.length-1?'Again':'Next';
  b.querySelector('[data-a=play]').textContent=timer?'Pause':'Auto play';
 }
+/* ---- Version picker (versions.js): `ver` is the version picked for the open game, or '' for all of them ---- */
+let ver='';
+const syncVer=()=>{ver=(prefs().ver||{})[game]||''};
+const inV=tags=>!ver||!tags||tags.includes(ver);
+const vdeck=id=>!ver||inV(VERS[game].decks[id]);
+/* One tab's cards for the picked version: tagged cards from other versions go, and so does a heading left with nothing under it. */
+function vcards(l){
+ if(!ver)return l;
+ const T=VERS[game].cards,D=VERS[game].decks,world=id=>((DECKS[game]||[]).find(d=>d.id===id)||{}).tag;
+ return l.filter(x=>inV(T[x.t])).filter((x,i,a)=>!(x.x&&x.x.h)||(a[i+1]&&!(a[i+1].x&&a[i+1].x.h)))
+  .map(x=>x.x&&x.x.sec?{...x,x:{...x.x,sec:x.x.sec.filter(s=>!s[4].length||s[4].some(id=>inV(T[world(id)]))).map(s=>[...s.slice(0,4),s[4].filter(vdeck),...s.slice(5)])}}:x)}
+const vgone=(tn,l)=>ver&&!VERS[game].mixed.includes(tn)&&!(tn==='Decks'&&showDecks())&&l.some(x=>VERS[game].cards[x.t])&&!l.some(x=>VERS[game].cards[x.t]&&inV(VERS[game].cards[x.t]));
+const pgens=p=>PGEN[game].list.filter(x=>x.g.some(g=>g[1].includes(p.id))).map(x=>x.n);
+/* A character's buddies in the picked version. One with no season on record is always kept. */
+const vbuds=p=>{const B=game==='buddyfight'&&BUDS[p.name];if(!ver||!B||!Object.keys(B).length)return p.partner;return p.partner.filter(n=>(B[ver]||[]).includes(n))};
+const inVer=p=>{if(!ver||pgens(p).includes(ver))return true;const o=game==='buddyfight'&&PEOPLE[game].list.filter(q=>q.partner.some(n=>budPage(n)===p));return !!o&&o.some(q=>pgens(q).includes(ver)&&vbuds(q).some(n=>budPage(n)===p))};
+/* The version a deck from the show belongs to: its own label, then versions.js, then the only version its owner is in. */
+function adver(id,i){const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
+function showDecks(){
+ const A=ver&&typeof ADK!=='undefined'&&ADK[game];if(!A)return '';
+ const L=PEOPLE[game].list.map(p=>[p,(A[p.id]||[]).map((_,i)=>i).filter(i=>adver(p.id,i)===ver)]).filter(x=>x[1].length);
+ return L.length?`<section class="card psec"><h2>Decks from the show</h2><p class="muted">${ADNOTE}</p>${L.map(([p,I])=>`<h3 class="adh"><a href="#/${game}/c/${p.id}">${p.name}</a></h3><div class="adks">${I.map(i=>adeckBtn(p.id,i,ver)).join('')}</div>`).join('')}</section>`:''}
+function verBar(){
+ const V=VERS[game];if(!V)return '';const L=[['','Everything'],...V.list],j=L.findIndex(x=>x[0]===ver),n=k=>k||'All';
+ return `<section class="vbar" style="--n:${L.length}" aria-labelledby="vbar-h"><p id="vbar-h">${V.ask}</p>${picker(L.map(([k,y])=>`<button type="button" class="stab" data-ver="${k}" aria-pressed="${k===ver}"><b>${n(k)}</b><small>${y}</small></button>`),j,n(ver),'vlist','role="group" aria-labelledby="vbar-h"')}</section>`}
+const verNone=t=>`<div class="card vnone"><h3>No ${(TINFO[t]||[t])[0].toLowerCase()} from ${ver} here yet</h3><p class="muted">Only what every version shares is shown.</p><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
+function pickVer(v){
+ const all={...prefs().ver};if(v)all[game]=v;else delete all[game];GS_PREFS.set({ver:all});
+ for(const k in SECM)if(k.startsWith(game+'/'))delete SECM[k];
+ const m=location.hash.match(/^#\/[a-z]+\/c\/([a-z0-9-]+)$/),y=scrollY;
+ if(m)profile(m[1]);else page(false);
+ scrollTo(0,y)}
 /* ---- Character dex and profile pages ---- */
 let pq='',pf='';
 const MVIL=['Nicol Bolas, Planeswalker','Tezzeret the Seeker','Ob Nixilis Reignited'];
@@ -284,7 +317,7 @@ document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.c
 const pname=p=>p.name+(p.nick?` <span class="nick">(${p.nick})</span>`:'');
 const pthumb=p=>p.x&&p.x.img?`<img alt="" loading="lazy" src="${p.x.img}">`:(p.x&&p.x.p?portrait(...p.x.p):'');
 function pbody(){
- const P=PEOPLE[game],G=pgen&&PGEN[game].list.find(x=>x.n===pgen);
+ const P=PEOPLE[game],pg=VERS[game]?ver:pgen,G=pg&&PGEN[game].list.find(x=>x.n===pg);
  const groups=G?G.g.map(([n,ids])=>[n,ids.map(id=>P.list.find(p=>p.id===id)).filter(Boolean)]):PORDER.map(n=>[n,P.list.filter(p=>pgroup(game,p)===n)]).filter(x=>x[1].length);
  let buddies=[];
  if(game==='buddyfight'){buddies=buddyList(groups.flatMap(x=>x[1]));const own=new Set(buddies.map(b=>b.page).filter(Boolean));groups.forEach(g=>g[1]=g[1].filter(p=>!own.has(p)))}
@@ -297,7 +330,7 @@ function pbody(){
 const budImg=n=>BIMG[n]?`<img src="${iv('images/char/'+BIMG[n]+'.webp')}" alt="" loading="lazy">`:`<img src="${iv('images/bf/'+slug(n)+'.webp')}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nopic');this.remove()">`;
 function buddyList(owners){
  const all=PEOPLE.buddyfight.list,M=new Map();
- owners.forEach(o=>o.partner.forEach(n=>{if(!M.has(n))M.set(n,{n,by:[],page:budPage(n)});M.get(n).by.push(o.name)}));
+ owners.forEach(o=>vbuds(o).forEach(n=>{if(!M.has(n))M.set(n,{n,by:[],page:budPage(n)});M.get(n).by.push(o.name)}));
  return [...M.values()]}
 const budCard=(b,i)=>{const owner=PEOPLE.buddyfight.list.find(p=>p.name===b.by[0]),id=(b.page||owner).id,who='Buddy of '+b.by.join(', ');
  return `<a class="card pcard" href="#/buddyfight/c/${id}" data-r="" data-g="Buddies" data-n="${(b.n+' '+who+' buddies').toLowerCase().replace(/"/g,'')}" ${idx(i)}><div class="pimg">${b.page?pthumb(b.page):budImg(b.n)}</div><h3>${b.n}</h3><p class="muted">${who}</p></a>`};
@@ -305,7 +338,7 @@ function people(){
  const P=PEOPLE[game],W=PGEN[game];if(pgame!==game){pgame=game;pgen=pf=pq=''}
  const body=pbody();
  return `${P.intro.length?cards(P.intro):''}<div class="pbar"><label class="inp psearch"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="pq" type="search" placeholder="Search ${P.tab.toLowerCase()}…" aria-label="Search ${P.tab.toLowerCase()}" autocomplete="off" value="${pq.replace(/"/g,'&quot;')}"></label>
- <div class="psels">${W?`<label class="psel"><span>${W.label}</span><select id="pgen">${pgenOpts(W)}</select></label>`:''}<label class="psel"><span>Show</span><select id="pshow">${pshow()}</select></label></div></div>
+ <div class="psels">${W&&!VERS[game]?`<label class="psel"><span>${W.label}</span><select id="pgen">${pgenOpts(W)}</select></label>`:''}<label class="psel"><span>Show</span><select id="pshow">${pshow()}</select></label></div></div>
  <div id="pbody">${body}</div>
  ${P.notes.length?`<h2 class="psrc">Good to know</h2>${cards(P.notes)}`:''}`}
 function filterPeople(){
@@ -331,25 +364,29 @@ function aboutHTML(k,p){
 function profile(id){
  const P=PEOPLE[game],i=P.list.findIndex(p=>p.id===id),p=P.list[i],g=GAMES[game];
  if(!p){app.innerHTML=`<div class="enter"><p class="pback"><a href="#/${game}">&lsaquo; Back to ${g.short||g.name}</a></p><div class="card"><h3>Character not found</h3><p class="muted">That page doesn't exist. Pick someone from the list instead.</p></div></div>`;return}
- setAccent(g.color);
- const cid=charId(p.name),sk=new Set((p.seasons||[]).filter(s=>!cid||!adeckFor(cid,s.n).length).flatMap(s=>sdecks(s)).map(d=>d.id));
- const ds=pdecks(game,p).filter(d=>!sk.has(d.id)),prev=P.list[(i+P.list.length-1)%P.list.length],next=P.list[(i+1)%P.list.length];
+ setAccent(g.color);syncVer();
+ /* A character who is not in the picked version keeps their full page, with a note saying so. */
+ const picked=ver,here=inVer(p);if(!here)ver='';
+ const vnote=!picked?'':`<div class="vnote" role="status"><span>${here?`Showing <b>${picked}</b> only.`:`<b>${p.name}</b> is not in ${picked}, so this page shows everything.`}</span><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
+ const SS=p.seasons&&ver?p.seasons.filter(s=>s.n===ver):p.seasons,VL=picked&&here?P.list.filter(inVer):P.list,vi=VL.indexOf(p),PB=vbuds(p);
+ const cid=charId(p.name),sk=new Set((SS||[]).filter(s=>!cid||!adeckFor(cid,s.n).length).flatMap(s=>sdecks(s)).map(d=>d.id));
+ const ds=pdecks(game,p).filter(d=>!sk.has(d.id)&&vdeck(d.id)),prev=VL[(vi+VL.length-1)%VL.length],next=VL[(vi+1)%VL.length];
  const owner=p.partnerOf&&P.list.find(x=>x.id===p.partnerOf);
- const rel=p.rel.map(([rid,lbl])=>[P.list.find(x=>x.id===rid),lbl]).filter(r=>r[0]);
- app.innerHTML=`<div class="enter profile"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>
+ const rel=p.rel.map(([rid,lbl])=>[P.list.find(x=>x.id===rid),lbl]).filter(r=>r[0]&&inVer(r[0]));
+ app.innerHTML=`<div class="enter profile"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>${vnote}
  <section class="phero card"><div class="pimg big">${pthumb(p)}</div><div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${pname(p)}</h1>${p.who?`<p class="pwho">${p.who}</p>`:''}${p.d?`<p class="lead">${p.d}</p>`:''}
  <div class="chips">${[MVIL.includes(p.name)?'Villain':'',p.role,p.sub,p.team].filter((c,i,a)=>c&&a.indexOf(c)===i).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
  <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
- ${p.partner.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&p.partner.length>1?'Buddies':PARTNER[game]}</h2>${owner?ptiles([{href:`#/${game}/c/${owner.id}`,img:owner.x&&owner.x.img,name:owner.name,cap:'Buddy of'}]):''}${p.partner.length&&game==='buddyfight'?buds(p.partner.map(n=>[n,Object.keys(BUDS[p.name]||{}).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?ptiles(p.partner.map(n=>({name:n,img:game==='bakugan'?iv('images/bk/partner-'+slug(n)+'.webp'):CDIR[game]?shotSrc(game,n):'',card:!!CDIR[game]&&game!=='bakugan'}))):''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
+ ${PB.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&PB.length>1?'Buddies':PARTNER[game]}</h2>${owner?ptiles([{href:`#/${game}/c/${owner.id}`,img:owner.x&&owner.x.img,name:owner.name,cap:'Buddy of'}]):''}${PB.length&&game==='buddyfight'?buds(PB.map(n=>[n,Object.keys(BUDS[p.name]||{}).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?ptiles(p.partner.map(n=>({name:n,img:game==='bakugan'?iv('images/bk/partner-'+slug(n)+'.webp'):CDIR[game]?shotSrc(game,n):'',card:!!CDIR[game]&&game!=='bakugan'}))):''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${aboutHTML(game,p)}
- ${p.seasons?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Decks through the series'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?p.seasons.map(s=>({...s,b:BUDS[p.name][s.n]})):p.seasons,charId(p.name))}</section>`:''}
- ${(h=>h?`<section class="card psec"><p class="muted">${ADNOTE}</p>${h}</section>`:'')(charId(p.name)?adeckRest(p.id,p.seasons):'')}
+ ${SS&&SS.length?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Decks through the series'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?SS.map(s=>({...s,b:BUDS[p.name][s.n]})):SS,charId(p.name))}</section>`:''}
+ ${(h=>h?`<section class="card psec"><p class="muted">${ADNOTE}</p>${h}</section>`:'')(charId(p.name)?adeckRest(p.id,SS,ver&&VERS[game]?i=>adver(p.id,i)===ver:null):'')}
  ${game==='bakugan'&&ABK[p.id]?`<section class="card psec"><h2>All their Bakugan</h2>${ABK[p.id].map(([n,L])=>`<h3 class="adh">${n}</h3><ul class="bkl">${L.map(y=>`<li>${y}</li>`).join('')}</ul>`).join('')}</section>`:''}
  ${ds.length?`<section class="card psec"><h2>${game==='magic'?'Decks that play this card':p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">${game==='magic'?'Decklists on this site that run a version of this planeswalker.':'Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.'}</p><div class="pdecks">${ds.map(d=>`<button type="button" class="deck-btn" data-deck="${d.id}">${d.name} &rsaquo;</button>`).join('')}</div></section>`:''}
  ${rel.length?`<section class="card psec" id="related">${['Allies','Friends','Rivals','Rivals and enemies','Villains'].map(n=>[n,rel.filter(([r,l])=>relGroup(p,r,l)===n)]).filter(x=>x[1].length).map(([n,L])=>`<div class="prelg"><h2>${n}</h2><div class="prel">${L.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${pname(r)}</b><small>${l}</small></span></a>`).join('')}</div></div>`).join('')}</section>`:''}
  <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
  </div>`;
- document.title=p.name+' · '+g.name+' · Game Synergy';
+ ver=picked;document.title=p.name+' · '+g.name+' · Game Synergy';
  loadStory(game)}
 /* ---- Section menu: every game's sections sit under the same few choices. A section not listed here falls under Learn, so nothing can go missing. ---- */
 const TGROUPS={
@@ -373,10 +410,12 @@ function menu(){
  ${sub.length>1?picker(sub.map(t=>{const[n,h]=TINFO[t]||[t,''];return `<button type="button" data-tab="${t}" aria-pressed="${t===tab}"><i>${tabIcon(t)}</i><span><b>${n}</b>${h?`<small>${h}</small>`:''}</span></button>`}),sub.indexOf(tab),(TINFO[tab]||[tab])[0],`tabs subtabs n${sub.length}`,`role="group" aria-label="${tglabel(cg)}"`):''}</div>`}
 const search=()=>`<h2>Look up any Magic card</h2><form id="f"><input id="q" placeholder="Try: Lightning Bolt" aria-label="Card name" autocomplete="off"><button>Search</button></form><div id="out"></div>`;
 function page(anim,focusKey){
- const g=GAMES[game],t=g.tabs[tab];
- setAccent(g.color);const[sec,cnt]=stats(game);
- app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${Object.entries(FQ).filter(([k,q])=>q.game===game).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
- ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+sectioned(tab,t,TL.includes(tab))}</div>`;
+ syncVer();const g=GAMES[game],t=g.tabs[tab];
+ /* Search or a quiz sent you to a card from another version: go back to all versions so it can be seen. */
+ if(ver&&pendingCard&&Array.isArray(t)&&t.some(c=>strip(c.t)===pendingCard)&&!vcards(t).some(c=>strip(c.t)===pendingCard)){const all={...prefs().ver};delete all[game];GS_PREFS.set({ver:all});ver=''}
+ setAccent(g.color);let[sec,cnt]=stats(game);if(ver)cnt=Object.values(g.tabs).reduce((n,v)=>n+(Array.isArray(v)?vcards(v).length:v==='people'?PEOPLE[game].list.filter(inVer).length:0),0);
+ app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${verBar()}${Object.entries(FQ).filter(([k,q])=>q.game===game).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
+ ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+(vgone(tab,t)?verNone(tab):'')+sectioned(tab,vcards(t),TL.includes(tab))+(tab==='Decks'?showDecks():'')}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';
@@ -399,7 +438,8 @@ function route(){
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('pick-now')){const w=b.closest('.pick'),open=w.classList.toggle('open');b.setAttribute('aria-expanded',String(open));const cur=open&&w.querySelector('[aria-pressed=true],[aria-selected=true]');if(cur){const l=cur.parentElement;l.scrollTop+=cur.getBoundingClientRect().top-l.getBoundingClientRect().top-8}return}
- if(b.dataset.step){const L=[...b.closest('.pick').querySelector('.pick-list').children],i=L.findIndex(x=>x.matches('[aria-pressed=true],[aria-selected=true]'));L[(i+ +b.dataset.step+L.length)%L.length].click();if(!b.isConnected){const n=app.querySelector(`.gmenu [data-step="${b.dataset.step}"]`);if(n)n.focus({preventScroll:true})}return}
+ if(b.dataset.step){const inBar=!!b.closest('.vbar'),L=[...b.closest('.pick').querySelector('.pick-list').children],i=L.findIndex(x=>x.matches('[aria-pressed=true],[aria-selected=true]'));L[(i+ +b.dataset.step+L.length)%L.length].click();if(!b.isConnected){const n=app.querySelector(`${inBar?'.vbar':'.gmenu'} [data-step="${b.dataset.step}"]`);if(n)n.focus({preventScroll:true})}return}
+ if(b.dataset.ver!==undefined){const v=b.dataset.ver;pickVer(v);const n=[...app.querySelectorAll('.vbar [data-ver]')].find(x=>x.dataset.ver===v),t=n&&n.offsetParent?n:app.querySelector('.vbar .pick-now')||app.querySelector('h1');if(t)t.focus({preventScroll:true});return}
  if(b.dataset.ps){pickSection(b);return}
  if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});paintPick(b);return}
  if(b.dataset.deck){openDeck(b.dataset.deck);return}

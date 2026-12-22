@@ -801,3 +801,16 @@ a.ptile:hover{border-color:var(--accent)}
 /* Character page headings sit in the middle. */
 .psec>h2,.psec .kv h4,.psec .spanel>h3{text-align:center}
 .ptile .art img[src*="bk/partner-"]{object-fit:contain}
+
+/* Version picker: one row of buttons on wide screens, one button that opens a list on phones. */
+.vbar{max-width:900px;margin:28px auto 0;width:100%;box-sizing:border-box;padding:16px 18px 18px;border-radius:22px;background:color-mix(in srgb,var(--accent) 8%,var(--s0));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line))}
+.vbar p{margin:0 0 12px;font-weight:800;text-align:center}
+.vbar .pick.many{margin:0}
+.vbar .stab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px}
+.vbar .stab small{font-weight:500;font-size:12px;opacity:.85}
+@media(min-width:760px){
+.vbar .pick-bar{display:none}
+.vbar .pick.many .pick-list,.vbar .pick.many.open .pick-list{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;max-width:none;max-height:none;overflow:visible;padding:0;border:0;background:none}
+}
+.vnote{display:flex;align-items:center;justify-content:center;gap:10px 16px;flex-wrap:wrap;text-align:center}
+.vnone{text-align:center}

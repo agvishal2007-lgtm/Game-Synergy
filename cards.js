@@ -148,9 +148,9 @@ async function openAdeck(ref){
   openDeck({id:'anime',anime:1,ser:d[4],eps:d[5],name:p.name+': '+d[0],tag:d[1]?'Ace: '+d[1]:'From the show',color:(p.x&&p.x.p&&p.x.p[1])||'',note:ADNOTE,groups,ride:g==='vanguard'?ARIDE[id][i]:null})
  }catch(e){const{box}=openOverlay();box.append(el('h2',null,'This deck could not load'),el('p','muted','You may be offline. Try again in a moment.'))}}
 // Decks that no season tab already shows
-function adeckRest(id,seasons){
+function adeckRest(id,seasons,ok){
  const L=(typeof ADK!=='undefined'&&ADK[game]&&ADK[game][id])||[];if(!L.length)return'';
- const used=new Set((seasons||[]).flatMap(s=>adeckFor(id,s.n))),r=L.map((_,i)=>i).filter(i=>!used.has(i));if(!r.length)return'';
+ const used=new Set((seasons||[]).flatMap(s=>adeckFor(id,s.n))),r=L.map((_,i)=>i).filter(i=>!used.has(i)&&(!ok||ok(i)));if(!r.length)return'';
  const b=r.map(i=>adeckBtn(id,i)),few=b.slice(0,6).join(''),rest=b.slice(6).join('');
  return `<div class="adks">${few}</div>${rest?`<details class="fold"><summary>Show ${b.length-6} more</summary><div class="adks">${rest}</div></details>`:''}`}
 
