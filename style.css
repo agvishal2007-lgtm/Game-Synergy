@@ -677,3 +677,33 @@ footer .linkbtn{background:none;border:0;padding:0;min-height:0;box-shadow:none;
 .kvs,.pros{display:grid;gap:8px;margin:10px 0 0;text-align:left}
 .kv.good h4{color:#39c46d}.kv.bad h4{color:#ff7a59}
 .plan{margin:10px 0 0;text-align:left}.plan summary{cursor:pointer;font-weight:800;padding:8px 0}
+
+/* ---- One rule for groups of buttons: equal tiles; long sets fold into a stepper on phones. ---- */
+.pick-list,.stabs,.ask-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;overflow:visible}
+.pick-list{margin:0 0 16px}.gsec.pick-list{margin:14px 0 8px}
+.pick-list .stab,.stabs .stab{width:100%;min-height:46px;border-radius:14px;line-height:1.3}
+.ask-g{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.ask-g button{width:100%;min-height:46px;border-radius:14px}.ask-g button:not(:has(svg)){justify-content:center}
+.pick-bar{display:none}
+.card.person .pick{grid-column:1/-1}
+@media(max-width:700px){
+ .pick-list,.stabs,.ask-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .stabs>:last-child:nth-child(odd),.ask-g>:last-child:nth-child(odd),.tabs.subtabs>:last-child:nth-child(odd),.pick:not(.many) .pick-list>:last-child:nth-child(odd){grid-column:1/-1}
+ .pick-bar{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;margin-bottom:12px}
+ .gsec+.spanel{margin-top:0}
+ .pick-bar button{min-height:52px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+ .pick-step{font-size:24px}
+ .pick-now{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px;line-height:1.25}
+ .pick-now span::after{content:' \25BE';color:var(--acc-t)}
+ .pick-now small{color:var(--mut);font-weight:500;font-size:12px}
+ .pick.open .pick-now{border-color:var(--acc-t)}
+ .pick.many .pick-list{display:none}
+ .pick.many.open .pick-list{display:grid;grid-template-columns:minmax(0,1fr);max-height:55vh;overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--s0)}
+ .navbar{position:static}
+ #nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;padding:4px 12px 8px}
+ #nav a{flex-direction:column;gap:3px;justify-content:center;padding:6px 2px;border-radius:14px;font-size:12px;min-height:58px;min-width:0}
+}
+/* Settings menu and choices follow the same tile rule. */
+.settings-nav,.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:visible}
+.settings-nav{margin:14px 0 18px;padding:0}
+.settings-nav a,.opts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;text-align:center;white-space:normal}
+@media(max-width:700px){.settings-nav,.opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opts>:last-child:nth-child(odd){grid-column:1/-1}}

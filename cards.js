@@ -86,12 +86,22 @@ function sectioned(t,l,tl){
  if(pendingCard){const f=s.secs.findIndex(x=>x[1].some(c=>strip(c.t)===pendingCard));if(f>-1)j=f;pendingCard=null}
  if(j>=s.secs.length)j=0;
  const lbl=t==='Learn'?'Pick a lesson':'Pick one to read';
- return `${s.top.length?cards(s.top):''}<div class="psecs" data-k="${k}"><p class="psec-h" id="psec-h">${lbl}</p><div class="psec-b" role="group" aria-labelledby="psec-h">${s.secs.map(([n],i)=>`<button type="button" class="stab" data-ps="${i}" aria-pressed="${i===j}">${n}</button>`).join('')}</div>${s.secs.map(([n,c],i)=>`<div class="psx" data-sx="${i}"${i===j?'':' hidden'}>${cards(c)}${s.next?`<div class="psec-n">${i?`<button type="button" class="btn" data-ps="${i-1}">‹ ${s.secs[i-1][0]}</button>`:'<span></span>'}${i<s.secs.length-1?`<button type="button" class="primary" data-ps="${i+1}">Next: ${s.secs[i+1][0].replace(/^\d+\. /,'')} ›</button>`:''}</div>`:''}</div>`).join('')}</div>${s.end.length?`<details class="fold src"><summary>Sources</summary>${cards(s.end)}</details>`:''}`}
+ return `${s.top.length?cards(s.top):''}<div class="psecs" data-k="${k}"><p class="psec-h" id="psec-h">${lbl}</p>${picker(s.secs.map(([n],i)=>`<button type="button" class="stab" data-ps="${i}" aria-pressed="${i===j}">${n}</button>`),j,s.secs[j][0],'psec-b','role="group" aria-labelledby="psec-h"')}${s.secs.map(([n,c],i)=>`<div class="psx" data-sx="${i}"${i===j?'':' hidden'}>${cards(c)}${s.next?`<div class="psec-n">${i?`<button type="button" class="btn" data-ps="${i-1}">‹ ${s.secs[i-1][0]}</button>`:'<span></span>'}${i<s.secs.length-1?`<button type="button" class="primary" data-ps="${i+1}">Next: ${s.secs[i+1][0].replace(/^\d+\. /,'')} ›</button>`:''}</div>`:''}</div>`).join('')}</div>${s.end.length?`<details class="fold src"><summary>Sources</summary>${cards(s.end)}</details>`:''}`}
 let pendingCard=null;
+// One picker for any long row of choices: tiles on wide screens; on phones, a stepper that opens a list.
+function picker(btns,j,label,cls,attrs){
+ const many=btns.length>6,n=btns.length;
+ return `<div class="pick${many?' many':''}">${many?`<div class="pick-bar"><button type="button" class="pick-step" data-step="-1" aria-label="Previous choice">\u2039</button><button type="button" class="pick-now" aria-expanded="false"><span>${label}</span><small>${j+1} of ${n}</small></button><button type="button" class="pick-step" data-step="1" aria-label="Next choice">\u203a</button></div>`:''}<div class="pick-list ${cls}" ${attrs}>${btns.join('')}</div></div>`}
+function paintPick(b){
+ const w=b.closest('.pick'),now=w&&w.querySelector('.pick-now');if(!now)return;
+ const L=[...w.querySelector('.pick-list').children],i=L.indexOf(b);
+ now.querySelector('span').textContent=b.textContent;now.querySelector('small').textContent=(i+1)+' of '+L.length;
+ w.classList.remove('open');now.setAttribute('aria-expanded','false')}
 function pickSection(b){
  const w=b.closest('.psecs'),j=b.dataset.ps;SECM[w.dataset.k]=+j;
  w.querySelectorAll('.psec-b .stab').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ps===j)));
+ const cur=w.querySelector(`.psec-b [data-ps="${j}"]`);paintPick(cur);
  w.querySelectorAll('.psx').forEach(x=>{x.hidden=x.dataset.sx!==j;if(x.hidden)x.querySelectorAll('iframe').forEach(f=>{const s=f.src;f.src='about:blank';f.src=s.replace('autoplay=1','autoplay=0')})});
- if(!b.classList.contains('stab')){const t=w.querySelector(`.psec-b [data-ps="${j}"]`);t.focus({preventScroll:true});w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
+ if(!b.classList.contains('stab')){const now=w.querySelector('.pick-now'),t=now&&now.offsetParent?now:cur;t.focus({preventScroll:true});w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
 // A card split into small parts (the first-deck guides)
-const secCard=x=>`<div class="stabs gsec" role="tablist">${x.sec.map((s,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${s[0]}</button>`).join('')}</div>${x.sec.map((s,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}><p>${s[1]}</p><p>${s[2]}</p>${s[3].length?shotRow(s[3]):''}${s[4].length?`<div class="pdecks">${s[4].map(id=>{const d=(DECKS[game]||[]).find(z=>z.id===id);return d?`<button type="button" class="deck-btn" data-deck="${id}">See the ${d.name} deck ›</button>`:''}).join('')}</div>`:''}</div>`).join('')}${x.tip2?`<p class="tipline"><b>Then:</b> ${x.tip2}</p>`:''}`;
+const secCard=x=>`${picker(x.sec.map((s,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${s[0]}</button>`),0,x.sec[0][0],'gsec','role="tablist"')}${x.sec.map((s,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}><p>${s[1]}</p><p>${s[2]}</p>${s[3].length?shotRow(s[3]):''}${s[4].length?`<div class="pdecks">${s[4].map(id=>{const d=(DECKS[game]||[]).find(z=>z.id===id);return d?`<button type="button" class="deck-btn" data-deck="${id}">See the ${d.name} deck ›</button>`:''}).join('')}</div>`:''}</div>`).join('')}${x.tip2?`<p class="tipline"><b>Then:</b> ${x.tip2}</p>`:''}`;

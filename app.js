@@ -311,8 +311,10 @@ function route(){
 }
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('pick-now')){const w=b.closest('.pick'),open=w.classList.toggle('open');b.setAttribute('aria-expanded',String(open));const cur=open&&w.querySelector('[aria-pressed=true],[aria-selected=true]');if(cur){const l=cur.parentElement;l.scrollTop+=cur.getBoundingClientRect().top-l.getBoundingClientRect().top-8}return}
+ if(b.dataset.step){const L=[...b.closest('.pick').querySelector('.pick-list').children],i=L.findIndex(x=>x.matches('[aria-pressed=true],[aria-selected=true]'));L[(i+ +b.dataset.step+L.length)%L.length].click();return}
  if(b.dataset.ps){pickSection(b);return}
- if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});return}
+ if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});paintPick(b);return}
  if(b.dataset.deck){openDeck(b.dataset.deck);return}
  if(b.dataset.vid){playVid(b);return}
  if(b.dataset.shot){showShot(b);return}
