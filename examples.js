@@ -82,7 +82,7 @@ delete A[j].x}
 {const g='uno',T='Card types',K=['Red','Yellow','Green','Blue'];
 put(g,T,'Number',['Red 7','Yellow 0','Green 4','Blue 2','Red 9','Yellow 5']);
 for(const t of ['Skip','Reverse','Draw Two'])put(g,T,t,K.map(c=>c+' '+t));
-put(g,'Colors','Red, Yellow, Green, Blue',['Red 1','Red Skip','Yellow 6','Yellow Reverse','Green 3','Green Draw Two','Blue 8','Blue 0'])}
+put(g,'Colors','Red, Yellow, Green, Blue',['Red 1','Red Skip','Yellow 6','Yellow Reverse','Green 3','Green Draw Two','Blue 8','Blue 0','Wild','Wild Draw Four'])}
 
 /* ---- First-deck guides, one small section per play style. Each: [button, what it feels like, who does it, [cards], [deck ids]] ---- */
 const guide=(g,tab,title,intro,secs,tip)=>{const T=GAMES[g].tabs;T[tab]=T[tab]||[];const L=T[tab],k=L.findIndex(x=>x.t===title),c={t:title,d:intro,l:null,g:'Start here',x:{w:1,sec:secs,tip2:tip}};if(k>-1)L[k]=c;else L.unshift(c)};
