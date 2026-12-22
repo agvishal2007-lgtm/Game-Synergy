@@ -9,18 +9,17 @@ const CQ=[
  ['Pick a world.',[['Knights and angels','holy'],['Dragons and ninjas','fire'],['Space and heroes','space'],['Night circus and monsters','dark'],['The open sea','sea'],['Wild nature','nature']]]
 ];
 /* name: [traits that define it, traits it also has, deck id, note when that deck is not the clan's own] */
-const CQ_NEAR='There is no deck for this clan on the site yet. ';
 const CQC={
  'Royal Paladin':['wide team','steady holy top','royal-paladin'],
  'Shadow Paladin':['trade risk','wide one holy dark','shadow-paladin'],
  'Gold Paladin':['top','wide multi aggro risk holy swap','gold-paladin'],
  'Oracle Think Tank':['plan top','hand steady late holy own','oracle-think-tank'],
- 'Angel Feather':['damage comeback','steady late holy','royal-paladin',CQ_NEAR+'This is an easy first deck while you learn.'],
+ 'Angel Feather':['damage comeback','steady late holy','angel-feather'],
  'Genesis':['soul late','own plan multi holy','genesis'],
  'Kagero':['retire','control one steady fire','kagero'],
  'Narukami':['aggro retire','multi fast fire','narukami'],
  'Nubatama':['strip','control plan fire','nubatama'],
- 'Tachikaze':['trade aggro','one multi fire drop','shadow-paladin',CQ_NEAR+'This one also gives up units for power.'],
+ 'Tachikaze':['trade aggro','one multi fire drop','tachikaze'],
  'Murakumo':['copy','risk wide fire fast','murakumo'],
  'Nova Grappler':['multi','aggro fast space swap','nova-grappler'],
  'Dimension Police':['one space','late team own','dimension-police'],
@@ -32,8 +31,8 @@ const CQC={
  'Granblue':['drop comeback','sea wide dark','granblue'],
  'Bermuda Triangle':['hand sea','swap own steady team','bermuda-triangle'],
  'Aqua Force':['multi plan','sea steady team','aqua-force'],
- 'Megacolony':['freeze nature','control steady strip plan','link-joker',CQ_NEAR+'This one also stops units from acting.'],
- 'Great Nature':['trade hand','one nature plan steady','shadow-paladin',CQ_NEAR+'This one also gives up units to get ahead.'],
+ 'Megacolony':['freeze nature','control steady strip plan','megacolony'],
+ 'Great Nature':['trade hand','one nature plan steady','great-nature'],
  'Neo Nectar':['copy wide','nature team late','neo-nectar']
 };
 const CQN={
