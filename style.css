@@ -783,3 +783,17 @@ body:has(#greet) .tagline{margin-top:18px}
 [data-theme=light] .grad,[data-theme=light] .logo .l2{background-image:linear-gradient(90deg,#b45309,#c62f36,#6d46c9,#0b6f93,#0f7a4f,#b45309)}
 
 .pimg.nopic::after{content:'No picture yet';padding:8px;text-align:center;font-size:12px;opacity:.7}
+
+/* Partner tiles */
+.ptiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.ptile{display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px;border:1px solid var(--line);border-left:4px solid var(--accent);background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 20%,var(--s1)),var(--s1) 70%);color:var(--text);text-decoration:none}
+.ptile .art{width:88px;height:88px;flex:none;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 22%,var(--s1));font-size:34px;font-weight:800;color:var(--acc-t)}
+.ptile .art.card-art{width:80px;height:117px;border-radius:8px}
+.ptile .art img{width:100%;height:100%;object-fit:cover}
+.ptile .art.card-art img{object-fit:contain}
+.ptile .txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ptile small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-t)}
+.ptile b{font-size:16px;line-height:1.3;overflow-wrap:break-word}
+a.ptile::after{content:'\203A';margin-left:auto;font-size:24px;font-weight:700;color:var(--acc-t)}
+a.ptile:hover{border-color:var(--accent)}
+.ptiles+.muted{margin-top:12px}
