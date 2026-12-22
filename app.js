@@ -254,11 +254,9 @@ function showDecks(){
 function verBar(){
  const V=VERS[game];if(!V)return '';
  const btn=([k,y])=>`<button type="button" class="stab" data-ver="${k}" aria-pressed="${k===ver}"><b>${k||'All'}</b><small>${y}</small></button>`;
- /* Many versions: one button that opens a list, in groups. */
- if(V.drop){const G=[...new Set(V.list.map(x=>x[2]))],now=V.list.find(x=>x[0]===ver);
-  return `<section class="vbar vdrop" aria-labelledby="vbar-h"><p id="vbar-h">${V.ask}</p><div class="pick many"><div class="pick-bar"><button type="button" class="pick-now" aria-expanded="false"><span>${ver||'All versions'}</span><small>${now?now[1]:V.list.length+' to pick from'}</small></button></div><div class="pick-list vlist" role="group" aria-labelledby="vbar-h">${btn(['','Every version'])}${G.map(g=>`<p class="vgrp">${g}</p>${V.list.filter(x=>x[2]===g).map(btn).join('')}`).join('')}</div></div></section>`}
-const L=[['','Everything'],...V.list],j=L.findIndex(x=>x[0]===ver),n=k=>k||'All';
- return `<section class="vbar" style="--n:${L.length}" aria-labelledby="vbar-h"><p id="vbar-h">${V.ask}</p>${picker(L.map(([k,y])=>`<button type="button" class="stab" data-ver="${k}" aria-pressed="${k===ver}"><b>${n(k)}</b><small>${y}</small></button>`),j,n(ver),'vlist','role="group" aria-labelledby="vbar-h"')}</section>`}
+ /* The standard for every game: one button that opens a list, grouped when the versions have groups. */
+ const G=[...new Set(V.list.map(x=>x[2]))],now=V.list.find(x=>x[0]===ver);
+  return `<section class="vbar vdrop${V.drop?'':' one'}" aria-labelledby="vbar-h"><p id="vbar-h">${V.ask}</p><div class="pick many"><div class="pick-bar"><button type="button" class="pick-now" aria-expanded="false"><span>${ver||'All versions'}</span><small>${now?now[1]:V.list.length+' to pick from'}</small></button></div><div class="pick-list vlist" role="group" aria-labelledby="vbar-h">${btn(['','Every version'])}${G.map(g=>`${g?`<p class="vgrp">${g}</p>`:''}${V.list.filter(x=>x[2]===g).map(btn).join('')}`).join('')}</div></div></section>`}
 const verNone=t=>`<div class="card vnone"><h3>No ${(TINFO[t]||[t])[0].toLowerCase()} from ${ver} here yet</h3><p class="muted">Only what every version shares is shown.</p><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
 function pickVer(v){
  const all={...prefs().ver};if(v)all[game]=v;else delete all[game];GS_PREFS.set({ver:all});

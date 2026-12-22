@@ -823,3 +823,7 @@ a.ptile:hover{border-color:var(--accent)}
 }
 @media(max-width:759px){.vbar.vdrop .pick.many.open .pick-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;max-height:65vh}}
 .psec>details.fold>summary{padding:9px 0;cursor:pointer}
+/* A short, ungrouped list sits in one narrow column, so the choices are close together. */
+.vbar.vdrop.one{max-width:520px}
+.vbar.vdrop.one .pick.many.open .pick-list{grid-template-columns:minmax(0,1fr);gap:6px;max-width:420px;margin-inline:auto;max-height:65vh;overflow-y:auto}
+.vbar.vdrop.one .pick-list .stab{flex-direction:row;justify-content:space-between;gap:10px;min-height:44px;padding:0 16px}
