@@ -294,7 +294,7 @@ function filterPeople(){
 const pdecks=(k,p)=>{const L=(typeof DECKS!=='undefined'&&DECKS[k])||[],ids=new Set(p.decks);const w1=k==='magic'?p.name.split(/[ ,]/)[0]:'';L.forEach(d=>{const al=d.also||[];if(w1&&d.groups.some(g=>g[1].some(c=>c[1].startsWith(w1+' ')||c[1].startsWith(w1+','))))ids.add(d.id);if(al.includes(p.name)||(p.seasons||[]).some(s=>(s.k&&al.includes(s.k))||(s.x||[]).includes(d.id)))ids.add(d.id)});return L.filter(d=>ids.has(d.id))};
 // About stories are one file per game (story-<game>.js), fetched the first time a character page in that game opens.
 // A game that gets a story file must be added to STORYF.
-const STORY={},STORYF=['vanguard','magic'],STORYV=document.currentScript.src.split('?v=')[1]||'';
+const STORY={},STORYF=['vanguard','magic','yugioh'],STORYV=document.currentScript.src.split('?v=')[1]||'';
 function loadStory(k){
  if(!STORYF.includes(k)||k in STORY)return;
  STORY[k]=null;
