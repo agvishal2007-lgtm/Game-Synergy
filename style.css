@@ -832,3 +832,13 @@ a.ptile:hover{border-color:var(--accent)}
 .vbar.vdrop .pick-list .stab{gap:6px;padding:12px 16px;min-height:60px;line-height:1.4}
 .vbar.vdrop .pick.many.open .pick-list{gap:10px}
 .vbar.vdrop.one .pick-list .stab{min-height:52px;padding:14px 20px}
+/* A deck with its avatar cards under it, each one a button that opens the card. */
+.adk-w{display:flex;flex-direction:column;gap:6px;min-width:0}
+.adk-w>.adk{width:100%}
+.shots.adk-cards{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;overflow:visible}
+.adk-c{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 12px;text-align:left;font:inherit;font-size:13px;line-height:1.35;color:var(--text);background:var(--s0);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.adk-c small{flex:0 0 52px;color:var(--acc-t);font-weight:700}
+.adk-c:hover,.adk-c:focus-visible{border-color:var(--acc-t)}
+button.ptile{width:100%;font:inherit;color:var(--text);text-align:left;cursor:pointer}
+button.ptile::after{content:'\203A';margin-left:auto;font-size:24px;font-weight:700;color:var(--acc-t)}
+button.ptile:hover,button.ptile:focus-visible{border-color:var(--acc-t)}
