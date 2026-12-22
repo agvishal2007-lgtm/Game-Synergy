@@ -797,3 +797,7 @@ body:has(#greet) .tagline{margin-top:18px}
 a.ptile::after{content:'\203A';margin-left:auto;font-size:24px;font-weight:700;color:var(--acc-t)}
 a.ptile:hover{border-color:var(--accent)}
 .ptiles+.muted{margin-top:12px}
+
+/* Character page headings sit in the middle. */
+.psec>h2,.psec .kv h4,.psec .spanel>h3{text-align:center}
+.ptile .art img[src*="bk/partner-"]{object-fit:contain}
