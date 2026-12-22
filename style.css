@@ -765,3 +765,12 @@ body:has(#greet) .tagline{margin-top:18px}
 .ask-card p{margin-bottom:6px}
 .card>.tag.live+p{margin:0 0 26px}
 .card>.tag.live~.cq-act{gap:18px}
+/* Quiz button: equal space above and below, on every game */
+.cq-top{margin-top:28px}
+.cq-top+.gmenu{margin-top:28px}
+/* The standard: one equal gap between drop-downs, button rows, headings and boxes, on every page */
+:root{--gap:28px}
+.enter>*,.gmenu>*,.psecs>*,.psx>*,.card>.pick{margin-top:0!important;margin-bottom:0!important}
+.enter>*+*,.gmenu>*+*,.psecs>*+*,.psx>*+*,.card>*+.pick,.card>.pick+*,.board+*{margin-top:var(--gap)!important}
+.pick>.pick-list{margin-bottom:0!important}
+.spanel>:first-child{margin-top:0}
