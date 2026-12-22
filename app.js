@@ -278,6 +278,15 @@ function pbody(){
  proles=roles;
  return `<p class="muted pcount" id="pcount" role="status"></p>
  ${groups.map(([n,L])=>`<section class="pgroup"><h2>${n} <small>${L.length}</small></h2><div class="pgrid">${L.map(p=>`<a class="card pcard" href="#/${game}/c/${p.id}" data-r="${p.role||''}" data-g="${n}" data-n="${(p.name+' '+(p.nick||'')+' '+(p.who||'')+' '+p.sub+' '+p.team+' '+p.role+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}" ${idx(ci++)}><div class="pimg">${pthumb(p)}</div>${isFav('c:'+game+':'+p.id)?`<span class="pfav" title="Favorite" aria-label="Favorite">\u2605</span>`:''}${p.who?`<span class="tag who">${p.who}</span>`:p.role&&(!PTAG[p.role]||PTAG[p.role]===n)?`<span class="tag">${p.role}</span>`:''}<h3>${pname(p)}</h3>${p.sub?`<p class="muted">${p.sub}</p>`:''}<span class="pmore">Open profile &rsaquo;</span></a>`).join('')}</div></section>`).join('')}`}
+/* Buddyfight: every character's buddies on one page, taken from their character pages. */
+const budImg=n=>BIMG[n]?`<img src="${iv('images/char/'+BIMG[n]+'.webp')}" alt="" loading="lazy">`:`<img src="${iv('images/bf/'+slug(n)+'.webp')}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nopic');this.remove()">`;
+function buddiesPage(){
+ const L=PEOPLE.buddyfight.list.filter(p=>p.partner.length);
+ return `<label class="inp psearch"><input type="search" placeholder="Search a character or buddy…" aria-label="Search a character or buddy" autocomplete="off" oninput="findBuddy(this.value)"></label>
+ ${PORDER.map(n=>[n,L.filter(p=>pgroup('buddyfight',p)===n)]).filter(x=>x[1].length).map(([n,G])=>`<section class="bgroup"><h2>${n} <small>${G.length}</small></h2><div class="bgrid">${G.map(p=>`<div class="card bowner" data-n="${(p.name+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}"><h3><a href="#/buddyfight/c/${p.id}">${p.name}</a></h3><div class="buds">${p.partner.map(b=>`<div class="bud"><span class="pimg">${budImg(b)}</span><span><b>${b}</b></span></div>`).join('')}</div></div>`).join('')}</div></section>`).join('')}`}
+function findBuddy(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);
+ app.querySelectorAll('.bowner').forEach(c=>c.hidden=!w.every(x=>c.dataset.n.includes(x)));
+ app.querySelectorAll('.bgroup').forEach(s=>s.hidden=!s.querySelector('.bowner:not([hidden])'))}
 function people(){
  const P=PEOPLE[game],W=PGEN[game];if(pgame!==game){pgame=game;pgen=pf=pq=''}
  const body=pbody();
@@ -331,7 +340,7 @@ function profile(id){
 /* ---- Section menu: every game's sections sit under the same few choices. A section not listed here falls under Learn, so nothing can go missing. ---- */
 const TGROUPS={
  Learn:['Learn','Rules','Attributes','Colors','Card types','Keywords','House Rules','Variants','Formats'],
- Story:['Characters','Planeswalkers','Brawlers','Teams','Generations','History','Lore'],
+ Story:['Characters','Buddies','Planeswalkers','Brawlers','Teams','Generations','History','Lore'],
  Decks:['Decks','Famous Decks','Top Deck','Clans','Nations','Worlds','Gate Cards','Ability Cards','Traps and Gear','Cards'],
  Strategy:['Strategy','Matchups','Combos']};
 const TGICON={Learn:'Learn',Story:'Characters',Decks:'Decks',Strategy:'Combos'};
@@ -339,7 +348,7 @@ const TGCOLOR={Learn:'#4cc9f0',Story:'#b39cff',Decks:'#ffab57',Strategy:'#4fe0a5
 const tglabel=g=>g==='Decks'?'Build':g;
 // The name on each small button, and a few words on what is inside.
 const TINFO={Learn:['Basics','Start here, level by level'],Rules:['Rules','Setup, the table and your turn'],Attributes:['Attributes','What each element does'],Colors:['Colors','What each color is good at'],'Card types':['Card types','What each kind of card does'],Keywords:['Keywords','Special words on the cards'],'House Rules':['House rules','Rules people add at home'],Variants:['Other versions','Uno Flip, Uno Attack and more'],Formats:['Formats and versions','Other ways the game is played'],
- Characters:['Characters','Heroes, friends, rivals, villains'],Planeswalkers:['Planeswalkers','The faces of Magic'],Brawlers:['Brawlers','Heroes and villains'],Teams:['Teams','Who fights together'],Generations:['Generations','Every era, in order'],History:['History','How the game changed'],Lore:['Lore','The world behind the game'],
+ Characters:['Characters','Heroes, friends, rivals, villains'],Buddies:['Buddies','Everyone\'s buddy monsters'],Planeswalkers:['Planeswalkers','The faces of Magic'],Brawlers:['Brawlers','Heroes and villains'],Teams:['Teams','Who fights together'],Generations:['Generations','Every era, in order'],History:['History','How the game changed'],Lore:['Lore','The world behind the game'],
  Decks:['Decklists','Full decks you can copy'],'Famous Decks':['Famous decks','Decks people still talk about'],'Top Deck':['Deck styles','Find how you like to play'],Clans:['Clans','How each clan plays'],Nations:['Nations','How each nation plays'],Worlds:['Worlds','How each world plays'],'Gate Cards':['Gate Cards','The cards you battle on'],'Ability Cards':['Ability Cards','Boosts and tricks'],'Traps and Gear':['Traps and Gear','Extra power for battle'],Cards:['Card search','Look up any Magic card'],
  Strategy:['Tips','Play smarter'],Matchups:['Matchups','What beats what'],Combos:['Combos','Cards that work together']};
 const tgroup=t=>Object.keys(TGROUPS).find(g=>TGROUPS[g].includes(t))||'Learn';
@@ -353,7 +362,7 @@ function page(anim,focusKey){
  const g=GAMES[game],t=g.tabs[tab];
  setAccent(g.color);const[sec,cnt]=stats(game);
  app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${Object.entries(FQ).filter(([k,q])=>q.game===game).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
- ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+sectioned(tab,t,TL.includes(tab))}</div>`;
+ ${t=='search'?search():t=='people'?people():t=='buddies'?buddiesPage():(game==='magic'&&tab==='Combos'?combo():'')+sectioned(tab,t,TL.includes(tab))}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';

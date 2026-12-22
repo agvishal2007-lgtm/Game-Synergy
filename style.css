@@ -781,3 +781,9 @@ body:has(#greet) .tagline{margin-top:18px}
 [data-theme=light] .kv.good h4{color:#17763b}
 [data-theme=light] .kv.bad h4{color:#b8391a}
 [data-theme=light] .grad,[data-theme=light] .logo .l2{background-image:linear-gradient(90deg,#b45309,#c62f36,#6d46c9,#0b6f93,#0f7a4f,#b45309)}
+
+/* Buddies page */
+.bgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));align-items:start}
+.bowner[hidden],.bgroup[hidden]{display:none}
+.bowner h3{margin:0}
+.bud .pimg.nopic::after{content:'No picture yet';display:block;padding:18px 6px;text-align:center;font-size:12px;opacity:.7}
