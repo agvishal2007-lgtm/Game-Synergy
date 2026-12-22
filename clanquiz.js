@@ -19,7 +19,7 @@ const CQC={
  'Genesis':['soul late','own plan multi holy','genesis'],
  'Kagero':['retire','control one steady fire','kagero'],
  'Narukami':['aggro retire','multi fast fire','narukami'],
- 'Nubatama':['strip','control plan fire','link-joker',CQ_NEAR+'This one also stops the opponent from playing.'],
+ 'Nubatama':['strip','control plan fire','nubatama'],
  'Tachikaze':['trade aggro','one multi fire drop','shadow-paladin',CQ_NEAR+'This one also gives up units for power.'],
  'Murakumo':['copy','risk wide fire fast','murakumo'],
  'Nova Grappler':['multi','aggro fast space swap','nova-grappler'],
@@ -29,12 +29,12 @@ const CQC={
  'Dark Irregulars':['soul one','late dark own','dark-irregulars'],
  'Pale Moon':['swap soul','multi dark plan','pale-moon'],
  'Gear Chronicle':['plan control','swap late strip space','gear-chronicle'],
- 'Granblue':['drop comeback','sea wide dark','stoicheia','There is no Granblue deck here yet. This is the deck of Stoicheia, the nation Granblue became part of.'],
- 'Bermuda Triangle':['hand sea','swap own steady team','lyrical-monasterio','There is no Bermuda Triangle deck here yet. This is the deck of Lyrical Monasterio, the nation that carries on its style.'],
- 'Aqua Force':['multi plan','sea steady team','nova-grappler',CQ_NEAR+'This one also attacks again and again.'],
+ 'Granblue':['drop comeback','sea wide dark','granblue'],
+ 'Bermuda Triangle':['hand sea','swap own steady team','bermuda-triangle'],
+ 'Aqua Force':['multi plan','sea steady team','aqua-force'],
  'Megacolony':['freeze nature','control steady strip plan','link-joker',CQ_NEAR+'This one also stops units from acting.'],
  'Great Nature':['trade hand','one nature plan steady','shadow-paladin',CQ_NEAR+'This one also gives up units to get ahead.'],
- 'Neo Nectar':['copy wide','nature team late','royal-paladin',CQ_NEAR+'This one also fills the board.']
+ 'Neo Nectar':['copy wide','nature team late','neo-nectar']
 };
 const CQN={
  'Dragon Empire':['retire aggro','fast fire one multi','dragon-empire'],
