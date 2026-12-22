@@ -716,4 +716,4 @@ footer .linkbtn{background:none;border:0;padding:0;min-height:0;box-shadow:none;
 .cq-back{margin-top:14px}
 .cq-act{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
 .cq-act .btn{display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
-.cq-link{margin-top:14px}.cq-link h3{margin:0 0 4px}
+.cq-top{display:flex;align-items:center;justify-content:center;max-width:420px;min-height:48px;margin:16px auto 0;padding:8px 16px;font-weight:800;text-align:center;text-decoration:none}

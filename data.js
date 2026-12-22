@@ -10,7 +10,7 @@ const W=(t,d,g,x,s)=>({t,d,l:null,g,x,s}),Z=(n,t,l,k)=>({n,t,l,k});
 const U="Unverified";
 const ALLC="#3ddc97";
 const GAMES={
-magic:{short:"Magic",color:"#ff9f43",name:"Magic: The Gathering",blurb:"Five colors, endless combos.",
+magic:{short:"Magic",color:"#ff9f43",name:"Magic: The Gathering",blurb:"Five colors, endless ways to play.",
  tabs:{
  "Learn":[],
  "Rules":[

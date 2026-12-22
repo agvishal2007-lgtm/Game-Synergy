@@ -125,13 +125,13 @@ function favHome(){
 function home(){
  const keys=Object.keys(GAMES);
  setAccent(ALLC);
- app.innerHTML=`<div class="enter"><section class="hero"><p class="eyebrow" id="eyebrow">Fan-made guides</p><h1 class="grad">Every game. Every rule. Every combo.</h1><p class="muted lead">Pick a game and go from never played it to comboing people out.</p></section>
+ app.innerHTML=`<div class="enter"><section class="hero"><p class="eyebrow" id="eyebrow">Fan-made guides</p><h1 class="grad">Learn the rules. Find your style. Play your way.</h1><p class="muted lead">Pick a game and go from never having played it to playing it your way.</p></section>
  <h2>Pick your game</h2><div class="grid">${keys.map((k,i)=>{const[s,n]=stats(k);return `<a class="card gcard" href="#/${k}" style="--c:${GAMES[k].color};--i:${i}"><div class="gc-top">${gameIcon(k,56)}<span class="tag live">OPEN</span></div><h3>${GAMES[k].name}</h3><p class="muted">${GAMES[k].blurb}</p><p class="gmeta">${s} sections · ${n} cards</p></a>`}).join('')}
  ${(prefs().hideSoon?[]:SOON).map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
- ${favHome()}
- <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search every game, rule, deck and combo.</li><li><b>Testing a deck?</b> Open a decklist and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck on a rule?</b> Try <b>Rule Finder</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
- <h2>Rule Finder</h2><a class="card ask-card" href="#/ask"><span class="tag live">NEW</span><h3>Find the rule for a situation</h3><p class="muted">Describe what happened in your game, in your own words, and see the rules on this site that match, with a button to open each one.</p></a>
  <h2>Which one are you?</h2><div class="card"><span class="tag live">NEW</span><p class="muted">A few quick questions, then your match, a runner-up and where to start.</p><div class="cq-act">${Object.entries(FQ).map(([k,q])=>`<a class="btn" href="#/${k}">${q.card}</a>`).join('')}</div></div>
+ ${favHome()}
+ <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search the games, rules, decks and more.</li><li><b>Testing a deck?</b> Open a decklist and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck on a rule?</b> Try <b>Rule Finder</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
+ <h2>Rule Finder</h2><a class="card ask-card" href="#/ask"><span class="tag live">NEW</span><h3>Find the rule for a situation</h3><p class="muted">Describe what happened in your game, in your own words, and see the rules on this site that match, with a button to open each one.</p></a>
  <h2>Guess the Character</h2><a class="card ask-card" href="#/quiz"><span class="tag live">NEW</span><h3>Name the character from a close-up</h3><p class="muted">A quick picture quiz with characters from every game. Three levels, a timer and a best score.</p></a>
  <h2>Battle calculator</h2><a class="card ask-card" href="#/calc"><span class="tag live">NEW</span><h3>Who wins this fight?</h3><p class="muted">Type in power, ATK, G-Power or cards left, and see who wins and by how much. Works for every game, including Uno scoring.</p></a></div>`;
  document.title='Game Synergy';greet();
@@ -274,7 +274,7 @@ const TGROUPS={
  Strategy:['Strategy','Matchups','Combos']};
 const TGICON={Learn:'Learn',Story:'Characters',Decks:'Decks',Strategy:'Combos'};
 const TGCOLOR={Learn:'#4cc9f0',Story:'#b39cff',Decks:'#ffab57',Strategy:'#4fe0a5'};
-const tglabel=g=>g==='Decks'&&!GAMES[game].tabs.Decks?'Cards':g;
+const tglabel=g=>g==='Decks'?'Build':g;
 // The name on each small button, and a few words on what is inside.
 const TINFO={Learn:['Basics','Start here, level by level'],Rules:['Rules','Setup, the table and your turn'],Attributes:['Attributes','What each element does'],Colors:['Colors','What each color is good at'],'Card types':['Card types','What each kind of card does'],Keywords:['Keywords','Special words on the cards'],'House Rules':['House rules','Rules people add at home'],Variants:['Other versions','Uno Flip, Uno Attack and more'],
  Characters:['Characters','Heroes, friends, rivals, villains'],Planeswalkers:['Planeswalkers','The faces of Magic'],Brawlers:['Brawlers','Heroes and villains'],Teams:['Teams','Who fights together'],Generations:['Generations','Every era, in order'],History:['History','How the game changed'],Lore:['Lore','The world behind the game'],
@@ -290,8 +290,8 @@ const search=()=>`<h2>Look up any Magic card</h2><form id="f"><input id="q" plac
 function page(anim,focusKey){
  const g=GAMES[game],t=g.tabs[tab];
  setAccent(g.color);const[sec,cnt]=stats(game);
- app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${menu()}
- ${Object.entries(FQ).filter(([k,q])=>q.game===game&&q.tabs.includes(tab)).map(([k,q])=>`<a class="card ask-card cq-link" href="#/${k}"><h3>Not sure which to pick?</h3><p class="muted">${q.title} ›</p></a>`).join('')}${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+sectioned(tab,t,TL.includes(tab))}</div>`;
+ app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${Object.entries(FQ).filter(([k,q])=>q.game===game).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
+ ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'?combo():'')+sectioned(tab,t,TL.includes(tab))}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';
@@ -390,7 +390,7 @@ function openSearch(){
  if(document.querySelector('.overlay:not([hidden])'))return;
  const{box,close}=openOverlay();
  const h2=el('h2','','Search');h2.id='gs-search-h';box.setAttribute('aria-labelledby','gs-search-h');
- const inp=el('input');inp.type='search';inp.placeholder='Search games, rules, decks, combos\u2026';inp.setAttribute('aria-label','Search Game Synergy');inp.autocomplete='off';
+ const inp=el('input');inp.type='search';inp.placeholder='Search games, rules, decks\u2026';inp.setAttribute('aria-label','Search Game Synergy');inp.autocomplete='off';
  const list=el('ul','results');list.setAttribute('aria-live','polite');list.style.listStyle='none';
  const go=e=>{close();if(e.href)location.hash=e.href;else GS_GO(e.k,e.tab,e.title)};
  const row=(e,words)=>{const li=el('li'),b=el('button','res');b.type='button';
@@ -465,9 +465,9 @@ function openHelp(){
  const kbd=t=>el('kbd','',t);
  const a=(href,t)=>{const e=el('a','',t);e.href=href;e.addEventListener('click',()=>box.querySelector('.x').click());return e};
  box.append(h2,
-  sec('Pick a game',p('Start on All games and tap a game, or use the buttons under the logo to jump between games. Open a game, then pick ',el('strong','','Learn'),', ',el('strong','','Story'),', ',el('strong','','Decks'),' or ',el('strong','','Strategy'),'. The smaller buttons under it are the sections inside. New to a game? Start with Learn.')),
+  sec('Pick a game',p('Start on All games and tap a game, or use the buttons under the logo to jump between games. Open a game, then pick ',el('strong','','Learn'),', ',el('strong','','Story'),', ',el('strong','','Build'),' or ',el('strong','','Strategy'),'. The smaller buttons under it are the sections inside. New to a game? Start with Learn.')),
   sec('Stuck on a rule?',p('Open ',a('#/ask','Rule Finder'),', pick your game and describe the situation. It shows the rules on this site that match.')),
-  sec('Find anything',p('Press ',kbd('/'),' or the Search button to look through every game, rule, deck and combo at once.')),
+  sec('Find anything',p('Press ',kbd('/'),' or the Search button to look through all the games, rules and decks at once.')),
   sec('Move around',p('With a section button selected, press ',kbd('\u2190'),' and ',kbd('\u2192'),' to move to the next one. ',kbd('Esc'),' closes a window.')),
   sec('Accounts and sync',p('You never need an account to learn. Signing in saves your settings online, so they follow you to your other devices, whichever way you sign in.')),
   sec('Make it yours',p('Use the sun or moon button to switch between light and dark. Text size, colors and motion are in ',a('#/settings/appearance','Settings'),'.')),
