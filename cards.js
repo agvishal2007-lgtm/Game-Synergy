@@ -90,7 +90,7 @@ function sectioned(t,l,tl){
 let pendingCard=null;
 // One picker for any long row of choices: tiles on wide screens; on phones, a stepper that opens a list.
 function picker(btns,j,label,cls,attrs){
- const many=btns.length>6,n=btns.length;
+ const many=btns.length>2,n=btns.length;
  return `<div class="pick${many?' many':''}">${many?`<div class="pick-bar"><button type="button" class="pick-step" data-step="-1" aria-label="Previous choice">\u2039</button><button type="button" class="pick-now" aria-expanded="false"><span>${label}</span><small>${j+1} of ${n}</small></button><button type="button" class="pick-step" data-step="1" aria-label="Next choice">\u203a</button></div>`:''}<div class="pick-list ${cls}" ${attrs}>${btns.join('')}</div></div>`}
 function paintPick(b){
  const w=b.closest('.pick'),now=w&&w.querySelector('.pick-now');if(!now)return;

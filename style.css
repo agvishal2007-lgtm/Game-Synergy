@@ -683,21 +683,10 @@ footer .linkbtn{background:none;border:0;padding:0;min-height:0;box-shadow:none;
 .pick-list{margin:0 0 16px}.gsec.pick-list{margin:14px 0 8px}
 .pick-list .stab,.stabs .stab{width:100%;min-height:46px;border-radius:14px;line-height:1.3}
 .ask-g{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.ask-g button{width:100%;min-height:46px;border-radius:14px}.ask-g button:not(:has(svg)){justify-content:center}
-.pick-bar{display:none}
 .card.person .pick{grid-column:1/-1}
 @media(max-width:700px){
  .pick-list,.stabs,.ask-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .stabs>:last-child:nth-child(odd),.ask-g>:last-child:nth-child(odd),.tabs.subtabs>:last-child:nth-child(odd),.pick:not(.many) .pick-list>:last-child:nth-child(odd){grid-column:1/-1}
- .pick-bar{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;margin-bottom:12px}
- .gsec+.spanel{margin-top:0}
- .pick-bar button{min-height:52px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
- .pick-step{font-size:24px}
- .pick-now{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px;line-height:1.25}
- .pick-now span::after{content:' \25BE';color:var(--acc-t)}
- .pick-now small{color:var(--mut);font-weight:500;font-size:12px}
- .pick.open .pick-now{border-color:var(--acc-t)}
- .pick.many .pick-list{display:none}
- .pick.many.open .pick-list{display:grid;grid-template-columns:minmax(0,1fr);max-height:55vh;overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--s0)}
  .navbar{position:static}
  #nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;padding:4px 12px 8px}
  #nav a{flex-direction:column;gap:3px;justify-content:center;padding:6px 2px;border-radius:14px;font-size:12px;min-height:58px;min-width:0}
@@ -736,3 +725,31 @@ html[data-theme=light] #greet~p{color:#0b63a8}
 .hero #greet~p{margin-block:0;line-height:1.6}
 .hero:has(#greet)+h2{margin-top:36px}
 body:has(#greet) .tagline{margin-top:18px}
+
+/* The arrow picker is the standard at every size. */
+.pick-bar{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;margin-bottom:12px}
+.pick-bar button{min-height:52px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.pick-step{font-size:24px}
+.pick-now{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px;line-height:1.25}
+.pick-now span::after{content:' \25BE';color:var(--acc-t)}
+.pick-now small{color:var(--mut);font-weight:500;font-size:12px}
+.pick.open .pick-now{border-color:var(--acc-t)}
+.pick.many .pick-list{display:none}
+.pick.many.open .pick-list{display:grid;grid-template-columns:minmax(0,1fr);max-height:55vh;overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--s0)}
+.pick-bar{max-width:560px;margin-inline:auto}
+.pick.many.open .pick-list{max-width:560px;margin-inline:auto;margin-bottom:16px}
+.pick.many:not(.open) .pick-list{display:none}
+.gmenu .gtabs+.pick{margin-top:16px}
+.psec-h{text-align:center}
+/* Drop-downs rather than arrows, with more room above the section menu */
+.pick-step{display:none}
+.pick-bar{grid-template-columns:minmax(0,1fr);max-width:420px}
+.pick-now span::after{font-size:1.15em}
+.pick.open .pick-now span::after{content:' \25B4'}
+.pick.many.open .pick-list{max-width:420px}
+.gmenu{margin-top:30px}
+.gmenu .gtabs+.pick{margin-top:30px}
+/* Room between a drop-down and what it shows, in every game */
+.pick.many{margin-bottom:28px}
+.pick.many .pick-bar{margin-bottom:0}
+.pick.many.open .pick-list{margin-top:12px;margin-bottom:0}
