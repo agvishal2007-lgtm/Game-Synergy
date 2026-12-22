@@ -827,3 +827,8 @@ a.ptile:hover{border-color:var(--accent)}
 .vbar.vdrop.one{max-width:520px}
 .vbar.vdrop.one .pick.many.open .pick-list{grid-template-columns:minmax(0,1fr);gap:6px;max-width:420px;margin-inline:auto;max-height:65vh;overflow-y:auto}
 .vbar.vdrop.one .pick-list .stab{flex-direction:row;justify-content:space-between;gap:10px;min-height:44px;padding:0 16px}
+/* Room to breathe: the words in the series picker never sit tight against each other. */
+.vbar .pick-now{gap:6px;padding:12px 16px;line-height:1.35}
+.vbar.vdrop .pick-list .stab{gap:6px;padding:12px 16px;min-height:60px;line-height:1.4}
+.vbar.vdrop .pick.many.open .pick-list{gap:10px}
+.vbar.vdrop.one .pick-list .stab{min-height:52px;padding:14px 20px}
