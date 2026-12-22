@@ -125,7 +125,7 @@ function favHome(){
 function home(){
  const keys=Object.keys(GAMES);
  setAccent(ALLC);
- app.innerHTML=`<div class="enter"><section class="hero"><p class="eyebrow" id="eyebrow">Fan-made guides</p><h1 class="grad">Learn the rules. Find your style. Play your way.</h1><p class="muted lead">Pick a game and go from never having played it to playing it your way.</p></section>
+ app.innerHTML=`<div class="enter"><section class="hero"><div class="greet" id="greet"></div><h1 class="grad">Learn the rules. Find your style. Play your way.</h1><p class="muted lead">Pick a game and go from never having played it to playing it your way.</p></section>
  <h2>Pick your game</h2><div class="grid">${keys.map((k,i)=>{const[s,n]=stats(k);return `<a class="card gcard" href="#/${k}" style="--c:${GAMES[k].color};--i:${i}"><div class="gc-top">${gameIcon(k,56)}<span class="tag live">OPEN</span></div><h3>${GAMES[k].name}</h3><p class="muted">${GAMES[k].blurb}</p><p class="gmeta">${s} sections · ${n} cards</p></a>`}).join('')}
  ${(prefs().hideSoon?[]:SOON).map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
  <h2>Which one are you?</h2><div class="card"><span class="tag live">NEW</span><p class="muted">A few quick questions, then your match, a runner-up and where to start.</p><div class="cq-act">${Object.entries(FQ).map(([k,q])=>`<a class="btn" href="#/${k}">${q.card}</a>`).join('')}</div></div>
@@ -348,7 +348,20 @@ app.addEventListener('submit',async e=>{
   const x=document.createElement('div');x.textContent=[d.name,d.type_line,f.oracle_text].filter(Boolean).join('\n\n');w.append(x);out.append(w);
  }catch{out.textContent="Couldn't reach card search. Check your connection."}
 });
-function greet(){const e=document.getElementById('eyebrow');if(!e)return;const n=(prefs().name||(window.GS_USER&&window.GS_USER.name)||'').trim().split(' ')[0];e.textContent=n?'Welcome back, '+n:'Fan-made guides'}
+// Top of the home page: greet by name, or offer to add one. Same saved name as in Settings.
+function greet(){
+ const box=document.getElementById('greet');if(!box||box.querySelector('form'))return;
+ const full=(prefs().name||(window.GS_USER&&window.GS_USER.name)||'').trim(),n=full.split(' ')[0];box.textContent='';
+ const b=document.createElement('button');b.type='button';b.className='linkbtn';b.textContent=n?'Change name':'Add your name';
+ if(n){const t=document.createElement('span');t.className='eyebrow';t.textContent='Welcome back, '+n;box.append(t)}
+ b.addEventListener('click',()=>{
+  const f=document.createElement('form'),i=document.createElement('input'),go=document.createElement('button'),no=document.createElement('button');
+  i.value=prefs().name||'';i.maxLength=40;i.placeholder='Your name';i.autocomplete='given-name';i.setAttribute('aria-label','Your name');
+  go.className='btn';go.textContent='Save';no.type='button';no.className='btn';no.textContent='Cancel';
+  const done=()=>{box.textContent='';greet()};
+  f.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();window.GS_PREFS.set({name:i.value.trim()});done()});
+  no.addEventListener('click',done);f.append(i,go,no);box.textContent='';box.append(f);i.focus()});
+ box.append(b)}
 addEventListener('gs-auth',greet);
 try{if(!location.hash.slice(2)&&prefs().start&&GAMES[prefs().start])location.replace('#/'+prefs().start)}catch{}
 addEventListener('hashchange',route);route();
