@@ -93,19 +93,20 @@ const VERS={
    Decks from the show are dated by their newest card (release dates are in adecks/vanguard.json); '.' = the deck's own label says it.
    The 2018 cast, the Order rules and the card sets were read on the fan-run Cardfight!! Vanguard Wiki on Dec 22, 2026. */
 {const O='Original',G='G',R='2018 reboot',D='overDress',Z='DivineZ',W={O,G,R,D,Z},old=[O,G,R],now=[D,Z];
- const A={"aichi":"..........OZ","kai":"..........O","ren":"........O","shingo":"OOO","kyou":"..O","ibuki":"O","ryuzu":"GGG","shion":"GGG","morikawa":"OOOO","kumi":"G","gaillard":"OOOO","shouma":"GGG","kazuma":"G","hiroki":"G","mamoru":"GGG","kazumi":"G","verno":"G","jaime":"GGG","rive":"G","tsuneto":"GGG","kei":"GGG","karl":"GG","henri":"GG","noa":"G","kariya":"G","izaki":"OO","mai":"O","gai":"O","lee":"O","jillian":"O","raul":"OOO","philip":"O","rati":"O","yuyu":"DDDDDDDDDDDDDDDDZ","megumi":"DDDDDDZZZ","danji":"DDDDDDDD","tomari":"D","zakusa":"DD","tohya":"DDDDDDD","mirei":"DDZ","haruka":"DDDD","masanori":"DDDDDZZZ","raika":"DDDDZ","urara":"DDD","michiru":"DDZZZZ","taizo":"DZ","akina":"ZZZZZZZZZZZZZ","nao":"ZZZZ","suo":"ZZZZ"};
+ const A={"aichi":"..........OZ","kai":"..........O","ren":"........O","shingo":"OOO","kyou":"..O","ibuki":"O","ryuzu":"GGG","shion":"GGG","morikawa":"OOOO","kumi":"G","gaillard":"OOOO","shouma":"GGG","kazuma":"G","hiroki":"G","mamoru":"GGG","kazumi":"G","verno":"G","jaime":"GGG","rive":"G","tsuneto":"GGG","kei":"GGG","karl":"GG","henri":"GG","noa":"G","kariya":"G","izaki":"OO","mai":"O","gai":"O","lee":"O","jillian":"O","raul":"OOO","philip":"O","rati":"O","yuyu":"DDDDDDDDDDDDDDDDZ","megumi":"DDDDDDZZZ","danji":"DDDDDDDD","tomari":"D","zakusa":"DD","tohya":"DDDDDDD","mirei":"DDZ","haruka":"DDDD","masanori":"DDDDDZZZ","raika":"DDDDZ","urara":"DDD","michiru":"DDZZZZ","taizo":"DZ","akina":"ZZZZZZZZZZZZZ","nao":"ZZZZ","suo":"ZZZZ","shin":"GGRRR"};
  const adecks={};for(const k in A)[...A[k]].forEach((c,i)=>{if(W[c])adecks[k+':'+i]=W[c]});
- const E={G:'gear-chronicle aqua-force-g neo-nectar granblue nubatama',R:'angel-feather tachikaze megacolony great-nature bermuda-triangle',D:'dark-states dragon-empire keter-sanctuary brandt-gate stoicheia lyrical-monasterio'};
+ const E={G:'gear-chronicle aqua-force-g neo-nectar granblue nubatama',R:'angel-feather tachikaze megacolony great-nature bermuda-triangle',D:'dark-states dragon-empire keter-sanctuary brandt-gate stoicheia lyrical-monasterio',Z:'keter-divinez'};
  const decks={},cards={};
- for(const d of DECKS.vanguard){const e=[W[Object.keys(E).find(k=>E[k].split(' ').includes(d.id))||'O']];decks[d.id]=cards[d.name]=e;cards[(d.id==='aqua-force-g'?'Thavas':d.tag)+' matchups']=e}
+ for(const d of DECKS.vanguard){const e=[W[Object.keys(E).find(k=>E[k].split(' ').includes(d.id))||'O']];decks[d.id]=cards[d.name]=e;cards[({'aqua-force-g':'Thavas','keter-divinez':'Sarevsael'}[d.id]||d.tag)+' matchups']=e}
  const T=GAMES.vanguard.tabs,put=(v,...t)=>t.forEach(x=>cards[x]=v);
- T.Clans.forEach(x=>cards[x.t]=x.t==='Gear Chronicle'?[G,R]:old);T.Nations.forEach(x=>cards[x.t]=now);T.Teams.forEach(x=>cards[x.t]=[O]);
+ T.Clans.forEach(x=>cards[x.t]=x.t==='Gear Chronicle'?[G,R]:old);T.Nations.forEach(x=>cards[x.t]=now);T.Teams.forEach(x=>cards[x.t]=[O]);put([G],'Team TRY3','Team Striders','Team Demise');put([G,R],'Team Trinity Dragon');put([D,Z],'Team Blackout');put([O,G],'Team Dreadnought');
+ put(old,'United Sanctuary','Dragon Empire (original)','Star Gate','Dark Zone','Magallanica','Zoo');
  T.Generations.forEach(x=>{const g=x.g||'';if(/^20/.test(g))cards[x.t]=[/G era/.test(g)?G:/Reboot/.test(g)?R:/Dress/.test(g)?D:/DivineZ/.test(g)?Z:O]});
  put([O,G,R,D],'How matchups work');put(old,'The original six nations');put([O],'Reverse and the Void');put(now,'New eras, new lore','Standard','Blitz Orders','Set Orders');
  put([R],'V-Premium');put([R,D,Z],'Normal Orders');put([G,D,Z],'Grade 4 and G Units');
  T.Combos.forEach(x=>{if(!(x.x&&x.x.h))cards[x.t]=[O]});
  put([D],'One-battle refund',"Hexaorb's guaranteed trigger",'Baromagnes refund','Orfist token refund','Free Soul Charge',"Zorga's double order","Loronerol's repeat Songs","Eugene's retire combo");
- put([G],"Chronojet's guard lock");put([O,G],'Best refund card for each clan');
+ put([G],"Chronojet's guard lock");put([Z],'Swithelm calls a friend','Sarevsael brings back Resurgent Dragon');put([O,G],'Best refund card for each clan');
  VERS.vanguard={ask:'Which Vanguard are you into?',hideEmpty:1,mixed:['Lore','Formats','Card types','Top Deck'],
   list:[[O,'2011 to 2014'],[G,'2014 to 2018'],[R,'V series'],[D,'and will+Dress'],[Z,'2024 onward']],
   eras:{[O]:['Season 1','Season 2','Season 3','Season 4','Asia Circuit','Link Joker','Legion Mate','Neon Messiah'],[G]:['Vanguard G','G era','G: GIRS Crisis','G: Stride Gate','G: NEXT','G: Z','GIRS Crisis','Stride Gate','NEXT','Z','Before G'],[R]:[R],[D]:['overDress','will+Dress'],[Z]:[Z]},

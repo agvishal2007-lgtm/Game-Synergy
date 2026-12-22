@@ -234,6 +234,18 @@ const inVer=p=>{if(!ver||pgens(p).includes(ver))return true;if((p.seasons||[]).s
 function adver(id,i){if(VERS[game].eras)return VERS[game].adecks[id+':'+i]||VERS[game].label(ADK[game][id][i][0].split(' \u00b7 ')[0],id);const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
 /* A character's Bakugan in the picked series. A group whose label names no series is always kept. */
 const bkOf=id=>(ABK[id]||[]).filter(([n])=>!ver||!sver(n)||sver(n)===ver);
+/* A combo belongs to a deck when the deck holds every card it uses. */
+const comboIn=(x,names)=>{const c=(x.x&&!x.x.h&&x.x.cs)||[];return c.length>0&&c.every(n=>names.has(Array.isArray(n)?n[0]:n))};
+const deckNames=d=>new Set(d.groups.flatMap(x=>x[1].map(c=>c[1])));
+/* The Combos page is grouped by deck, so no combo floats on its own where a deck can hold it. */
+function byDeck(l){
+ const D=((typeof DECKS!=='undefined'&&DECKS[game])||[]).filter(d=>vdeck(d.id));if(!D.length)return l;
+ const used=new Set(),out=[];
+ D.forEach(d=>{const n=deckNames(d),m=l.filter(x=>comboIn(x,n));if(!m.length)return;m.forEach(x=>used.add(x));out.push({t:d.tag&&d.tag!==d.name?d.tag+': '+d.name:d.name,d:'These use only cards in this deck. <a href="#/'+game+'/d/'+d.id+'">Open the deck &rsaquo;</a>',x:{h:1}},...m)});
+ if(!out.length)return l;
+ const rest=l.filter(x=>!(x.x&&x.x.h)&&!used.has(x));
+ if(rest.length)out.push({t:'Cards from other decks',d:'No deck on this site holds all the cards in these yet.',x:{h:1}},...rest);
+ return out}
 function showDecks(){
  const A=ver&&typeof ADK!=='undefined'&&ADK[game];if(!A)return '';
  const L=PEOPLE[game].list.map(p=>[p,(A[p.id]||[]).map((_,i)=>i).filter(i=>adver(p.id,i)===ver)]).filter(x=>x[1].length);
@@ -438,7 +450,7 @@ function page(anim,focusKey){
  if(ver&&pendingCard&&Array.isArray(t)&&t.some(c=>strip(c.t)===pendingCard)&&!vcards(t,tab).some(c=>strip(c.t)===pendingCard)){const all={...prefs().ver};delete all[game];GS_PREFS.set({ver:all});ver=''}
  setAccent(g.color);let[sec,cnt]=stats(game);if(ver){sec=vtabs(game).length;cnt=Object.entries(g.tabs).reduce((n,[tn,v])=>n+(Array.isArray(v)?vcards(v,tn).length:v==='people'?PEOPLE[game].list.filter(inVer).length:0),0)}
  app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${verBar()}${Object.entries(FQ).filter(([k,q])=>q.game===game&&!(ver&&(VERS[game].noquiz||[]).includes(ver))).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
- ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'&&inV(VERS.magic.cards['Infinite life drain'])?combo():'')+(vgone(tab,t)?verNone(tab):'')+sectioned(tab,vcards(t,tab),TL.includes(tab))+(tab==='Decks'?showDecks():'')}</div>`;
+ ${t=='search'?search():t=='people'?people():(game==='magic'&&tab==='Combos'&&inV(VERS.magic.cards['Infinite life drain'])?combo():'')+(vgone(tab,t)?verNone(tab):'')+sectioned(tab,tab==='Combos'?byDeck(vcards(t,tab)):vcards(t,tab),TL.includes(tab))+(tab==='Decks'?showDecks():'')}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';
@@ -689,7 +701,8 @@ function openDeck(id){
  cp.addEventListener('click',async()=>{const txt=d.groups.map(x=>x[0]+'\n'+x[1].map(c=>c[0]+' '+c[1]).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);cp.textContent='Copied';}catch{cp.textContent='Could not copy'}setTimeout(()=>cp.textContent='Copy list',1800)});
  const tbtn=el('button','btn dv-copy','Test hand');tbtn.type='button';tbtn.setAttribute('aria-expanded','false');const sbtn=el('button','btn dv-copy','Deck stats');sbtn.type='button';sbtn.setAttribute('aria-expanded','false');if(d.anime)head.append(cp);else{head.append(cp,tbtn,sbtn);const fv=document.createElement('span');fv.innerHTML=favBtn('d:'+g+':'+d.id,d.name);head.append(fv.firstElementChild)}box.append(head);
  const stats=deckStats(g,d,SIDE);stats.hidden=true;box.append(stats);sbtn.addEventListener('click',()=>{const open=stats.hidden;stats.hidden=!open;sbtn.setAttribute('aria-expanded',String(open));sbtn.textContent=open?'Hide stats':'Deck stats'});
- {const rl=rideOf(g,d);if(rl)box.append(rideStrip(rl))}box.append(el('p','muted',d.anime?(d.eps?'Ep = the episodes of '+SERN[d.ser]+' where they played it, earliest first. ':'')+(g==='vanguard'?'Out = the month the card came out, when no episode is recorded. ':'')+'Tap a card for its full text.':'Tap any card to see it big, with its exact text.'));const metas={};d.groups.forEach(x=>x[1].forEach(c=>metas[c[1]]={c:c[0],n:c[2]&&c[2].n,w:c[2]&&c[2].w}));
+ {const rl=rideOf(g,d);if(rl)box.append(rideStrip(rl))}
+ {const n=new Set(names),m=((GAMES[g].tabs||{}).Combos||[]).filter(x=>comboIn(x,n));if(m.length){const s=el('details','fold dv-combos');s.innerHTML='<summary>Combos in this deck ('+m.length+')</summary>'+cards(m);box.append(s)}}box.append(el('p','muted',d.anime?(d.eps?'Ep = the episodes of '+SERN[d.ser]+' where they played it, earliest first. ':'')+(g==='vanguard'?'Out = the month the card came out, when no episode is recorded. ':'')+'Tap a card for its full text.':'Tap any card to see it big, with its exact text.'));const metas={};d.groups.forEach(x=>x[1].forEach(c=>metas[c[1]]={c:c[0],n:c[2]&&c[2].n,w:c[2]&&c[2].w}));
  const status=el('p','dv-status muted');status.setAttribute('role','status');box.append(status);
  const test=el('section','dv-test');test.hidden=true;box.append(test);
  const tiles=[];
