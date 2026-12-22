@@ -401,7 +401,7 @@ function profile(id){
  /* A character who is not in the picked version keeps their full page, with a note saying so. */
  const picked=ver,here=inVer(p);if(!here)ver='';
  const vnote=!picked||VERS[game].byCard?'':`<div class="vnote" role="status"><span>${here?`Showing <b>${picked}</b> only.${VERS[game].eras&&ADK[game]&&!((ADK[game]||{})[p.id]||[]).some((_,i)=>adver(p.id,i)===picked)?' None of their decks from it are on this site yet.':''}`:`<b>${p.name}</b> is not in ${picked}, so this page shows everything.`}</span><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
- const SS=p.seasons&&ver&&!VERS[game].byCard?p.seasons.filter(s=>((VERS[game].span||{})[s.n]||[sver(s.n,p.id)]).includes(ver)):p.seasons,VL=picked&&here?P.list.filter(inVer):P.list,vi=VL.indexOf(p),PB=vbuds(p);
+ const SS=p.seasons&&ver&&!VERS[game].byCard?p.seasons.filter(s=>(s.v?[s.v]:(VERS[game].span||{})[s.n]||[sver(s.n,p.id)]).includes(ver)&&(s.t||(s.l&&s.l.length)||!charId(p.name)||adeckFor(charId(p.name),s.n).length||sdecks(s).length)):p.seasons,VL=picked&&here?P.list.filter(inVer):P.list,vi=VL.indexOf(p),PB=vbuds(p);
  const cid=charId(p.name),sk=new Set((SS||[]).filter(s=>!cid||!adeckFor(cid,s.n).length).flatMap(s=>sdecks(s)).map(d=>d.id));
  const ds=pdecks(game,p).filter(d=>!sk.has(d.id)&&((VERS[game]||{}).byCard||vdeck(d.id))),prev=VL[(vi+VL.length-1)%VL.length],next=VL[(vi+1)%VL.length];
  const owner=p.partnerOf&&P.list.find(x=>x.id===p.partnerOf);

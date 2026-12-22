@@ -138,11 +138,43 @@ function addSeasonTabs(){
 // The season tab for each Vanguard deck whose name does not say it (read from the Cardfight wiki's deck pages, Dec 22, 2026).
 const VTAB={"aichi:0":"Season 1","aichi:1":"Season 1","aichi:2":"Season 2","aichi:3":"Season 3","aichi:4":"Season 3","aichi:5":"Season 3","aichi:6":"Season 3","aichi:7":"Season 4","aichi:8":"Season 4","aichi:9":"Later","aichi:10":"Later","kai:0":"Season 1","kai:1":"Season 1","kai:2":"Season 2","kai:3":"Season 3","kai:4":"Season 3","kai:5":"Season 3","kai:6":"Season 3","kai:7":"Season 4","kai:8":"Season 4","kai:9":"Season 4","kai:11":"G era","kai:12":"G era","kai:13":"G era","kamui:0":"Season 1","kamui:1":"Season 2","kamui:2":"Season 2","kamui:3":"Season 2","kamui:4":"Season 3","kamui:5":"Season 3","kamui:6":"Season 3","kamui:7":"Season 4","kamui:8":"G era","kamui:9":"G era","kamui:10":"G era","kamui:11":"G era","kamui:12":"G era","ren:0":"Season 1","ren:1":"Season 1","ren:2":"Season 2","ren:3":"Season 3","ren:4":"Season 3","ren:5":"Season 3","ren:6":"Season 3","ren:7":"Season 4","ren:9":"G era","tokoha:0":"Vanguard G","tokoha:1":"Vanguard G","tokoha:2":"Vanguard G","tokoha:3":"GIRS Crisis","tokoha:4":"GIRS Crisis","tokoha:5":"GIRS Crisis","tokoha:6":"Stride Gate","tokoha:7":"NEXT","tokoha:8":"NEXT","tokoha:9":"Z","shion:3":"GIRS Crisis","shion:4":"GIRS Crisis","shion:5":"GIRS Crisis","shion:6":"GIRS Crisis","shion:7":"Stride Gate","shion:8":"NEXT","shion:9":"Z","emi:0":"Season 1","emi:1":"Season 3","emi:2":"GIRS Crisis","miwa:0":"Season 1","miwa:1":"Season 3","miwa:2":"Season 3","miwa:3":"Season 3","miwa:4":"GIRS Crisis","morikawa:4":"GIRS Crisis","asaka:0":"Season 1","asaka:1":"Season 2","asaka:2":"Season 3","asaka:3":"Season 3","asaka:4":"GIRS Crisis","kyou:0":"Season 1","kyou:1":"Season 2","kyou:2":"Season 2","kyou:3":"GIRS Crisis","leon:0":"Season 2","leon:1":"Season 3","leon:2":"Season 3","leon:3":"Season 3","leon:4":"GIRS Crisis","ibuki:0":"Neon Messiah","ibuki:1":"Vanguard G","ibuki:2":"Vanguard G","ibuki:3":"Vanguard G","ibuki:4":"GIRS Crisis","ibuki:5":"Stride Gate","ibuki:6":"NEXT","christopher:0":"Asia Circuit","christopher:1":"Season 3","christopher:2":"GIRS Crisis","sharlene:0":"Asia Circuit","sharlene:1":"Season 3","sharlene:2":"GIRS Crisis","shin:0":"Vanguard G","shin:1":"Vanguard G","am:0":"GIRS Crisis","am:1":"GIRS Crisis","am:2":"Stride Gate","am:3":"NEXT","luna:0":"GIRS Crisis","luna:1":"GIRS Crisis","luna:2":"Stride Gate","luna:3":"NEXT","taiyou:0":"Vanguard G","taiyou:1":"Stride Gate","taiyou:2":"Stride Gate","taiyou:3":"NEXT","taiyou:4":"NEXT","taiyou:5":"Z","satoru:0":"Stride Gate","satoru:1":"Stride Gate","satoru:2":"NEXT","saya:0":"Vanguard G","saya:1":"Stride Gate","saya:2":"NEXT","rin:0":"Vanguard G","rin:1":"Vanguard G","rin:2":"Stride Gate","rin:3":"NEXT","kanzaki:0":"Vanguard G","kanzaki:1":"Vanguard G","kanzaki:2":"NEXT","kazumi:1":"Z"};
 const vtab=(id,i)=>{const v=((typeof VERS!=='undefined'&&VERS.vanguard)||{}).adecks||{},d=v[id+':'+i];return VTAB[id+':'+i]||(/^(overDress|will\+Dress|DivineZ)$/.test(d)?d:'')};
+// Yu-Gi-Oh! and Buddyfight: a deck's own name says where it is from. One that no tab picks up gets a tab for that arc or series.
+const natTab=(d,season)=>{const k=sKey(season);return k.length>3&&sKey(d).includes(k)};
+const MOVIE=['Pyramid of Light','3D Bonds Beyond Time','The Dark Side of Dimensions'];
+function arcOf(game_,d){
+ const s=d.split(' · ');
+ if(game_==='buddyfight')return s.length>1&&/^(Hundred|Triple D|X|DDD|Ace)$/.test(s[0])?s[0]:'';
+ if(s.includes('ARC-V'))return 'ARC-V';
+ if(s[0]==='GX')return 'GX';
+ if(s.some(x=>MOVIE.includes(x)))return 'Movies';
+ if(s.includes('Pre-World Racing Grand Prix'))return 'Pre-WRGP';
+ if(s.includes('World Racing Grand Prix'))return 'WRGP';
+ if(s.includes('Mythyrian Numbers War'))return 'Numbers War';
+ if(s[0]==='Amateur')return 'Amateur Deck';
+ if(/^Memory World/.test(s[0]))return 'Dawn of the Duel';
+ if(s[0]==='First season')return 'VRAINS Season 1';
+ if(/^(Second|Third) season$/.test(s[0]))return 'Seasons 2 and 3';
+ if(/^Friendship Cup/.test(s[0]))return 'Friendship Cup';
+ if(/^(Pre-)?Arc League/.test(s[0]))return 'Arc League';
+ if(s[0]==='Heartland City')return 'Heartland City';
+ return ['Duelist Kingdom','Battle City','Virtual World','Waking the Dragons','Grand Championship','Dawn of the Duel','Dimension World'].includes(s[0])?s[0]:''}
+const DTAB={};
+const ARCORDER=['Amateur Deck','Duelist Kingdom','Battle City','Virtual World','Waking the Dragons','Grand Championship','Dawn of the Duel','Fortune Cup','Dark Signers','Pre-WRGP','WRGP','Ark Cradle','Barian Invasion','Numbers War','Barian Emperors','Pendulum','Arc League','Friendship Cup','Heartland City','Xyz and Darkness','Society of Light','Dimension World','Season 1','Ace','Hundred','Triple D','X','Movies','GX','ARC-V'];
+function addArcTabs(){
+ for(const g of ['yugioh','buddyfight']){const A=(typeof ADK!=='undefined'&&ADK[g])||{};
+  for(const p of PEOPLE[g].list){if(!p.seasons||!A[p.id])continue;
+   const own=p.seasons.map(s=>s.n);
+   A[p.id].forEach((d,i)=>{const t=arcOf(g,d[0]);if(!t||own.some(n=>natTab(d[0],n)))return;
+    DTAB[g+':'+p.id+':'+i]=t;
+    if(p.seasons.some(s=>s.n===t))return;
+    const at=ARCORDER.indexOf(t),j=p.seasons.findIndex(s=>ARCORDER.indexOf(s.n)>at);
+    p.seasons.splice(j<0?p.seasons.length:j,0,{n:t,...(t==='GX'||t==='ARC-V'?{v:t}:{})})})}}}
 // Which of a character's real decks belong to one season tab
 function adeckFor(id,season){
  const L=(typeof ADK!=='undefined'&&ADK[game]&&ADK[game][id])||[],out=[];
  L.forEach((d,i)=>{const h=d[0].split(' · ')[0],k=sKey(season);if(ver&&(VERS[game]||{}).eras&&adver(id,i)!==ver)return;
   if(game==='vanguard'){const t=vtab(id,i);if(t){if(t===season||VGARC[season]===t)out.push(i);return}}
+  if(DTAB[game+':'+id+':'+i]){if(DTAB[game+':'+id+':'+i]===season)out.push(i);return}
   if(game==='vanguard'?h===season||VGARC[season]===h||(season==='G era'&&/^(G |Z$|Stride)/.test(h))||(season==='Later'&&/^(NEXT|Movie)/.test(h)):k.length>3&&sKey(d[0]).includes(k))out.push(i)});
  return out}
 const ADNOTE='These are the exact cards each character played. The show never reveals a whole deck, so some lists are short and some are over the usual size.';
@@ -198,3 +230,4 @@ function pickSection(b){
 const secCard=x=>`${picker(x.sec.map((s,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${s[0]}</button>`),0,x.sec[0][0],'gsec','role="tablist"')}${x.sec.map((s,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}><p>${s[1]}</p><p>${s[2]}</p>${s[3].length?shotRow(s[3]):''}${s[4].length?`<div class="pdecks">${s[4].map(id=>{const d=(DECKS[game]||[]).find(z=>z.id===id);return d?`<button type="button" class="deck-btn" data-deck="${id}">See the ${d.name} deck ›</button>`:''}).join('')}</div>`:''}</div>`).join('')}${x.tip2?`<p class="tipline"><b>Then:</b> ${x.tip2}</p>`:''}`;
 
 addSeasonTabs();
+addArcTabs();
