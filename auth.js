@@ -184,6 +184,7 @@ function paintHeader(u){
   const menu=h('div',{class:'menu',hidden:true},
    h('div',{class:'menu-head'},pic,h('div',{class:'menu-who'},h('strong',{},name),h('span',{class:'menu-mail'},u.email||''),h('span',{class:'menu-sync',id:'gs-sync-line'}))),
    h('a',{href:'#/settings/account',class:'menu-item',html:gear+'<span>Settings</span>'}),
+   h('button',{type:'button',class:'menu-item',html:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg><span>Check for updates</span>',onclick:e=>{e.stopPropagation();GSCheckUpdates(e.currentTarget)}}),
    h('button',{type:'button',class:'menu-item out',html:exit+'<span>Sign out</span>',onclick:()=>signOut(auth)}));
   const pill=h('a',{href:'#/settings/account',class:'syncpill','data-phase':sync.phase,hidden:sync.phase==='off',html:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="t"></span>'});
   box.append(pill,h('div',{class:'me'},av,menu));paintSync();

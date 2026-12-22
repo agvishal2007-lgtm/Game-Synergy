@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1026">
 <title>Game Synergy</title>
-<link rel="stylesheet" href="style.css?v=2612191255">
+<link rel="stylesheet" href="style.css?v=2612212356">
 <script>try{var p=JSON.parse(localStorage.getItem("gs-prefs")||"{}"),t=p.theme;document.documentElement.dataset.theme=(t==="light"||(t==="device"&&matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark"}catch(e){}</script>
 </head>
 <body>
 <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
-  <span><strong>New version available.</strong> Refresh Game Synergy to load the latest updates.</span>
-  <button id="update-refresh" type="button">Refresh</button>
+  <span><strong>A new version of Game Synergy is ready.</strong> Update to see the latest changes.</span>
+  <button id="update-refresh" type="button">Update now</button>
+  <button id="update-later" class="later" type="button">Later</button>
 </div>
 <header class="brand">
 <div class="topbar">
@@ -26,49 +27,25 @@
 <div class="navbar"><nav id="nav" aria-label="Switch game"></nav></div>
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
-<footer><a href="#/settings">Settings</a> · <a href="#/privacy">Privacy Policy</a> · <a href="#/terms">Terms of Use</a> · <a href="#/credits">Credits</a><br>Fan-made, and not affiliated with the companies that own these games.</footer>
-<script src="data.js?v=2612191255"></script>
-<script src="art.js?v=2612191255"></script>
-<script src="decks.js?v=2612191255"></script>
-<script src="combos.js?v=2612191255"></script>
-<script src="lessons.js?v=2612191255"></script>
-<script src="examples.js?v=2612191255"></script>
-<script src="aidx.js?v=2612191255"></script>
-<script src="cast.js?v=2612191255"></script>
-<script src="villains.js?v=2612191255"></script>
-<script src="credits.js?v=2612191255"></script>
-<script src="people.js?v=2612191255"></script>
-<script src="quiz.js?v=2612191255"></script>
-<script src="calc.js?v=2612191255"></script>
-<script src="explain.js?v=2612191255"></script>
-<script src="cards.js?v=2612191255"></script>
-<script src="app.js?v=2612191255"></script>
-<script type="module" src="auth.js?v=2612191255"></script>
-<script>
-(function(){
-  const key='gs-build-version';
-  const banner=document.getElementById('update-banner');
-  const refresh=document.getElementById('update-refresh');
-  let latest='';
-  async function check(){
-    try{
-      const response=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
-      if(!response.ok)return;
-      const data=await response.json();
-      if(!data||typeof data.build!=='string'||!data.build)return;
-      latest=data.build;
-      const seen=localStorage.getItem(key);
-      if(seen===null){localStorage.setItem(key,latest);return;}
-      if(seen!==latest)banner.hidden=false;
-    }catch(e){}
-  }
-  refresh.addEventListener('click',function(){
-    if(latest)localStorage.setItem(key,latest);
-    window.location.replace(window.location.pathname+'?v='+encodeURIComponent(latest)+window.location.hash);
-  });
-  check();
-  window.setInterval(check,60000);
-})();
-</script>
+<footer><a href="#/settings">Settings</a> · <a href="#/privacy">Privacy Policy</a> · <a href="#/terms">Terms of Use</a> · <a href="#/credits">Credits</a> · <button type="button" class="linkbtn" onclick="GSCheckUpdates(this)">Check for updates</button><br>Fan-made, and not affiliated with the companies that own these games.</footer>
+<script src="data.js?v=2612212356"></script>
+<script src="art.js?v=2612212356"></script>
+<script src="decks.js?v=2612212356"></script>
+<script src="combos.js?v=2612212356"></script>
+<script src="lessons.js?v=2612212356"></script>
+<script src="examples.js?v=2612212356"></script>
+<script src="aidx.js?v=2612212356"></script>
+<script src="cast.js?v=2612212356"></script>
+<script src="villains.js?v=2612212356"></script>
+<script src="credits.js?v=2612212356"></script>
+<script src="people.js?v=2612212356"></script>
+<script src="quiz.js?v=2612212356"></script>
+<script src="calc.js?v=2612212356"></script>
+<script src="explain.js?v=2612212356"></script>
+<script src="cards.js?v=2612212356"></script>
+<script src="story.js?v=2612212356"></script>
+<script src="app.js?v=2612212356"></script>
+<script type="module" src="auth.js?v=2612212356"></script>
+<script src="update.js?v=2612212356"></script>
 </body>
 </html>

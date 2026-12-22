@@ -667,3 +667,13 @@ button.shot{cursor:pointer}button.shot:hover{background:none;box-shadow:none}but
 .update-banner button:hover{filter:brightness(1.08)}
 .update-banner button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
 @media(max-width:560px){.update-banner{gap:8px;padding:10px 12px;font-size:13px}.update-banner button{padding:6px 13px}}
+.update-banner button.later{background:none;color:var(--text);border-color:var(--line-a)}
+footer .linkbtn{background:none;border:0;padding:0;min-height:0;box-shadow:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Write-ups split into sections */
+.kv{border:1px solid var(--line-a);border-radius:12px;padding:10px 12px}
+.kv h4{margin:0 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-t)}
+.card .kv p{margin:0;font-size:14px;line-height:1.5}
+.kvs,.pros{display:grid;gap:8px;margin:10px 0 0;text-align:left}
+.kv.good h4{color:#39c46d}.kv.bad h4{color:#ff7a59}
+.plan{margin:10px 0 0;text-align:left}.plan summary{cursor:pointer;font-weight:800;padding:8px 0}
