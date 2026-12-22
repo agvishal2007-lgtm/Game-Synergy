@@ -753,3 +753,15 @@ body:has(#greet) .tagline{margin-top:18px}
 .pick.many{margin-bottom:28px}
 .pick.many .pick-bar{margin-bottom:0}
 .pick.many.open .pick-list{margin-top:12px;margin-bottom:0}
+/* Breathing room above and below every drop-down and its heading */
+.pick.many{margin-top:28px;margin-bottom:36px}
+.psecs .psec-h{margin:16px 0 0}
+.psecs .psec-h+.pick.many{margin-top:18px}
+.gmenu{margin-top:36px;margin-bottom:20px}
+.gmenu .gtabs+.pick.many{margin-top:30px;margin-bottom:0}
+/* Breathing room inside the NEW cards and the quiz box */
+.card>.tag.live{margin-bottom:18px}
+.ask-card h3{margin-top:0}
+.ask-card p{margin-bottom:6px}
+.card>.tag.live+p{margin:0 0 26px}
+.card>.tag.live~.cq-act{gap:18px}
