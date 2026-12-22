@@ -136,7 +136,8 @@ const VERS={
  for(const t of ['Learn','Rules','Board','Attributes','Gate Cards','Ability Cards','Strategy','Combos','Top Deck','Lore'])T[t].forEach(x=>cards[x.t]=old4);
  put([N,G,M],'Bakugan Traps');put([G,M],'Battle Gear','How many you can bring');
  put([B],'Series 1 (2006)','Series 2 (2008)','BakuPearl and BakuClear (November 2008)','Naga takes the Silent Core','Six worlds become one');
- put([N],'New Vestroia');put([G],'Gundalian Invaders (2010)');put([M],'Mechtanium Surge (2011)');put([P],'Battle Planet (2019)','Battle Planet (2019 to 2023)'); put([P],'Armored Alliance (2020)','Geogan Rising (2021)','Evolutions (2022)','Legends (2023)');
+ put([N],'New Vestroia');put([G],'Gundalian Invaders (2010)');put([M],'Mechtanium Surge (2011)');const RB=[P,'Armored Alliance','Geogan Rising','Evolutions','Legends'];put(RB,'Battle Planet (2019)','Battle Planet (2019 to 2023)');
+ put([RB[1]],'Armored Alliance (2020)');put([RB[2]],'Geogan Rising (2021)');put([RB[3]],'Evolutions (2022)');put([RB[4]],'Legends (2023)');
  put(old4,'The Dextra','Original (2007 to 2012)');put([],'Bakugan (2023)');
  const src=()=>c('Where this comes from','These rules were read on the fan-run Bakugan Wiki on Dec 22, 2026. It is a fan wiki, so check the rulebook in your set if something looks different.',['<a href="https://bakugan.wiki/wiki/Trading_Card_Game/How_to_Play" target="_blank" rel="noopener">How to Play on the Bakugan Wiki</a>'],'Source');
  const vids=(T.Learn.find(x=>x.t==='Which set to buy').x||{}).v;
@@ -172,9 +173,11 @@ const VERS={
    c('Don\u2019t overspend when you are ahead','You only need the higher B-Power.',['Keep the rest of your hand for the next brawl, or add Damage instead.'])]}};
  extra[P].Rules.splice(6,0,
   c('Kinds of cards','Each one works at a different time.',['<b>Character:</b> belongs to one of your Bakugan and shows its B-Power and Damage. It is not part of your deck.','<b>Action:</b> an effect for this turn.','<b>Hero:</b> stays for the rest of the game, unless it is destroyed.','<b>Evo:</b> goes on top of its own Bakugan\u2019s Character Card and changes its numbers.','<b>Baku-Gear:</b> attaches to a Character Card to make it stronger.','<b>Flip:</b> played only when it is flipped over by Damage.','<b>Geogan:</b> stands in for your Bakugan until the end of the turn. You need the Geogan toy.']));
- const list=[[B,'Season 1'],[N,'Season 2'],[G,'Season 3'],[M,'Season 4'],[P,'2018 onward']];
- VERS.bakugan={ask:'Which Bakugan series are you into?',hideEmpty:1,mixed:[],list,cards,decks:{},adecks:{},later:{},label:()=>'',extra,noquiz:[P],span:{'Later seasons':[N,G,M]},
-  eras:{[B]:[B,'Season 1'],[N]:[N,'Season 2'],[G]:[G,'Season 3'],[M]:[M,'Season 4','Mechtanium Surge, Arc 1','Mechtanium Surge, Arc 2'],[P]:[P,'Armored Alliance','Geogan Rising','Evolutions','Legends','Bakugan Battle Planet/Bakugan Armored Alliance','Bakugan Geogan Rising']}}}
+ const list=[[B,'Season 1'],[N,'Season 2'],[G,'Season 3'],[M,'Season 4'],[P,'Reboot, 1'],[RB[1],'Reboot, 2'],[RB[2],'Reboot, 3'],[RB[3],'Reboot, 4'],[RB[4],'Reboot, 5']];
+ /* The five reboot series play the same game; the aliases are hidden from loops so search lists each lesson once. */
+ RB.slice(1).forEach(v=>Object.defineProperty(extra,v,{value:extra[P]}));
+ VERS.bakugan={ask:'Which Bakugan series are you into?',hideEmpty:1,mixed:[],list,cards,decks:{},adecks:{},later:{},label:()=>'',extra,noquiz:RB,series:RB,span:{'Later seasons':[N,G,M]},
+  eras:{[B]:[B,'Season 1'],[N]:[N,'Season 2'],[G]:[G,'Season 3'],[M]:[M,'Season 4','Mechtanium Surge, Arc 1','Mechtanium Surge, Arc 2'],[P]:[P],[RB[1]]:[RB[1]],[RB[2]]:[RB[2],'Bakugan Geogan Rising'],[RB[3]]:[RB[3]],[RB[4]]:[RB[4]]}}}
 
 /* Magic has no seasons, so its versions are eras of sets. A character belongs to the era of their first planeswalker card (PGEN).
    A deck or combo shows from the era when its newest card came out (first printings read on Scryfall, Dec 22, 2026); Caw-Blade and Jund stay in their own time.
