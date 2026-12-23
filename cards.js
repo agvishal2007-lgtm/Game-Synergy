@@ -194,7 +194,7 @@ function addArcTabs(){
 // Which of a character's real decks belong to one season tab
 function adeckFor(id,season){
  const L=(typeof ADK!=='undefined'&&ADK[game]&&ADK[game][id])||[],out=[];
- L.forEach((d,i)=>{const h=d[0].split(' · ')[0],k=sKey(season);if(ver&&(VERS[game]||{}).eras&&adver(id,i)!==ver)return;
+ L.forEach((d,i)=>{const h=d[0].split(' · ')[0],k=sKey(season);if(ver&&(VERS[game]||{}).eras&&!isV(adver(id,i),ver))return;
   if(game==='vanguard'){const t=vtab(id,i);if(t){if(t===season||VGARC[season]===t)out.push(i);return}}
   if(DTAB[game+':'+id+':'+i]){if(DTAB[game+':'+id+':'+i]===season)out.push(i);return}
   if(game==='vanguard'?h===season||VGARC[season]===h||(season==='G era'&&/^(G |Z$|Stride)/.test(h))||(season==='Later'&&/^(NEXT|Movie)/.test(h)):k.length>3&&sKey(d[0]).includes(k))out.push(i)});
