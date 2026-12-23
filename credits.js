@@ -18,7 +18,7 @@ function creditsView(){
  s.innerHTML=`<h1>Credits</h1>
  <p class="mut">Where the pictures, card text and facts on this site come from.</p>
  <h2>Who owns what</h2>
- <p>Game Synergy is a free, fan-made learning site. It is not affiliated with or endorsed by Wizards of the Coast, Bushiroad, Konami, Spin Master or Mattel. Game names, card names, characters, card art, symbols and logos belong to their owners and are shown so you can recognise them. The game icons and drawings are original.</p>
+ <p>Game Synergy is a free, fan-made learning site. It is not affiliated with or endorsed by Wizards of the Coast, Bushiroad, Konami, Spin Master or Mattel. Game names, card names, characters, card art, symbols and logos belong to their owners and are shown so you can recognise them. Each game’s logo is a picture of its own card back, saved from that game’s fan-run wiki; the Uno card back is a fan recreation of Mattel’s design by WackoSamurai on DeviantArt. The other drawings are original.</p>
  <h2>Good to know</h2>
  <p>Fan wikis are written by fans, so details can be wrong or change. When this site and an official rulebook or a card disagree, the rulebook or card wins. The beginner decks, card counts, plans and tips are our own advice, not tournament lists.</p>
  <h2>By game</h2>

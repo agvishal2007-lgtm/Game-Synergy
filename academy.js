@@ -124,7 +124,7 @@ const L=(t,d,...s)=>({t,d,s});
 const MORE={
 vanguard:[
  L('Set up a game','Deck, first vanguard and opening hand.',
-  say('Before the first turn','Each player has a main deck of exactly 50 cards. A grade 0 goes face down as your first vanguard, then you draw 5 and may return any of them for new ones.',['Barcgal']),
+  say('Before the first turn','Each player has a main deck of exactly 50 cards, plus a 5-card ride deck in the newest series: 55 in all. A grade 0 goes face down as your first vanguard, then you draw 5 and may return any of them for new ones.',['Barcgal']),
   quiz('How many cards are in a main deck?',[['Exactly 50',true,'Not more and not fewer.'],['At least 40',false,'A main deck is exactly 50.'],['60',false,'That is the usual number in some other games.']]),
   quiz('Which card can be your first vanguard?',[['Barcgal, grade 0',true,'The game starts at grade 0.'],['Blaster Blade, grade 2',false,'You ride up to grade 2 later.']],['Barcgal','Blaster Blade'])),
  L('A whole turn','The phases in order.',

@@ -165,7 +165,7 @@ function cardSpots(art,g,c,n,opt){
  const wrap=el('span','cv-wrap'),why=el('div','cv-why');why.setAttribute('aria-live','polite');why.hidden=true;
  // With nothing picked: how to explore, plus the card's own words when no part holds them.
  const tip=()=>{const L=[el('p','muted','Pick a part below, or tap it on the card.')];
-  if(!P.some(p=>/^(Ability|Effect|Rules text)$/.test(p.title))){if(c[1])L.push(abilityView(c[1],g));else L.push(el('p','muted','No ability. It is all about its stats.'))}
+  if(!P.some(p=>/^(Ability|Effect|Rules text)$/.test(p.title))){if(c[1])L.push(symbolize(abilityView(c[1],g),g));else L.push(el('p','muted','No ability. It is all about its stats.'))}
   why.replaceChildren(...L)};
  tip();wrap.classList.add('explore');why.hidden=false;art.closest('.cardv').classList.add('full');
  const zoom=el('span','cv-zoom');im.replaceWith(wrap);wrap.append(zoom);zoom.append(im);
@@ -174,8 +174,12 @@ function cardSpots(art,g,c,n,opt){
  let at=-1;
  const pick=(k,quiet)=>{at=k===at?-1:k;const p=P[at];
   [...chips.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(j===at)));
+  if(!p&&EX[at-P.length]){why.replaceChildren(EX[at-P.length][1]());if(!quiet)why.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(!p){tip();return}
   why.replaceChildren(panel(p));if(!quiet)why.scrollIntoView({behavior:'smooth',block:'nearest'})};
+ // Flavor text has its own button, so story words are never mistaken for rules or key terms.
+ const flavor=()=>{const d=el('div','cv-panel cv-story'),body=el('div','cv-body');d.style.setProperty('--k','#7c3aed');
+  body.append(el('blockquote','cv-quote',c[2]),el('p','muted','Story words printed on the card. They do nothing in a game.'));d.append(body);return d};
  const kindOf=p=>{const t=p.title;
   if(/Trigger$/.test(t))return['Trigger',{Critical:'#c026d3',Draw:'#e11d48',Heal:'#16a34a',Stand:'#0891b2',Front:'#db2777',Over:'#7c3aed'}[t.split(' ')[0]]||'#e11d48'];
   for(const[re,k,col]of[[/^Grade /,'Grade','#8e44d6'],[/^(Boost|Intercept|Twin Drive|Triple Drive)$/,'Skill','#0d9488'],[/^Shield /,'Guard','#15803d'],[/^(Power|ATK|G-Power)/,'Attack','#dc2626'],[/^Critical/,'Damage','#db2777'],[/^Defense /,'Guard','#15803d'],
@@ -214,7 +218,7 @@ function cardSpots(art,g,c,n,opt){
   const body=el('div','cv-body');body.append(...say(p));d.prepend(head);d.append(body);return d};
  // The same words as the panel beside the card, so nothing is explained two different ways.
  const say=p=>{
-  if(g!=='uno'&&c[1]&&['Ability','Effect','Rules text','Ability'].includes(p.title)){const wl=wordList(g,c[1]);return[abilityView(c[1],g),...(wl?[wl]:[])]}
+  if(g!=='uno'&&c[1]&&['Ability','Effect','Rules text','Ability'].includes(p.title)){return[symbolize(abilityView(c[1],g),g)]}
   const L=c[0]||[],own=L.filter(s=>p.title===s||p.title.split(', ').includes(s)).map(s=>explainStat(g,s,L)[2]).filter(Boolean);
   const out=own.length?own.map(t=>el('p',null,t)):[el('p',null,p.body)];
   if(g==='vanguard'&&/Trigger$|Drive$/.test(p.title)){const dl=el('dl','cv-checks'),row=(k,w)=>{const r=el('div');r.append(el('dt',null,k),el('dd',null,w));dl.append(r)};
@@ -237,20 +241,53 @@ function cardSpots(art,g,c,n,opt){
    add('Telling them apart','On the card, the clan is the upper, bigger name and the race is the smaller word under it. Build your deck by clan. Race only matters when an ability names it.')}
   else out.filter(x=>x.tagName==='P').forEach((x,i)=>add(i?'Also':'What it is',x.textContent));
   const all=el('div'),pic=partVisual(g,p.title,c[0]);if(pic)all.append(pic);all.append(list);
-  // Key terms has its own button, so it is there whether or not the explanation is open.
-  // Only the words that belong to this part, never whatever happens to appear in the text.
-  const want=((g==='vanguard'?[[/^Boost$/,['Rest']],[/^Intercept$/,['Drop zone']],[/Drive$/,['Drive check']],[/ Trigger$/,['Drive check','Damage check']],[/^Critical/,['Damage zone']]]
-   :g==='yugioh'?[[/^(Level|Rank) /,['Tribute','Tuner']]]:g==='magic'?[[/^Mana cost/,['Mana','Land']]]:g==='buddyfight'?[[/^Critical /,['Impact']]]:[]).concat(g==='vanguard'?[[/^Shield /,['Guard','Shield']]]:[]).find(([re])=>re.test(p.title))||[])[1]||[];
-  const linked={Guard:'The action: you block an attack by throwing cards from your hand.',Shield:'The number: what each of those cards adds to your unit while it guards.'};
-  const found=want.map(k=>g==='vanguard'&&linked[k]?[k,linked[k]]:allWords(g).find(x=>x[0]===k)).filter(Boolean);let terms=null;
-  if(found.length){terms=el('details','fold cv-words');const o=el('dl');terms.append(el('summary',null,'Key terms'),o);found.forEach(([k,w])=>{const r=el('div');r.append(el('dt',null,k),el('dd',null,w));o.append(r)})}
-  return terms?[explain(all),terms]:[explain(all)]};
+  return[explain(all)]};
+ // Every word worth looking up on this card, once each.
+ const cardTerms=()=>{const wants=title=>{
+ return ((g==='vanguard'?[[/^Boost$/,['Rest']],[/^Intercept$/,['Drop zone']],[/Drive$/,['Drive check']],[/ Trigger$/,['Drive check','Damage check']],[/^Critical/,['Damage zone']]]
+   :g==='yugioh'?[[/^(Level|Rank) /,['Tribute','Tuner']]]:g==='magic'?[[/^Mana cost/,['Mana','Land']]]:g==='buddyfight'?[[/^Critical /,['Impact']]]:[]).concat(g==='vanguard'?[[/^Shield /,['Guard','Shield']]]:[]).find(([re])=>re.test(title))||[])[1]||[];};
+ const linked={Guard:'The action: you block an attack by throwing cards from your hand.',Shield:'The number: what each of those cards adds to your unit while it guards.'};
+  const L=g!=='uno'&&c[1]?(WORDS[g]||[]).filter(([re])=>re.test(c[1])).map(([,k,w])=>[k,w]):[];
+  P.forEach(p=>wants(p.title).forEach(k=>{const f=g==='vanguard'&&linked[k]?[k,linked[k]]:allWords(g).find(x=>x[0]===k);if(f)L.push(f)}));
+  return L.filter(([k],i)=>specialWord(g,k)&&L.findIndex(x=>x[0]===k)===i)};
+ // What each word does on this very card: when the ability works, and when its cost is paid.
+ const onCard=()=>{const lines=g==='vanguard'&&c[1]?ruleLines(c[1],g).map(p=>p.match(VRULE)).filter(Boolean):[];
+  const lead={AUTO:'It starts by itself at that moment, because AUTO means it happens on its own when its moment comes.',ACT:'You decide when to use it, because ACT means you start it yourself in your main phase.',CONT:'It stays that way, because CONT means always on while the unit is in that place.'};
+  const circles=t=>t.replace(/\(VC\/RC\)/g,'the vanguard or a rear-guard circle').replace(/\(VC\)/g,'the vanguard circle').replace(/\(RC\)/g,'a rear-guard circle').replace(/\(GC\)/g,'the guardian circle');
+  const read=m=>{const[cost,rest]=cutCost(m[6]),text=circles(airy(rest||''));return{raw:airy(rest||''),kind:m[2],where:(m[3]||'').split('/').filter(Boolean).map(x=>CIR[x]||x).join(' or ').toLowerCase(),once:!!m[4],cost:airy(cost),text,when:((text.match(/^(?:At [^,]+|When [^,]+|If [^,]+|During [^,]+)/i)||[])[0]||'')}};
+  const A=lines.map(read);
+  const kinds=A.map(a=>[a.kind,lead[a.kind],[a.where?`Works from the ${a.where}.`:'',a.once?'Only once each turn.':'',a.text,a.cost?`The cost is ${a.cost}.`:''].filter(Boolean).join(' ')]);
+  const rest=cardTerms().map(([k,w])=>{const hit=(WORDS[g]||[]).find(x=>x[1]===k),re=hit?hit[0]:new RegExp(k.replace(/[^a-z0-9 ]/gi,'.'),'i');
+   if(g==='vanguard'){const a=A.find(x=>re.test(x.cost))||A.find(x=>re.test(x.text));if(a)return[k,w,re.test(a.cost)?`On this card you pay it to use the ${a.kind} ability${a.when?', '+a.when.charAt(0).toLowerCase()+a.when.slice(1):''}.`:`Part of the ${a.kind} ability: ${a.text}`]}
+   const line=c[1]?airy(c[1]).split(/(?<=[.!])\s+|\n+/).find(x=>re.test(x)):'';return[k,w,line||'']});
+  // Skills and triggers are printed as symbols, not written in the ability, so they come from the card's parts.
+  const SKILL={Boost:['You can do this because Boost is a skill that adds this unit\u2019s power to the attack in front of it.','From the back row, when the unit directly in front attacks. Rest this card and its power is added for that battle.'],
+   Intercept:['You can do this because Intercept is a skill that lets this unit jump in to guard.','From the front row, when another of your units is attacked. It adds its shield, then goes to the drop zone.'],
+   'Twin Drive':['You get this because Twin Drive means two drive checks instead of one.','Each time this card attacks as your vanguard.'],'Triple Drive':['You get this because Triple Drive means three drive checks.','Each time this card attacks as your vanguard.']};
+  const skills=g!=='vanguard'?[]:P.map(p=>SKILL[p.title]?[p.title,...SKILL[p.title]]:/ Trigger$/.test(p.title)?[p.title,p.body,'When this card is turned over in a drive check or a damage check.']:null).filter(Boolean);
+  // The other games print their ability types in the wording itself.
+  const types=[],add=(k,w,x)=>types.push([k,w,x]),facts=(c[0]||[]).join(' ');
+  if(c[1]&&g==='magic')c[1].split('\n').forEach(x=>{const t=x.trim();if(!t||/^\(.*\)$/.test(t))return;
+   if(/^(When|Whenever|At )/.test(t))add('Triggered ability','Happens by itself when its moment comes.',t);
+   else if(/^[^."]*(\{[^}]+\}|Sacrifice|Discard|Pay|[+\u2212-]\d)[^."]*:/.test(t))add('Activated ability','You choose when to use it. Pay what comes before the colon to get what comes after.',t);
+   else if(/Creature|Enchantment|Artifact|Land/.test(facts)&&/\b(get|gets|have|has|can't|cost)\b/.test(t))add('Static ability','Always on while the card is on the battlefield.',t)});
+  if(c[1]&&g==='yugioh'&&!/Spell|Trap/.test(facts))(c[1].match(/[^.]+\.(?:")?/g)||[]).forEach(x=>{const t=x.trim();
+   if(/^(When|If) [^:]*:/.test(t))add('Trigger Effect','Happens when its moment comes.',t);
+   else if(/^Once per turn[^:;]*:|^You can [^.]*;/.test(t)&&!/Quick Effect/.test(t))add('Ignition Effect','You choose to use it during your Main Phase.',t)});
+  if(c[1]&&g==='buddyfight')c[1].split('\n').forEach(x=>{const t=x.replace(/^[\s\u25a0\u2022·]+/,'').trim();
+   if(/\[?\bAct\b\]?/.test(t.slice(0,12)))add('Act ability','You choose when to use it.',t);
+   else if(/^(When|Whenever|At )/.test(t))add('Triggered ability','Happens when its moment comes.',t)});
+  return[...skills,...kinds,...types,...rest]};
+ const keys=T=>{const d=el('div','cv-panel'),o=el('dl','cv-keys');d.style.setProperty('--k','#7c3aed');T.forEach(([k,w,here])=>{const r=el('div');const dd=el('dd'),sy=symRow(g,k);if(sy)dd.append(sy);
+  if(here){const why=/^(Because|It |You )/.test(w)?w:`Because ${k} means: ${w.charAt(0).toLowerCase()+w.slice(1)}`;dd.append(symbolize(el('p','cv-here',here),g),el('p','cv-why-line',why))}else dd.append(w);r.append(el('dt',null,k),dd);o.append(r)});d.append(o);return d};
+ const terms=onCard(),EX=[...(c[2]?[['Flavor text',flavor]]:[]),...(terms.length?[['Key terms',()=>keys(terms)]]:[])];
  P.forEach((p,k)=>{
   const b=el('button','cv-spot');b.type='button';b.setAttribute('aria-label','What is this: '+p.title);
   const[x,y,w,h]=p.rect;Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%'},p.round?{aspectRatio:'1'}:{height:h+'%'});
   b.addEventListener('click',()=>pick(k));zoom.append(b);
   const c=el('button','cv-chip',p.title);c.type='button';c.setAttribute('aria-pressed','false');c.addEventListener('click',()=>pick(k));chips.append(c);
  });
+ EX.forEach(([name],k)=>{const b=el('button','cv-chip',name);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>pick(P.length+k));chips.append(b)});
  art.append(chips,why,...((opt&&opt.extra)||[]));
  // What the card does is shown first; every other part is one tap away.
  const first=P.findIndex(p=>/^(Ability|Effect|Rules text)$/.test(p.title));
@@ -279,10 +316,10 @@ function openCard(name,list,opt){
    const x=c[3]||{};if(g==='magic')pic(x.u);if(!art.firstChild)art.append(el('div','cv-none',n));
    const facts=()=>{const L=[];if(meta&&meta.c)L.push(el('p','dv-copies','×'+meta.c+' in this deck'));if(opt&&opt.anime)L.push(epBox(meta&&meta.w,opt.ser,g));
     if(meta&&meta.n){const q=Object.assign(el('p','cv-short'),{innerHTML:'<b>In short:</b> '});q.append(meta.n);L.push(q)}return L};
-   const after=()=>{const L=[];if(g==='uno')L.push(statRows(g,c[0]));if(c[2])L.push(el('p','cv-flavor',c[2]));if(x.an)L.push(el('p','muted','This card was only in the anime or manga, so there is no real card to buy.'));return L};
+   const after=()=>{const L=[];if(g==='uno')L.push(statRows(g,c[0]));if(c[2])L.push(el('h3','cv-flavor-h','Flavor text'),el('p','cv-flavor',c[2]));if(x.an)L.push(el('p','muted','This card was only in the anime or manga, so there is no real card to buy.'));return L};
    const written=()=>{txt.append(...facts(),statRows(g,c[0]),el('h3',null,'Ability'));
-    if(c[1]){txt.append(ruleText(c[1],g));const wl=wordList(g,c[1]);if(wl)txt.append(wl)}else txt.append(el('p','muted','No ability. It is all about its stats.'));txt.append(...after())};
-   if(!cardSpots(art,g,c,cur,{extra:after(),fail:written})){written();return}
+    if(c[1]){txt.append(symbolize(ruleText(c[1],g),g));const wl=wordList(g,c[1]);if(wl)txt.append(wl)}else txt.append(el('p','muted','No ability. It is all about its stats.'));txt.append(...after())};
+   if(!cardSpots(art,g,c,cur,{extra:after().filter(x=>!x.className.startsWith('cv-flavor')),fail:written})){written();return}
    const top=el('div','cv-top');top.append(el('h2',null,n),...facts());art.prepend(top);
   }).catch(()=>{if(L[i]===cur)txt.append(el('p','muted','The card text could not load. You may be offline.'))})}
  show()}

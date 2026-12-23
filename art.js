@@ -111,7 +111,10 @@ const GLYPH={
  all:c=>`<rect x="9" y="9" width="13" height="13" rx="3.5" fill="#fff"/><rect x="26" y="9" width="13" height="13" rx="3.5" fill="#fff" fill-opacity=".7"/><rect x="9" y="26" width="13" height="13" rx="3.5" fill="#fff" fill-opacity=".7"/><rect x="26" y="26" width="13" height="13" rx="3.5" fill="#fff"/>`,
  soon:c=>`<circle cx="14" cy="24" r="3.4" fill="#aab4dd"/><circle cx="24" cy="24" r="3.4" fill="#aab4dd"/><circle cx="34" cy="24" r="3.4" fill="#aab4dd"/>`
 };
+/* Each game's logo is the back of its own card. */
+const CARDBACK={magic:'magic.webp',vanguard:'vanguard.jpg',uno:'uno.jpg',yugioh:'yugioh.webp',bakugan:'bakugan.webp',buddyfight:'buddyfight.webp'};
 function gameIcon(key,px=32){
+ if(CARDBACK[key]){const h=Math.round(px*(px>50?1.6:1.4));return `<img class="gback" src="images/back/${CARDBACK[key]}" alt="" style="height:${h}px;width:${Math.round(h*.69)}px">`}
  const col=key=='all'?ALLC:key=='soon'?'#2b376f':GAMES[key].color,id='i'+(++_gid);
  return `<svg class="gi" width="${px}" height="${px}" viewBox="0 0 48 48" role="img" aria-label="${key} icon (original illustration)" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b1026" stop-opacity=".55"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="${col}"/><rect width="48" height="48" rx="13" fill="url(#${id})"/>${GLYPH[key](col)}</svg>`;
 }

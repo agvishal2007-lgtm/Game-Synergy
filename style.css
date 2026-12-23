@@ -1227,3 +1227,125 @@ html[data-theme=light] .ac-mod{color:color-mix(in srgb,var(--g) 55%,var(--btx))}
 .navbar.open nav#nav{margin-top:10px}
 }
 .ac-resume{display:block;margin:6px auto 0}
+/* Card view: "How it works" and "Key terms" are buttons, and flavor text sits in its own panel. */
+.cv-why details.fold>summary{display:block;width:fit-content;margin:12px auto 0;padding:11px 24px;border-radius:999px;list-style:none;cursor:pointer;font-weight:700;background:color-mix(in srgb,currentColor 12%,transparent);border:1px solid color-mix(in srgb,currentColor 26%,transparent)}
+.cv-why details.fold>summary::-webkit-details-marker{display:none}
+.cv-why details.fold>summary::before{content:none}
+.cv-why details.fold[open]>summary{background:color-mix(in srgb,var(--k,#7c3aed) 42%,transparent);border-color:transparent}
+.cv-quote{margin:0 auto;max-width:560px;font-size:19px;font-style:italic;line-height:1.55;text-align:center;white-space:pre-line}
+.cv-story .muted{text-align:center;margin:12px 0 0}
+.cv-why .cv-keys{display:grid;gap:10px;margin:0;text-align:left}
+.cv-why .cv-keys>div{border-radius:14px;overflow:hidden;background:color-mix(in srgb,currentColor 8%,transparent)}
+.cv-why .cv-keys dt{padding:7px 14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(112deg,var(--k) 0 60%,color-mix(in srgb,var(--k) 55%,#000) 60%)}
+.cv-why .cv-keys dd{margin:0;padding:10px 14px 12px;font-size:16.5px;line-height:1.5}
+/* Card symbols and the Dictionary */
+.syms{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 10px;align-items:flex-start}
+.syms figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:130px}
+.syms img{height:40px;width:auto;max-width:110px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}
+.syms figcaption{font-size:12px;line-height:1.3;text-align:center;opacity:.8}
+.syms.uno .ucard{width:64px;height:96px}
+.sym-in{height:1.25em;width:auto;vertical-align:-.25em;margin:0 3px 0 1px;background:#fff;border-radius:4px;padding:1px}
+.dict-page{max-width:900px;margin:0 auto}
+.dict-find{display:block;width:100%;max-width:420px;margin:0 auto 6px;padding:12px 18px;border-radius:999px;font:inherit;color:inherit;background:var(--panel);border:1px solid color-mix(in srgb,currentColor 26%,transparent);text-align:center}
+.dict-s h2{text-align:center;margin:22px 0 14px}
+.dict{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px;margin:0;align-items:start}
+.dict-w{border-radius:14px;overflow:hidden;background:var(--panel)}
+.dict-w[hidden],.dict-s[hidden]{display:none}
+.dict-w dt{padding:8px 14px;font-weight:800;color:#fff;background:linear-gradient(112deg,#6d3fd1 0 60%,#3d2274 60%)}
+.dict-w dd{margin:0;padding:12px 14px;line-height:1.5}
+.dict-w dd p{margin:0}
+.cv-why .cv-keys .cv-here{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--k) 22%,transparent)}.cv-here b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.cardv img.sym-in{display:inline-block!important;width:auto!important;height:1.25em!important;max-width:none!important;margin:0 3px;box-shadow:none}
+.cv-why .cv-keys .cv-here{margin:0;padding:0;background:none;font-size:17.5px}.cv-why .cv-keys .cv-why-line{margin:10px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:15px;opacity:.85}
+/* The "Show" filter: slanted colour banners. */
+.psel.funked{display:none}
+.funk{position:relative;flex:1 1 220px;max-width:300px;min-width:0}
+.funk-now,.funk-list button{font:inherit;color:#fff;border:0;cursor:pointer;background:linear-gradient(112deg,var(--h) 0 58%,color-mix(in srgb,var(--h) 70%,#fff) 58% 64%,color-mix(in srgb,var(--h) 55%,#2a0f4d) 64%);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.funk-now{display:flex;flex-direction:column;align-items:center;width:100%;padding:8px 28px 10px;line-height:1.2}
+.funk-now small{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;opacity:.85}
+.funk-now b{font-size:19px;font-style:italic;font-weight:900}
+.funk-now::after{content:'\25BE';position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:16px}
+.funk-list{display:none;position:absolute;z-index:30;right:0;left:0;margin-top:8px;max-height:min(60vh,420px);overflow:auto;flex-direction:column;gap:6px;padding:10px;border-radius:18px;background:var(--panel);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.funk.open .funk-list{display:flex}
+.funk-list button{flex:none;padding:11px 24px;font-weight:800;font-style:italic;text-align:left;transition:transform .15s}
+.funk-list button:hover,.funk-list button:focus-visible{transform:translateX(5px)}
+.funk-list button[aria-pressed=true]::before{content:'\2605  '}
+@media(prefers-reduced-motion:reduce){.funk-list button{transition:none}}
+.pbar{position:relative;z-index:30}
+.funk{flex:0 1 320px;width:320px;max-width:100%}
+.funk-now{padding:9px 46px 11px}
+.funk-now b{white-space:nowrap}
+.funk-list button{white-space:nowrap;line-height:1.4;width:100%}
+/* Open, the list takes its own space and moves the characters down instead of covering them. */
+.funk-list{position:static;max-height:none;overflow:visible;box-shadow:none}
+.pbar{align-items:start}
+/* ---- Drop-downs: the same slant as the Show filter, in one colour per page. Colour changes only between real groups. ---- */
+html body .pick-now,html body .nav-pick.nav-pick,html body .pick.many .pick-list>button,html body .vbar .pick-list .stab{--hh:var(--h,var(--pg,#7c3aed));color:#fff;border:0;border-radius:0;box-shadow:none;background:linear-gradient(112deg,var(--hh) 0 58%,color-mix(in srgb,var(--hh) 70%,#fff) 58% 64%,color-mix(in srgb,var(--hh) 55%,#2a0f4d) 64%);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+html body .vlist p.vgrp:nth-of-type(1)~.stab{--h:#7c3aed}
+html body .vlist p.vgrp:nth-of-type(2)~.stab{--h:#0d9488}
+html body .vlist p.vgrp:nth-of-type(3)~.stab{--h:#db2777}
+html body .vlist p.vgrp:nth-of-type(4)~.stab{--h:#e8590c}
+html body .vlist p.vgrp:nth-of-type(5)~.stab{--h:#15803d}
+html body .pick-now span,html body .pick-now small,html body .pick.many .pick-list>button *,html body .vbar .pick-list .stab *{color:#fff}
+html body .pick-now span{font-style:italic;font-weight:900;font-size:19px}
+html body .pick-now span::after{color:#fff}
+html body .pick-now small{opacity:.88;font-weight:700}
+html body .pick.many .pick-list>button{font-style:italic;font-weight:800;padding-inline:22px}
+html body .pick.many .pick-list>button[aria-pressed=true],html body .vbar .pick-list .stab[aria-pressed=true]{filter:brightness(1.22)}
+html body .pick.many .pick-list>button[aria-pressed=true] b::before,html body .pick.many .pick-list>button[aria-pressed=true]:not(:has(b))::before{content:'\2605  '}
+/* ---- Search boxes stay quiet boxes you can tell you type in, with a small slanted stripe of the page colour. ---- */
+html body label.psearch,html body input.dict-find,html body input#ask-q,html body input#q{border-radius:14px;border:1px solid var(--line);background:linear-gradient(112deg,var(--pg,#7c3aed) 0 16px,color-mix(in srgb,var(--pg,#7c3aed) 55%,#fff) 16px 21px,transparent 21px),var(--panel);color:var(--text)}
+html body label.psearch{padding-left:36px;align-self:start}
+html body input.dict-find,html body input#ask-q,html body input#q{padding-left:36px;text-align:left}
+html body label.psearch:focus-within,html body input.dict-find:focus-visible,html body input#ask-q:focus-visible,html body input#q:focus-visible{border-color:var(--pg,#7c3aed)}
+/* ---- No more plain blue buttons: the same slant runs through buttons, the game switcher and the four sections. ---- */
+html body .btn{border:1px solid color-mix(in srgb,var(--pg,#7c3aed) 60%,transparent);color:var(--text);background:linear-gradient(112deg,var(--pg,#7c3aed) 0 12px,color-mix(in srgb,var(--pg,#7c3aed) 55%,#fff) 12px 16px,transparent 16px calc(100% - 16px),var(--pg,#7c3aed) calc(100% - 12px)),var(--panel);padding-inline:26px}
+html body .btn:hover,html body .btn:focus-visible{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 58%,color-mix(in srgb,var(--pg,#7c3aed) 70%,#fff) 58% 64%,color-mix(in srgb,var(--pg,#7c3aed) 55%,#2a0f4d) 64%);color:#fff}
+#nav a[href="#/magic"]{--gc:#e8590c}#nav a[href="#/vanguard"]{--gc:#e0245e}#nav a[href="#/uno"]{--gc:#d62828}#nav a[href="#/yugioh"]{--gc:#7c3aed}#nav a[href="#/bakugan"]{--gc:#db2777}#nav a[href="#/buddyfight"]{--gc:#0d9488}#nav a[href="#/"]{--gc:#4f46e5}
+html body #nav a{border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);background:linear-gradient(160deg,transparent 0 72%,var(--gc) 72% 82%,color-mix(in srgb,var(--gc) 55%,#fff) 82% 85%,transparent 85%),var(--panel);color:var(--text)}
+html body #nav a[aria-current]{border-color:transparent;background:linear-gradient(112deg,var(--gc) 0 58%,color-mix(in srgb,var(--gc) 70%,#fff) 58% 66%,color-mix(in srgb,var(--gc) 55%,#2a0f4d) 66%);color:#fff}
+html body .gtabs button[aria-pressed=false]{border:1px solid color-mix(in srgb,var(--g) 45%,transparent);background:linear-gradient(160deg,transparent 0 72%,var(--g) 72% 82%,color-mix(in srgb,var(--g) 55%,#fff) 82% 85%,transparent 85%),var(--panel);color:var(--text)}
+.funk-list .funk-n{float:right;margin-left:12px;opacity:.85;font-style:normal}
+.dict-ver{text-align:center;margin:6px 0 0}
+/* ---- Card-back colours: every drop-down (Show included), button and game tile. Learn, Story, Build and Strategy keep their own. ---- */
+html body .pick-now,html body .nav-pick.nav-pick,html body .pick.many .pick-list>button,html body .vbar .vlist .stab.stab,html body .funk .funk-now,html body .funk .funk-list button{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 58%,var(--pa,#c4b5fd) 58% 63%,var(--pd,#2a0f4d) 63%);color:#fff}
+html body .btn{border-color:color-mix(in srgb,var(--pg,#7c3aed) 70%,transparent);background:linear-gradient(112deg,var(--pg,#7c3aed) 0 12px,var(--pa,#c4b5fd) 12px 16px,transparent 16px calc(100% - 16px),var(--pg,#7c3aed) calc(100% - 12px)),var(--panel)}
+html body .btn:hover,html body .btn:focus-visible{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 58%,var(--pa,#c4b5fd) 58% 63%,var(--pd,#2a0f4d) 63%);color:#fff}
+html body label.psearch,html body input.dict-find,html body input#ask-q,html body input#q{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 16px,var(--pa,#c4b5fd) 16px 21px,transparent 21px),var(--panel)}
+#nav a[href="#/magic"]{--gc:#80522a;--ga:#c99a5b;--gd:#22150a}#nav a[href="#/vanguard"]{--gc:#1668c4;--ga:#5cc8ff;--gd:#050d1a}#nav a[href="#/uno"]{--gc:#cf1b25;--ga:#ffd400;--gd:#111111}#nav a[href="#/yugioh"]{--gc:#a94f12;--ga:#f0a23c;--gd:#160903}#nav a[href="#/bakugan"]{--gc:#d2430d;--ga:#ffc233;--gd:#3a0d02}#nav a[href="#/buddyfight"]{--gc:#c10f2c;--ga:#ffffff;--gd:#121212}#nav a[href="#/"]{--gc:#4f46e5;--ga:#c4b5fd;--gd:#1e1b4b}
+html body #nav a[href]{background:linear-gradient(160deg,transparent 0 72%,var(--gc) 72% 82%,var(--ga) 82% 85%,transparent 85%),var(--panel)}
+html body #nav a[href][aria-current]{background:linear-gradient(112deg,var(--gc) 0 58%,var(--ga) 58% 64%,var(--gd) 64%);color:#fff}
+/* ---- Calmer: full banners only on drop-downs and what is selected. The rest is plain with a thin edge in the game's colour. ---- */
+html body .btn{background:var(--panel);border:1px solid color-mix(in srgb,var(--pg,#7c3aed) 75%,transparent)}
+html body .btn:hover,html body .btn:focus-visible{background:color-mix(in srgb,var(--pg,#7c3aed) 28%,var(--panel));color:var(--text)}
+html body #nav a[href]:not([aria-current]){background:var(--panel);border:1px solid color-mix(in srgb,var(--gc) 65%,transparent)}
+html body label.psearch,html body input.dict-find,html body input#ask-q,html body input#q{background:var(--panel);border:1px solid color-mix(in srgb,var(--pg,#7c3aed) 60%,transparent);padding-left:16px}
+.dict-w dt{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 58%,var(--pa,#c4b5fd) 58% 63%,var(--pd,#2a0f4d) 63%)}
+/* Card backs as logos. */
+.gback{display:block;flex:none;object-fit:cover;border-radius:6%/4%;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.gicon:has(.gback){background:none;box-shadow:none;border:0;width:auto;height:auto}
+button>.gback{display:inline-block;vertical-align:middle;margin-right:6px}
+/* Home tiles take their card back's colours (lighter shades, so the Open tag stays readable). */
+.gcard[href="#/magic"]{--c:#c99a5b!important}.gcard[href="#/vanguard"]{--c:#4db8ff!important}.gcard[href="#/uno"]{--c:#ff5a5f!important}.gcard[href="#/yugioh"]{--c:#e8862b!important}.gcard[href="#/bakugan"]{--c:#ffb627!important}.gcard[href="#/buddyfight"]{--c:#ff4d64!important}
+/* ---- Dictionary pictures: an example card, a map of the table, the order of a turn. ---- */
+.dict-ex{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:12px 0 0;padding:0;background:none;border:0;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.dict-ex img{width:110px;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.dict-field{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:12px}
+.dict-field span,.dict-turn span{display:flex;align-items:center;justify-content:center;border:1px dashed color-mix(in srgb,currentColor 35%,transparent);border-radius:6px;font-size:12px}
+.dict-field span{min-height:40px}
+.dict-turn{display:flex;gap:4px;margin-top:12px}.dict-turn span{flex:1;padding:8px 2px;font-size:11px}
+.dict-field span.on,.dict-turn span.on{background:var(--pg,#7c3aed);border-style:solid;border-color:var(--pa,#c4b5fd);color:#fff;font-weight:800}
+.syms.uno svg{width:80px;height:auto}
+.syms img[src*="vg-tg-"]{height:88px!important;width:auto!important;max-width:none;background:transparent;box-shadow:none;border:0;object-fit:contain}.syms img[src$="vg-tg-over.webp"]{height:52px!important}
+/* Mats and step pictures in the Dictionary. Entries that have one take the full width. */
+.dict-w.wide{grid-column:1/-1}
+.dict-mat{display:grid;gap:5px;margin:14px auto 0;max-width:620px}
+.dict-mat span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:3px;border:1px dashed color-mix(in srgb,currentColor 35%,transparent);border-radius:8px;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere}
+.dict-mat span.gap{border:0}
+.dict-mat span.on{background:var(--pg,#7c3aed);border:2px solid var(--pa,#c4b5fd);color:#fff;font-weight:800}
+.dict-steps{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
+.dict-steps li{position:relative;counter-increment:s;flex:1 1 130px;max-width:220px;padding:10px;text-align:center;border-radius:10px;border:2px solid color-mix(in srgb,var(--pg,#7c3aed) 70%,transparent);font-size:13.5px;line-height:1.35}
+.dict-steps li::before{content:counter(s);display:block;width:26px;height:26px;margin:0 auto 6px;border-radius:50%;background:var(--pg,#7c3aed);color:#fff;font-weight:800;line-height:26px}
+.dict-steps li+li::after{content:'\279C';position:absolute;left:-21px;top:50%;transform:translateY(-50%);color:var(--pa,#c4b5fd);font-size:16px}
+@media(max-width:560px){.dict-mat span{font-size:9.5px;min-height:38px;padding:2px}.dict-mat{gap:3px}.dict-steps{flex-direction:column;gap:22px;align-items:center}.dict-steps li{flex:none;width:100%}.dict-steps li+li::after{left:50%;top:-18px;transform:translateX(-50%) rotate(90deg)}}
+html body .cv-why .cv-keys dt{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 58%,var(--pa,#c4b5fd) 58% 63%,var(--pd,#2a0f4d) 63%);color:#fff}

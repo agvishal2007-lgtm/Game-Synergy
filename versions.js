@@ -115,7 +115,7 @@ const VERS={
  put([D,K],'One-battle refund',"Hexaorb's guaranteed trigger",'Baromagnes refund','Orfist token refund','Free Soul Charge',"Zorga's double order","Loronerol's repeat Songs","Eugene's retire combo");
  put(GA,"Chronojet's guard lock");put([Z],'Swithelm calls a friend','Sarevsael brings back Resurgent Dragon');put([...OA,...GA],'Best refund card for each clan');
  VERS.vanguard={ask:'Which Vanguard are you into?',hideEmpty:1,mixed:['Lore','Formats','Card types','Top Deck'],
-  list:[[O,'2011'],[O2,'2012'],[O3,'2013'],[O4,'2014'],[G,'2014 to 2015'],[G2,'2015 to 2016'],[G3,'2016'],[GN,'2016 to 2017'],[GZ,'2017 to 2018'],[R,'V series'],[D,'2021 to 2022'],[K,'2022 to 2024'],[Z,'2024 onward']],
+  list:[[O,'2011'],[O2,'2012'],[O3,'2013'],[O4,'2014'],[G,'2014 to 2015'],[G2,'2015 to 2016'],[G3,'2016'],[GN,'2016 to 2017'],[GZ,'2017 to 2018'],[R,'V series, 2018 to 2020'],[D,'2021 to 2022'],[K,'2022 to 2024'],[Z,'2024 onward']],
   eras:{[O]:['Season 1'],[O2]:['Season 2','Asia Circuit'],[O3]:['Season 3','Link Joker','Neon Messiah'],[O4]:['Season 4','Legion Mate'],[G]:['Vanguard G','G Season 1','G era','Before G'],[G2]:['G: GIRS Crisis','GIRS Crisis','G Season 2'],[G3]:['G: Stride Gate','Stride Gate','G Season 3'],[GN]:['G: NEXT','NEXT','G Season 4'],[GZ]:['G: Z','Z','GZ','G Season 5','G Season 9'],[R]:[R],[D]:['overDress'],[K]:['will+Dress'],[Z]:[Z]},
   later:{aichi:GN,kenji:O},label:h=>/^Movie/.test(h)?O3:os[h]||gs[h]||'',cards,decks,adecks}}
 

@@ -172,7 +172,7 @@ const VSYM=[
   ['Critical trigger','Power up, and one of your units deals 1 more damage this turn.','Bringer of Good Luck, Epona',TRG],
   ['Draw trigger','Power up, and you draw a card.','Margal',TRG],
   ['Heal trigger','Power up, and heal 1 damage if you have at least as much damage as your opponent. Four at most in a deck.','Yggdrasil Maiden, Elaine',TRG],
-  ['Stand trigger (older sets only)','Power up, and stand one of your rear-guards again. Gone from V Series on, so overDress, will+Dress and Divinez do not have it.','Flogal',TRG,[...VO,...VG]],
+  ['Stand trigger (older sets only)','Power up, and stand one of your rear-guards again. Gone from the 2018 reboot onward, so overDress, will+Dress and Divinez do not have it.','Flogal',TRG,[...VO,...VG]],
   ['Front trigger (V Series onwards)','Your whole front row gets the power. It replaced Stand.','Aurora Battle Princess, Fronte Rose',TRG,['2018 reboot','overDress','will+Dress','DivineZ']],
   ['Over trigger (overDress onwards)','Remove it from the game, draw a card and give a unit +100 Million. On a drive check you also get the card\'s extra effect. One per deck.','Light Dragon Deity of Honors, Amartinoa',TRG,['overDress','will+Dress','DivineZ']]]]];
 /* Yu-Gi-Oh! card symbols. */
@@ -235,7 +235,7 @@ const MSYM=[
   ['Triggered ability','Starts with \u201cWhen\u201d, \u201cWhenever\u201d or \u201cAt\u201d. It happens by itself at that moment.',mc('Soul Warden','m10'),[7,63,86,24]],
   ['Static ability','Always on while the card is on the battlefield, such as Flying.',mc('Serra Angel','dom'),[7,63,86,24]]]]];
 const RATIO={magic:.718,buddyfight:.714};
-const vgIntro=()=>'A deck has 16 triggers. A trigger gives '+(!ver?'+5000 power on older cards and +10000 from V Series on':VO.includes(ver)||VG.includes(ver)?'+5000 power':'+10000 power')+'.';
+const vgIntro=()=>'A deck has 16 triggers. A trigger gives '+(!ver?'+5000 power on older cards and +10000 from the 2018 reboot onward':VO.includes(ver)||VG.includes(ver)?'+5000 power':'+10000 power')+'.';
 const ygIntro=()=>{const at=VERS.yugioh.list.findIndex(x=>x[0]===ver),from=n=>!ver||at>=n;return 'Card colors: yellow Normal, orange Effect, blue Ritual, purple Fusion, '+(from(2)?'white Synchro, ':'')+(from(3)?'black Xyz, ':'')+(from(5)?'dark blue Link, ':'')+'green Spell, pink Trap.'};
 const SYMS={vanguard:[vgIntro,VSYM],yugioh:[ygIntro,YSYM],
  buddyfight:[()=>'The numbers run down the left edge of the card.',BSYM],
@@ -639,7 +639,7 @@ function profile(id){faces();
  loadStory(game)}
 /* ---- Section menu: every game's sections sit under the same few choices. A section not listed here falls under Learn, so nothing can go missing. ---- */
 const TGROUPS={
- Learn:['Learn','Rules','Attributes','Colors','Card types','Keywords','House Rules','Variants','Formats'],
+ Learn:['Learn','Rules','Dictionary','Attributes','Colors','Card types','Keywords','House Rules','Variants','Formats'],
  Story:['Characters','Planeswalkers','Brawlers','Teams','Generations','History','Lore'],
  Decks:['Decks','Famous Decks','Top Deck','Clans','Nations','Worlds','Gate Cards','Ability Cards','Traps and Gear','Cards'],
  Strategy:['Strategy','Matchups','Combos']};
@@ -647,7 +647,7 @@ const TGICON={Learn:'Learn',Story:'Characters',Decks:'Decks',Strategy:'Combos'};
 const TGCOLOR={Learn:'#4cc9f0',Story:'#b39cff',Decks:'#ffab57',Strategy:'#4fe0a5'};
 const tglabel=g=>g==='Decks'?'Build':g;
 // The name on each small button, and a few words on what is inside.
-const TINFO={Learn:['Basics','Start here, level by level'],Rules:['Rules','Setup, the table and your turn'],Attributes:['Attributes','What each element does'],Colors:['Colors','What each color is good at'],'Card types':['Card types','What each kind of card does'],Keywords:['Keywords','Special words on the cards'],'House Rules':['House rules','Rules people add at home'],Variants:['Other versions','Uno Flip, Uno Attack and more'],Formats:['Formats and versions','Other ways the game is played'],
+const TINFO={Dictionary:['Dictionary','Every word, basic to advanced'],Learn:['Basics','Start here, level by level'],Rules:['Rules','Setup, the table and your turn'],Attributes:['Attributes','What each element does'],Colors:['Colors','What each color is good at'],'Card types':['Card types','What each kind of card does'],Keywords:['Keywords','Special words on the cards'],'House Rules':['House rules','Rules people add at home'],Variants:['Other versions','Uno Flip, Uno Attack and more'],Formats:['Formats and versions','Other ways the game is played'],
  Characters:['Characters','Heroes, friends, rivals, villains'],Planeswalkers:['Planeswalkers','The faces of Magic'],Brawlers:['Brawlers','Heroes and villains'],Teams:['Teams','Who fights together'],Generations:['Generations','Every era, in order'],History:['History','How the game changed'],Lore:['Lore','The world behind the game'],
  Decks:['Deck Vault','Full decks you can copy'],'Famous Decks':['Famous decks','Decks people still talk about'],'Top Deck':['Deck styles','Find how you like to play'],Clans:['Clans','How each clan plays'],Nations:['Nations','How each nation plays'],Worlds:['Worlds','How each world plays'],'Gate Cards':['Gate Cards','The cards you battle on'],'Ability Cards':['Ability Cards','Boosts and tricks'],'Traps and Gear':['Traps and Gear','Extra power for battle'],Cards:['Card search','Look up any Magic card'],
  Strategy:['Tips','Play smarter'],Matchups:['Matchups','What beats what'],Combos:['Combos','Cards that work together']};
@@ -664,7 +664,7 @@ function page(anim,focusKey){faces();
  if(ver&&pendingCard&&Array.isArray(t)&&t.some(c=>strip(c.t)===pendingCard)&&!vcards(t,tab).some(c=>strip(c.t)===pendingCard)){const all={...prefs().ver};delete all[game];GS_PREFS.set({ver:all});ver=''}
  setAccent(g.color);let[sec,cnt]=stats(game);if(ver){sec=vtabs(game).length;cnt=Object.entries(g.tabs).reduce((n,[tn,v])=>n+(Array.isArray(v)?vcards(v,tn).length:v==='people'?PEOPLE[game].list.filter(inVer).length:0),0)}
  app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${verBar()}${Object.entries(FQ).filter(([k,q])=>q.game===game&&!(ver&&(VERS[game].noquiz||[]).includes(ver))).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
- ${t=='search'?search():t=='people'?people():(tab==='Generations'?guideHTML():'')+(game==='magic'&&tab==='Combos'&&inV(VERS.magic.cards['Infinite life drain'])?combo():'')+(vgone(tab,t)?verNone(tab):'')+sectioned(tab,tab==='Combos'?byDeck(vcards(t,tab)):vcards(t,tab),TL.includes(tab))+(tab==='Decks'?showDecks():'')}</div>`;
+ ${t=='search'?search():t=='words'?dictHTML():t=='people'?people():(tab==='Generations'?guideHTML():'')+(game==='magic'&&tab==='Combos'&&inV(VERS.magic.cards['Infinite life drain'])?combo():'')+(vgone(tab,t)?verNone(tab):'')+sectioned(tab,tab==='Combos'?byDeck(vcards(t,tab)):vcards(t,tab),TL.includes(tab))+(tab==='Decks'?showDecks():'')}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
  document.title=g.name+' · Game Synergy';
@@ -765,7 +765,7 @@ function searchIndex(){
    if(v==='people'&&typeof PEOPLE!=='undefined'&&PEOPLE[k]){const P=PEOPLE[k];for(const c of [...P.intro,...P.notes])out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' '))});
     for(const p of P.list)out.push({href:'#/'+k+'/c/'+p.id,k,title:p.name,where:(g.short||g.name)+' \u203a '+tn+' \u203a Profile',text:strip([p.nick,p.who,p.d,p.sub,p.team,p.partner.join(' '),p.about.join(' '),p.animeIntro,(p.seasons||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' ')].join(' '))})}
    if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' ')+' '+(c.s||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' '))})}}
- for(const k in BASICS)for(const[t,d]of allWords(k))out.push({href:'#/word/'+k+'/'+encodeURIComponent(t),k,title:t,where:(GAMES[k].short||GAMES[k].name)+' \u203a What it means',text:d});
+ for(const k in BASICS)for(const[t,d]of dictWords(k))out.push({href:'#/word/'+k+'/'+encodeURIComponent(t),k,title:t,where:(GAMES[k].short||GAMES[k].name)+' \u203a What it means',text:d});
  for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],...Object.entries(FQ).map(([k,q])=>['#/'+k,q.title,GAMES[q.game].short+' quiz: '+q.card]),['#/calc','Battle calculator','Who wins a fight: power, ATK, G-Power and Uno scoring'],['#/ask','Game Coach','Describe a situation and find the rule'],['#/quiz',"Guess the Character",'Picture quiz: name the character from a close-up or a blur'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
  return SIDX=out}
 function runSearch(q){
