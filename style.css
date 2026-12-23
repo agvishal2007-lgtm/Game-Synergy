@@ -871,11 +871,50 @@ details[open]>summary::after{transform:rotate(180deg)}
 .adks{grid-template-columns:minmax(0,1fr)}
 .dd button.shot:hover img{outline:0;transform:translateY(-3px)}
 .dd button.shot:focus:not(:focus-visible){outline:0}
-/* Drop-downs stand out: warm gold edge, glow and header, in place of the dark box. */
-.dd{border:2px solid #f5b83d;background:linear-gradient(180deg,#3a2208,#241505);box-shadow:0 0 14px rgba(245,184,61,.28)}
-.dd>summary{background:linear-gradient(100deg,#ffd469,#f29a1f);color:#2a1600;border-radius:9px}
-.dd[open]>summary{border-radius:9px 9px 0 0}
-.dd>summary::after,.adk-dd>summary em,.dd>summary small{color:#3d2300;opacity:1}
-.dd .shot span{color:#fff6e0}.dd .shot small{color:#ffd98a}
-.adk-full,.adk-full:hover{background:linear-gradient(100deg,#ffd469,#f29a1f);border:0;color:#2a1600;box-shadow:0 2px 10px rgba(245,184,61,.4)}
-.adk-full:hover{filter:brightness(1.08)}
+/* Deck boxes, like the real ones: a lid, a picture on the front, the team's colour. */
+.adks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;align-items:start}
+.dbox{min-width:0;text-align:center}
+.dbox[open]{grid-column:1/-1}
+.dbox>summary{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:6px}
+.dbox>summary::-webkit-details-marker{display:none}
+.dbox-box{display:block;width:132px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55));transition:transform .15s}
+.dbox>summary:hover .dbox-box{transform:translateY(-4px) rotate(-1.5deg)}
+.dbox-lid{display:block;height:34px;border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,color-mix(in srgb,var(--team) 70%,#fff),var(--team));border-bottom:4px solid rgba(0,0,0,.35);position:relative}
+.dbox-lid::after{content:'';position:absolute;left:50%;bottom:-10px;width:34px;height:14px;margin-left:-17px;border-radius:0 0 17px 17px;background:var(--team);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.dbox-front{display:block;height:150px;padding:8px;border-radius:3px 3px 8px 8px;background:linear-gradient(160deg,var(--team),color-mix(in srgb,var(--team) 40%,#120a04))}
+.dbox-front img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 16%;border:2px solid rgba(255,255,255,.75);border-radius:5px}
+.dbox-box.real{width:140px}
+.dbox-box.real .dbox-lid{display:none}
+.dbox-box.real .dbox-front{height:184px;padding:4px;border-radius:10px;background:linear-gradient(160deg,var(--team),color-mix(in srgb,var(--team) 45%,#120a04))}
+.dbox-box.real .dbox-front img{object-fit:contain;border:0}
+.dbox-name{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.3}
+.dbox-name b{font-size:14px;overflow-wrap:anywhere}.dbox-name em{font-style:normal;font-size:12px;color:var(--mut)}
+.dbox-name i{font-style:normal;font-size:12px;font-weight:700;margin:4px auto 0;padding:4px 12px;border-radius:999px;background:var(--team);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.dbox[open]{border:2px solid var(--team);border-radius:14px;background:color-mix(in srgb,var(--team) 14%,transparent);padding-bottom:4px}
+.dbox[open] .dbox-name i{visibility:hidden}
+.dbox-in>.shots{justify-content:center;flex-wrap:wrap;margin:6px 8px;align-items:stretch}
+.dbox-in .shot{display:flex;flex-direction:column;align-items:center}
+.dbox-in .shot img{aspect-ratio:280/409;object-fit:contain}
+.dbox-in .shot span{min-height:2.6em}.dbox-in .shot small{margin-top:auto}
+.dbox-in button.shot:hover img{outline:0;transform:translateY(-3px)}
+.dbox .adk-full,.dbox .adk-full:hover{background:var(--team);border:0;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+/* Avatar unit drop-downs keep a warm edge so they stand out. */
+.dd{border:2px solid #f5b83d}
+.dd>summary::after{color:#f5b83d}
+.dbox-front{overflow:hidden}
+.dbox-box:not(.real) .dbox-front img{transform:scale(1.45);transform-origin:50% 24%;border:0}
+.dbox-box.real .dbox-front{height:184px;background:#fff;border:4px solid var(--team)}
+/* Real box photos are wide; art boxes zoom to the picture. Both stand on the same line. */
+.dbox-box.real .dbox-front{height:140px;margin-top:44px}
+.dbox-box:not(.real) .dbox-front img{transform:scale(1.7);transform-origin:50% 18%}
+.adks{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.dbox-name{align-items:center}
+@media(max-width:480px){.dbox-box,.dbox-box.real{width:118px}.dbox>summary{padding:4px 0}}
+.dbox-name,.dbox-name b,.dbox-name em{text-align:center}
+/* Every deck box is the same shape and size, with no lid on top. */
+.dbox-box,.dbox-box.real{width:132px}
+.dbox-box .dbox-front,.dbox-box.real .dbox-front{height:184px;margin:0;padding:0;border:4px solid var(--team);border-radius:10px;box-sizing:border-box}
+.dbox-box:not(.real) .dbox-front img{border-radius:0}
+.dbox-name b{min-height:2.6em}
+@media(max-width:480px){.dbox-box,.dbox-box.real{width:118px}.dbox-box .dbox-front,.dbox-box.real .dbox-front{height:164px}}
+.dbox-box.real .dbox-front img{object-position:50% 50%}
