@@ -374,7 +374,7 @@ function verBar(){
 const verNone=t=>`<div class="card vnone"><h3>No ${(TINFO[t]||[t])[0].toLowerCase()} from ${ver} here yet</h3><p class="muted">Only what every version shares is shown.</p><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
 /* Returning Vanguard characters look older in G and are redrawn in the reboot: show that season's picture. */
 const SFACE={g:'aichi kai misaki kamui naoki shingo emi shin miwa morikawa izaki nagisa asaka tetsu ibuki',v:'aichi kai misaki kamui ibuki ren kenji miwa morikawa izaki nagisa gouki kyou leon'};
-const SROLE={g:{kamui:'Gets Chrono started in Vanguard',ibuki:'Mentor and rival to Chrono'}};
+const SROLE={g:{kamui:'Mentor and ally to Chrono',ibuki:'Mentor, rival and ally'}};
 const faces=()=>{if(game!=='vanguard'||!PEOPLE.vanguard)return;const era=VG.includes(ver)?'g':ver==='2018 reboot'?'v':'';for(const p of PEOPLE.vanguard.list){if(!p.x)continue;if(p.img0===undefined)p.img0=p.x.img;const has=era&&SFACE[era].split(' ').includes(p.id),png=era==='v'&&!['aichi','kai','misaki','kamui','ibuki'].includes(p.id);if(p.role0===undefined)p.role0=p.role;p.role=(SROLE[era]||{})[p.id]||p.role0;p.x.img=has?`images/char/${p.id}-${era}.${png?'png':'webp'}`:p.img0}};
 function pickVer(v){
  const all={...prefs().ver};if(v)all[game]=v;else delete all[game];GS_PREFS.set({ver:all});
@@ -399,19 +399,19 @@ const PORDER=['Main characters','Planeswalkers','Teammates','Mentors','Family','
 // Who appears in each generation: m main, f friend, r rival, v villain, b returning (back, but no longer in their old part).
 const PGEN={
  vanguard:{label:'Generation',list:[
-  ['Season 1','2011','m:aichi,kai,misaki,kamui f:miwa,morikawa,izaki,mark,eiji,reiji,nagisa,mai,kourin,rekka,suiko,mc-miya r:gouki,kenji,yuri,gai v:ren,tetsu,asaka,kyou n:shin h:emi'],
-  ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:miwa,morikawa,shin,kourin,rekka,suiko,takuto,kenji,yuri,gai,mc-miya r:ren,tetsu,asaka,christopher,lee,ali,jillian,sharlene v:leon b:kyou,nagisa,mai h:emi'],
+  ['Season 1','2011','m:aichi,kai,misaki,kamui f:morikawa,izaki,mark,eiji,reiji,nagisa,mai,rekka,suiko,mc-miya r:gouki,kenji,yuri,gai v:ren,tetsu,asaka,kyou n:shin h:emi a:miwa,kourin'],
+  ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:morikawa,takuto,kenji,yuri,gai,mc-miya r:ren,tetsu,asaka,christopher,lee,ali,jillian,sharlene v:leon b:kyou,nagisa,mai h:emi a:miwa,shin,kourin,rekka,suiko'],
   ['Link Joker','2013','m:aichi,misaki,kamui,naoki,shingo,kourin f:takuto,rekka,suiko,mai,miwa,morikawa,izaki,shin,mark,kenji,yuri,gai v:takuto-reversed,kai b:tetsu,asaka,kyou,nagisa,gouki,jillian,sharlene,christopher,lee h:emi a:ren,leon'],
   ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki,miwa f:shingo,morikawa,shin,kenji v:kourin,gaillard,raul,philip,rati b:tetsu,asaka,kyou h:emi a:ren,leon,takuto'],
-  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi,jaime,tsuneto,kei,karl,saya r:rin,kariya v:kanzaki,ryuzu,shouma b:aichi,misaki,morikawa,ren,kenji o:taiyou n:kamui,ibuki,shin h:mamoru,mikuru','Vanguard G'],
-  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion,jaime,luna f:kumi,taiyou,tsuneto,kei,karl,satoru v:ryuzu,shouma,am b:gouki,jillian,sharlene,aichi,kai,misaki,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,leon,gaillard,rati,ren n:kamui,ibuki,shin h:mamoru','Vanguard G'],
-  ['G: Stride Gate','2016','m:chrono,tokoha,shion,taiyou,am,luna,kamui,ibuki f:kumi v:ryuzu,shouma,hiroki,satoru,sousuke,handa b:aichi,kai,misaki,naoki,miwa,tetsu,asaka,ren h:mamoru,mikuru,rive','Vanguard G'],
-  ['G: NEXT','2016','m:chrono,kazuma,taiyou,tokoha,shion f:am,luna,saya,jaime,tsuneto,kei,karl,nome r:kariya v:kazumi,verno,noa,saori b:kanzaki,ibuki,aichi,kai,misaki,naoki,shingo,emi,miwa,morikawa t:henri,rin,satoru,kumi n:kamui,shin','Vanguard G'],
-  ['G: Z','2017','m:chrono,kazuma,taiyou,tokoha,shion,aichi,ibuki f:hiroki,kazumi,kumi,am,luna,satoru v:noa,sousuke,saori,arte,ruga,gaily b:kanzaki,ryuzu,shouma,kai,kamui,ren','Vanguard G'],
-  ['2018 reboot','2018','m:aichi,kai,misaki,kamui,kourin,shingo,naoki f:izaki,morikawa,miwa,leon,nagisa,gouki,kenji,rekka,suiko,mamoru,nome,tsuneto,kei,karl v:ibuki,kyou,ren,asaka,tetsu,takuto h:emi n:shin'],
-  ['overDress','2021','m:yuyu,megumi,danji,tomari,zakusa f:haruka r:tohya,mirei,masanori'],
-  ['will+Dress','2022','m:yuyu,megumi,tomari,zakusa f:urara,danji r:raika,michiru,taizo,tohya,mirei,masanori'],
-  ['DivineZ','2024','m:akina,nao f:megumi,urara,yuyu,danji r:suo,taizo,masanori,raika,michiru']]},
+  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi,tsuneto,kei,karl,saya r:rin,kariya v:kanzaki,ryuzu,shouma b:aichi,misaki,morikawa,ren,kenji o:taiyou n:kamui,ibuki,shin h:mamoru,mikuru a:jaime','Vanguard G'],
+  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion,jaime,luna f:kumi,taiyou,tsuneto,kei,karl,satoru v:ryuzu,shouma,am b:gouki,misaki,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,gaillard,rati n:kamui,ibuki,shin h:mamoru a:leon,jillian,sharlene,ren,aichi,kai','Vanguard G'],
+  ['G: Stride Gate','2016','m:chrono,tokoha,shion,taiyou,am,luna,kamui,ibuki f:kumi v:ryuzu,shouma,hiroki,satoru,sousuke,handa b:naoki,miwa,tetsu,asaka h:mamoru,mikuru,rive a:aichi,kai,misaki,ren','Vanguard G'],
+  ['G: NEXT','2016','m:chrono,kazuma,taiyou,tokoha,shion f:saya,jaime,tsuneto,kei,karl,nome r:kariya v:kazumi,verno,noa,saori b:kanzaki,aichi,kai,misaki,naoki,shingo,emi,miwa,morikawa t:henri,rin,satoru,kumi n:kamui,shin a:ibuki,am,luna','Vanguard G'],
+  ['G: Z','2017','m:chrono,kazuma,taiyou,tokoha,shion,aichi,ibuki f:hiroki,kazumi,kumi,am,luna,satoru v:noa,sousuke,saori,arte,ruga,gaily b:kanzaki,ryuzu,shouma a:kai,kamui,ren','Vanguard G'],
+  ['2018 reboot','2018','m:aichi,kai,misaki,kamui,kourin,shingo,naoki f:izaki,morikawa,leon,nagisa,gouki,kenji,rekka,suiko,mamoru,nome,tsuneto,kei,karl v:ibuki,kyou,ren,asaka,tetsu,takuto h:emi n:shin a:miwa'],
+  ['overDress','2021','m:yuyu,megumi,danji,tomari,zakusa r:tohya,mirei,masanori a:haruka'],
+  ['will+Dress','2022','m:yuyu,megumi,tomari,zakusa f:urara r:raika,michiru,taizo,tohya,mirei,masanori a:danji'],
+  ['DivineZ','2024','m:akina,nao r:suo,taizo,masanori,raika,michiru a:megumi,yuyu,urara,danji']]},
  yugioh:{label:'Generation',list:[
   ['Duel Monsters','2000','m:yugi,atem,joey f:tea,tristan,solomon,bakura,mokuba,mai,ishizu,odion,duke,serenity,shadi,rebecca,leon,seto,mahad,mana r:kaiba,weevil,rex,keith,bonz,mako,paradox v:pegasus,marik,yami-bakura,zorc,dartz,rafael,valon,alister,noah,gozaburo,zigfried,arkana,panik'],
   ['GX','2004','m:jaden f:syrus,alexis,chumley,atticus,blair,jesse,axel,jim,crowler,sheppard,fonda,dorothy,sarina r:chazz,zane,aster,bastion,jagger,slade v:kagemaru,camula,tania,titan,sartorius,viper,marcel,adrian,yubel,supreme-king,fujiwara,nightshroud b:pegasus,yugi'],
