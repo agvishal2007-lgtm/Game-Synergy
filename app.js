@@ -176,12 +176,38 @@ const YSYM=[
   ['Field Spell','Compass. It goes in the Field Zone and stays.','Skyscraper',STI],
   ['Continuous','Infinity sign. It stays on the field and keeps working.','Call of the Haunted',STI],
   ['Counter Trap','Bent arrow. The fastest card: only another Counter Trap can answer it.','Solemn Judgment',STI]]]];
+/* Buddyfight and Magic card symbols. */
+const BSYM=[
+ ['Numbers on the card',[
+  ['Size','Top left. The sizes of your monsters on the field can add up to 3 at most.','Awakened Deity Dragon, Gargazelle',[8.5,6.2,7.5,5]],
+  ['Card type','Under the size: monster, spell, item, Impact or flag.','Deity Dragon Beamblade, Garknight Dagger',[6.5,8.5,12,4]],
+  ['Defense','Blue, on the left. What an attack must reach to destroy it.','Awakened Deity Dragon, Gargazelle',[4,23,9,16]],
+  ['Critical','The middle number on the left. The damage it deals.','Deity Dragon Beamblade, Garknight Dagger',[4,32.5,9,6]],
+  ['Power','Red, on the left. What it attacks with.','Deity Dragon Beamblade, Garknight Dagger',[3.5,38,9,12]]]],
+ ['Labels at the bottom',[
+  ['Attribute','The tribe or kind. Many cards only work with a certain attribute.','Deity Dragon Beamblade, Garknight Dagger',[2,83,38,6]],
+  ['World','Which Flag can use the card.','Deity Dragon Beamblade, Garknight Dagger',[2,89,32,6]]]]];
+const mc=(n,set)=>'https://api.scryfall.com/cards/named?exact='+encodeURIComponent(n)+'&set='+set+'&format=image&version=normal';
+const JACE=mc('Jace Beleren','m11'),ELF=mc('Llanowar Elves','m19');
+const MSYM=[
+ ['Around the card',[
+  ['Mana cost','Top right. A number can be paid with any color; each symbol needs that color.',JACE,[74,4.5,21,6]],
+  ['Type line','In the middle. It tells you what the card is and when you can cast it.',ELF,[6,56.5,60,5]],
+  ['Set symbol','Right of the type line. It shows the set, and its color the rarity.',ELF,[83,56,13,6]],
+  ['Power and toughness','Bottom right of a creature: damage it deals, then damage it can take.',ELF,[77,89,19,7]]]],
+ ['Symbols in the text',[
+  ['Tap','The turned arrow. Turn the card sideways to pay.',ELF,[6,69,9,5.5]],
+  ['Loyalty abilities','Planeswalkers add or remove loyalty to use one, once a turn.',JACE,[4,65.5,13,22]],
+  ['Starting loyalty','Bottom right of a planeswalker. Attacks and damage lower it.',JACE,[80,89.5,17,7]]]]];
+const RATIO={magic:.718,buddyfight:.714};
 const vgIntro=()=>'A deck has 16 triggers. A trigger gives '+(!ver?'+5000 power on older cards and +10000 from V Series on':ver==='Original'||ver==='G'?'+5000 power':'+10000 power')+'.';
 const ygIntro=()=>{const at=VERS.yugioh.list.findIndex(x=>x[0]===ver),from=n=>!ver||at>=n;return 'Card colors: yellow Normal, orange Effect, blue Ritual, purple Fusion, '+(from(2)?'white Synchro, ':'')+(from(3)?'black Xyz, ':'')+(from(5)?'dark blue Link, ':'')+'green Spell, pink Trap.'};
-const SYMS={vanguard:[vgIntro,VSYM],yugioh:[ygIntro,YSYM]};
+const SYMS={vanguard:[vgIntro,VSYM],yugioh:[ygIntro,YSYM],
+ buddyfight:[()=>'The numbers run down the left edge of the card.',BSYM],
+ magic:[()=>'Mana colors: sun is white, drop is blue, skull is black, flame is red, tree is green.',MSYM]};
 /* A row or video with no version list belongs to every version. */
 const verOK=L=>!ver||!L||L.includes(ver);
-const symbolHTML=()=>!SYMS[game]?'':`<div class="vsym"><p class="muted">${SYMS[game][0]()}</p>${SYMS[game][1].map(([h,L])=>[h,L.filter(r=>verOK(r[4]))]).filter(x=>x[1].length).map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=shotSrc(game,c);return `<div class="vsym-row"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*.69}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
+const symbolHTML=()=>!SYMS[game]?'':`<div class="vsym"><p class="muted">${SYMS[game][0]()}</p>${SYMS[game][1].map(([h,L])=>[h,L.filter(r=>verOK(r[4]))]).filter(x=>x[1].length).map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=c.startsWith('http')?c:shotSrc(game,c);return `<div class="vsym-row"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*(RATIO[game]||.69)}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
 /* How Vanguard's eras play differently, with the official video where one exists. */
 const VERA=[
  ['Original (2011 to 2014)',['Start on a grade 0 and ride up one grade a turn from your hand.','Triggers are Critical, Draw, Stand and Heal, and give +5000.'],['b6AcCpDUfzc','How to play, original series','Official CARDFIGHT!! VANGUARD channel, 11 minutes, 2012'],['Original']],
@@ -200,7 +226,7 @@ const YERA=[
  ['VRAINS',['Link: use monsters as material for a monster with arrows.'],yv('3ZYCcfOelYo','Link Summoning'),['VRAINS']],
  ['SEVENS and GO RUSH',['These use Rush Duels, a different game with its own cards.','You draw until you have 5 cards and can Normal Summon as often as you like.','There are three monster zones and three Spell and Trap zones.'],null,['SEVENS']]];
 const ERAS={vanguard:VERA,yugioh:YERA};
-const erasHTML=()=>!ERAS[game]?'':`<div class="veras"><h4>How the eras play differently</h4>${ERAS[game].filter(e=>verOK(e[3])).map(([n,L,v],i)=>`<details class="dd"${i?'':' open'}><summary><span>${n}</span><small>${v?'video':'rules'}</small></summary><ul>${L.map(y=>`<li>${y}</li>`).join('')}</ul>${v?`<div class="vids n1">${vidBox(v)}</div>`:'<p class="muted">I did not find an official tutorial video for this era.</p>'}</details>`).join('')}</div>`;
+const erasHTML=()=>!ERAS[game]?'':`<div class="veras"><h4>How the eras play differently</h4>${ERAS[game].filter(e=>verOK(e[3])).map(([n,L,v],i)=>`<details class="dd"${i?'':' open'}><summary><span>${n}</span><small>${v?'video':'rules'}</small></summary><ul>${L.map(y=>`<li>${y}</li>`).join('')}</ul>${v?`<div class="vids n1">${vidBox(v)}</div>`:''}</details>`).join('')}</div>`;
 /* Videos that belong to some versions only. */
 const DV=['overDress','will+Dress','DivineZ'],BKOLD=['Battle Brawlers','New Vestroia','Gundalian Invaders','Mechtanium Surge'],BKNEW=['Battle Planet','Armored Alliance','Geogan Rising','Evolutions','Legends'];
 const VIDV={'RJ0mFLydgVQ':DV,'vscQcyMd2sQ':DV,'b6AcCpDUfzc':['Original'],
@@ -834,7 +860,7 @@ function openDeck(id){
    b.addEventListener('click',()=>{if(mode){if(sel.has(i))sel.delete(i);else if(mode.t==='bottom'?sel.size<mode.n:true)sel.add(i);paint()}else if(t0)t0.b.click()});
    grid.append(b)});
   test.append(grid);
-  test.append(el('p','muted',{magic:'Mulligan: draw a fresh 7, then put one card on the bottom of your deck for each mulligan you have taken. The hand is random, so try it many times.',vanguard:'Vanguard lets you mulligan once: put back any cards and draw that many. Your ride deck is kept apart from this shuffle.',yugioh:'There is no mulligan in Yu-Gi-Oh!, so you play the hand you draw. Your Extra Deck is kept apart from this shuffle.',buddyfight:'You draw six cards. In the real game the top two cards of your deck then go into your gauge, which this tester does not do. The rules I read do not mention a mulligan, so you play the hand you draw. Your Flag and buddy are kept apart from this shuffle.'}[g]||''))}
+  test.append(el('p','muted',{magic:'Mulligan: draw a fresh 7, then put one card on the bottom of your deck for each mulligan you have taken. The hand is random, so try it many times.',vanguard:'Vanguard lets you mulligan once: put back any cards and draw that many. Your ride deck is kept apart from this shuffle.',yugioh:'There is no mulligan in Yu-Gi-Oh!, so you play the hand you draw. Your Extra Deck is kept apart from this shuffle.',buddyfight:'You draw six cards. In the real game the top two cards of your deck then go into your gauge, which this tester does not do. There is no mulligan, so you play the hand you draw. Your Flag and buddy are kept apart from this shuffle.'}[g]||''))}
  tbtn.addEventListener('click',()=>{const open=test.hidden;test.hidden=!open;tbtn.setAttribute('aria-expanded',String(open));tbtn.textContent=open?'Hide test hand':'Test hand';if(open){if(!hand.length)newHand();test.scrollIntoView({block:'nearest',behavior:'auto'})}});
  if(g==='magic'||g==='yugioh'){
   cardText(g).then(C=>tiles.forEach(t=>{const c=C[t.name],x=(c&&c[3])||{};if(!c){t.b.classList.add('nf');return}
