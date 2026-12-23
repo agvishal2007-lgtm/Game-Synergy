@@ -142,6 +142,13 @@ const TRG=[71,0,29,17],SKL=[2,9.5,16,8.5];
 const VO=['Original','Asia Circuit','Link Joker','Legion Mate'];
 const VG=['G','G: GIRS Crisis','G: Stride Gate','G: NEXT','G: Z'];
 const VSYM=[
+ ['Grades',[
+  ['Grade 0','Your starting vanguard is one of these, and most triggers are grade 0 too.','Barcgal',[0,0,19,11]],
+  ['Grade 1','Sits in the back row and boosts. Most perfect guards are grade 1.','Little Sage, Marron',[0,0,19,11]],
+  ['Grade 2','Your early attackers. They can intercept from the front row.','Blaster Blade',[0,0,19,11]],
+  ['Grade 3','Your big units. As your vanguard, one makes two drive checks.','King of Knights, Alfred',[0,0,19,11]]]],
+ ['Special cards',[
+  ['Sentinel (perfect guard)','Guard with it from your hand to stop an attack from hitting, usually by also discarding a card. Four at most in a deck.','Flash Shield, Iseult',[6,68,88,19]]]],
  ['Numbers around the card',[
   ['Grade','Top left, 0 to 3 (G units are 4).','Blaster Blade',[0,0,19,11]],
   ['Shield','Left edge. The power this card adds when you throw it from your hand to guard. Grade 3s have none.','Blaster Blade',[0,24,11,25]],
@@ -209,7 +216,35 @@ const SYMS={vanguard:[vgIntro,VSYM],yugioh:[ygIntro,YSYM],
  magic:[()=>'Mana colors: sun is white, drop is blue, skull is black, flame is red, tree is green.',MSYM]};
 /* A row or video with no version list belongs to every version. */
 const verOK=L=>!ver||!L||L.includes(ver);
-const symbolHTML=()=>!SYMS[game]?'':`<div class="vsym"><p class="muted">${SYMS[game][0]()}</p>${SYMS[game][1].map(([h,L])=>[h,L.filter(r=>verOK(r[4]))]).filter(x=>x[1].length).map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=c.startsWith('http')?c:shotSrc(game,c);return `<div class="vsym-row"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*(RATIO[game]||.69)}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
+const symbolHTML=()=>!SYMS[game]?'':`<div class="vsym"><p class="muted">${SYMS[game][0]()}</p><button type="button" class="tut-start" data-tut>Start the walkthrough</button>${SYMS[game][1].map(([h,L])=>[h,L.filter(r=>verOK(r[4]))]).filter(x=>x[1].length).map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=c.startsWith('http')?c:shotSrc(game,c);if(game==='vanguard'&&x===TRG[0]&&y===TRG[1])return `<div class="vsym-row trg" data-tut-one="${n}" role="button" tabindex="0"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:72%;top:.5%;width:27%;aspect-ratio:1"></i></span><p><b>${n}</b>${t}</p></div>`;return `<div class="vsym-row" data-tut-one="${n}" role="button" tabindex="0"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*(RATIO[game]||.69)}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
+/* The walkthrough: one part of a card at a time. The ringed part has to be tapped before Next opens. */
+let tut=null;
+const tutRows=()=>SYMS[game][1].flatMap(([h,L])=>L.filter(r=>verOK(r[4])).map(r=>[h,...r]));
+function tutDraw(){
+  const {rows,i,seen}=tut,[h,n,t,c,spot]=rows[i],src=c.startsWith('http')?c:shotSrc(game,c),done=seen.has(i);
+  const trg=game==='vanguard'&&spot[0]===TRG[0]&&spot[1]===TRG[1];
+  const [x,y,w,ht]=trg?[72,.5,27,0]:spot;
+  tut.el.innerHTML=`<div class="tut-box" role="dialog" aria-modal="true" aria-label="Card walkthrough">
+    <div class="tut-top"><span>${h}${rows.length>1?` · ${i+1} of ${rows.length}`:''}</span><button type="button" data-tut-close aria-label="Close the walkthrough">×</button></div>
+    <div class="tut-bar"><i style="width:${(i+1)/rows.length*100}%"></i></div>
+    <span class="tut-card"><img alt="" src="${src}"><button type="button" class="tut-spot${done?' done':''}${trg?' round':''}" data-tut-spot aria-label="${n}" style="left:${x}%;top:${y}%;width:${w}%;${trg?'aspect-ratio:1':`height:${ht}%`}"></button></span>
+    <div class="tut-say" aria-live="polite">${done?`<b>${n}</b><p>${t}</p>`:'<b>Tap the glowing spot</b><p>Find out what that part of the card means.</p>'}</div>
+    <div class="tut-nav"><button type="button" data-tut-go="-1"${i?'':' disabled'}>Back</button><button type="button" class="tut-next" data-tut-go="1"${done?'':' disabled'}>${rows.length===1?'Done':i===rows.length-1?'Finish':'Next'}</button></div>
+  </div>`;
+}
+const tutClose=()=>{if(!tut)return;tut.el.remove();tut=null;document.body.style.overflow=''};
+const tutOpen=rows=>{tutClose();if(!rows.length)return;const el=document.createElement('div');el.className='tut';document.body.appendChild(el);document.body.style.overflow='hidden';tut={el,rows,i:0,seen:new Set()};tutDraw()};
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-tut]'))return tutOpen(tutRows());
+  const one=e.target.closest('[data-tut-one]');if(one)return tutOpen(tutRows().filter(r=>r[1]===one.dataset.tutOne));
+  if(!tut)return;
+  if(e.target.closest('[data-tut-close]'))return tutClose();
+  if(e.target.closest('[data-tut-spot]')){tut.seen.add(tut.i);return tutDraw()}
+  const go=e.target.closest('[data-tut-go]');if(!go)return;
+  const next=tut.i+Number(go.dataset.tutGo);if(next>=tut.rows.length)return tutClose();tut.i=Math.max(0,next);tutDraw();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')return tutClose();if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-tut-one]')){e.preventDefault();e.target.click()}});
+window.addEventListener('hashchange',tutClose);
 /* How Vanguard's eras play differently, with the official video where one exists. */
 const VERA=[
  ['Original (2011 to 2014)',['Start on a grade 0 and ride up one grade a turn from your hand.','Triggers are Critical, Draw, Stand and Heal, and give +5000.'],['b6AcCpDUfzc','How to play, original series','Official CARDFIGHT!! VANGUARD channel, 11 minutes, 2012'],VO],
