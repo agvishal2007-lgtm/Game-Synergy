@@ -960,3 +960,6 @@ button.dbtn:hover{background:none}
 button.dbtn:hover .dbox-box{transform:translateY(-4px) rotate(-1.5deg)}
 button.dbtn:hover .dbox-front::after{transform:translateX(120%)}
 .dbox-name i{white-space:nowrap;letter-spacing:0;font-size:11.5px;padding:5px 14px}
+/* About: headings and text a size up, so they're easy to read. */
+.profile .kvs .kv h4{font-size:15px}
+.profile .kvs .kv p{font-size:16.5px;line-height:1.6}
