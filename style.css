@@ -918,3 +918,6 @@ details[open]>summary::after{transform:rotate(180deg)}
 .dbox-name b{min-height:2.6em}
 @media(max-width:480px){.dbox-box,.dbox-box.real{width:118px}.dbox-box .dbox-front,.dbox-box.real .dbox-front{height:164px}}
 .dbox-box.real .dbox-front img{object-position:50% 50%}
+/* A box photo is scaled and shifted to fill its frame; see BOXR. */
+.dbox-box.real .dbox-front{position:relative;background:#fff}
+.dbox-box.real .dbox-front img{position:absolute;max-width:none;max-height:none;object-fit:fill;border:0;border-radius:0;transform:none}
