@@ -125,7 +125,8 @@ function rideStrip(line){
  w.append(o,el('p','muted',RIDEN[line[4]]));return w}
 const adeckBtn=(id,i,season)=>{const[full,ace,c,,,d5]=ADK[game][id][i],n=season&&full.startsWith(season+' · ')?full.slice(season.length+3):full,rl=game==='vanguard'&&ARIDE[id]&&ARIDE[id][i];
  const av=rl?rl.slice(0,4).map((x,g)=>x&&[x,'Grade '+g]).filter(Boolean):ace?[[ace.replace(/\s*(\(Eps?\.[^)]*\)|x\d+)$/,''),'Ace']]:[];
- return `<div class="adk-w"><button type="button" class="deck-btn adk" data-adeck="${id}:${i}"><b>${n}</b><small>${[c+' cards seen',d5?'From '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ')}</small></button>${av.length?dd(rl?'Ride cards':'Ace card',av.length,shotRow(av)):''}</div>`};
+ const sub=[c+' cards seen',d5?'From '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ');
+ return `<details class="dd adk-dd"><summary><span><b>${n}</b><em>${sub}</em></span></summary>${av.length?shotRow(av):''}<button type="button" class="adk-full" data-adeck="${id}:${i}">See the whole deck &rsaquo;</button></details>`};
 const sKey=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/s\b/g,'').trim();
 // Some Vanguard tabs are named after the arc instead of the season number.
 const VGARC={'Asia Circuit':'Season 2','Link Joker':'Season 3','Legion Mate':'Season 4'};

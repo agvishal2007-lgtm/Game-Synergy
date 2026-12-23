@@ -855,3 +855,19 @@ button.ptile:hover,button.ptile:focus-visible{border-color:var(--acc-t)}
 .fold[open]>summary{margin-bottom:12px}
 details[open]>summary::after{transform:rotate(180deg)}
 .dd>.shots{padding:4px 12px 12px;margin:0;flex-wrap:wrap;justify-content:center}
+/* Deck boxes look like the avatar unit drop-downs: plain, no coloured fill or outline. */
+.adk-dd>summary>span{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+.adk-dd>summary em{font-style:normal;font-weight:400;font-size:13px;color:var(--mut)}
+.adk-dd>summary::after{margin-left:auto}
+.adk-full{display:block;margin:0 auto 12px;min-height:40px;padding:8px 18px;font:inherit;font-size:14px;font-weight:700;color:var(--text);background:var(--s1);border:1px solid var(--line);border-radius:999px;box-shadow:none;cursor:pointer}
+.adk-full:hover{background:var(--s1);border-color:var(--mut)}
+/* Cards sit level: same width, names take the same space, so every caption lines up. */
+.dd>.shots{align-items:stretch}
+.dd .shot{display:flex;flex-direction:column;align-items:center}
+.dd .shot img{aspect-ratio:280/409;object-fit:contain}
+.dd .shot span{min-height:2.6em}
+.dd .shot small{margin-top:auto}
+.dd button.shot:hover img{outline-color:var(--mut)}
+.adks{grid-template-columns:minmax(0,1fr)}
+.dd button.shot:hover img{outline:0;transform:translateY(-3px)}
+.dd button.shot:focus:not(:focus-visible){outline:0}
