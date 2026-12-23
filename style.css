@@ -963,3 +963,5 @@ button.dbtn:hover .dbox-front::after{transform:translateX(120%)}
 /* About: headings and text a size up, so they're easy to read. */
 .profile .kvs .kv h4{font-size:15px}
 .profile .kvs .kv p{font-size:16.5px;line-height:1.6}
+.devo{margin:14px 0}
+.devo h4{margin:0 0 4px;font-size:17px}
