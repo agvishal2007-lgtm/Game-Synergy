@@ -980,3 +980,4 @@ button.dbtn:hover .dbox-front::after{transform:translateX(120%)}
 .veras li{font-size:15.5px;line-height:1.55}
 
 .pform{margin:12px 0;display:inline-block;text-align:center}.pform img{width:120px;height:120px;object-fit:cover;border-radius:14px;display:block}.pform figcaption{font-size:14px;margin-top:6px;opacity:.85}
+.art img[src*="izaki-g"],.profile img[src*="izaki-g"]{object-position:50% 0}
