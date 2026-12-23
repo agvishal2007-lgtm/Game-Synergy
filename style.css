@@ -965,3 +965,13 @@ button.dbtn:hover .dbox-front::after{transform:translateX(120%)}
 .profile .kvs .kv p{font-size:16.5px;line-height:1.6}
 .devo{margin:14px 0}
 .devo h4{margin:0 0 4px;font-size:17px}
+/* Vanguard card symbol guide. */
+.vsym-row{display:grid;grid-template-columns:96px 84px 1fr;gap:14px;align-items:center;padding:12px 4px}
+.vsym-card{position:relative;display:block}
+.vsym-card img{display:block;width:100%;border-radius:6px}
+.vsym-card i{position:absolute;border:3px solid #ff3d7f;border-radius:6px;box-shadow:0 0 8px #ff3d7f}
+.vsym-zoom{display:block;width:100%;max-height:150px;background-repeat:no-repeat;border-radius:8px}
+.vsym-row p{margin:0;font-size:15.5px;line-height:1.5;text-align:left}
+.vsym-row b{display:block;font-size:17px;margin-bottom:2px}
+@media(max-width:520px){.vsym-row{grid-template-columns:80px 70px 1fr;gap:9px}.vsym-row p{font-size:14px}}
+@media(max-width:520px){.vsym-row{grid-template-columns:96px 1fr}.vsym-row p{grid-column:1/-1;font-size:15px;text-align:center}.vsym-zoom{max-width:150px}}

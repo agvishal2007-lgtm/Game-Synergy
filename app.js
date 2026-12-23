@@ -137,7 +137,28 @@ const vidBox=v=>`<figure class="vid"><button type="button" class="vplay" data-vi
 const ytId=u=>(u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/)||[])[1];
 const guides=go=>{const links=go.filter(([,u])=>!ytId(u)),vids=go.filter(([,u])=>ytId(u));
  return (links.length?`<div class="guides">${links.map(([t,u,w])=>`<a href="${u}" target="_blank" rel="noopener noreferrer"><b>${t}</b><small>${w}</small></a>`).join('')}</div>`:'')+(vids.length?`<div class="vids">${vids.map(([t,u,w])=>vidBox([ytId(u),t,w])).join('')}</div>`:'')};
-const more=x=>!x?'':`${x.pv&&x.pv!==ver?`<p class="pvb"><button type="button" class="btn" data-ver="${x.pv}">${x.pv==='Classic'?'Go to Classic Uno':'See its rules and cards'} &rsaquo;</button></p>`:''}${x.cs?shotRow(x.cs):''}${x.pay||x.back?`<div class="payback">${x.pay?`<div class="pay"><b>You pay</b><span>${x.pay}</span></div>`:''}${x.back?`<div class="back"><b>You get back</b><span>${x.back}</span></div>`:''}</div>`:''}${x.st?`<ol class="steps">${x.st.map(y=>`<li>${y}</li>`).join('')}</ol>`:''}${x.why?`<p class="why"><b>Why it works:</b> ${x.why}</p>`:''}${x.tip?`<p class="tipline"><b>Watch out:</b> ${x.tip}</p>`:''}${x.v?`<div class="vids n${Math.min(x.v.length,3)}">${x.v.map(vidBox).join('')}</div>`:''}${x.go?guides(x.go):''}`;
+/* Vanguard card symbols: each one zoomed in from a real card. Regions are [left, top, width, height] in % of the card. */
+const TRG=[71,0,29,17],SKL=[2,9.5,16,8.5];
+const VSYM=[
+ ['Numbers around the card',[
+  ['Grade','Top left, 0 to 3 (G units are 4).','Blaster Blade',[0,0,19,11]],
+  ['Shield','Left edge. The power this card adds when you throw it from your hand to guard. Grade 3s have none.','Blaster Blade',[0,24,11,25]],
+  ['Power','Bottom left. How hard it attacks and how hard it is to hit.','Blaster Blade',[8,89,30,9]],
+  ['Critical','Bottom middle. The damage it deals when it hits your vanguard.','Blaster Blade',[36,89,20,10]]]],
+ ['Skill symbols, under the grade',[
+  ['Boost','Grades 0 and 1. From the back row, rest it to add its power to the unit in front.','Wingal',SKL],
+  ['Intercept','Grade 2. A front row rear-guard that is not being attacked can jump in to guard.','Blaster Blade',SKL],
+  ['Twin Drive','Grade 3. Your vanguard makes two drive checks when it attacks.','King of Knights, Alfred',SKL],
+  ['Triple Drive','G units and some newer grade 4s. Three drive checks.','Interdimensional Dragon, Chronoscommand Dragon',SKL]]],
+ ['Triggers, top right',[
+  ['Critical trigger','Power up, and one of your units deals 1 more damage this turn.','Bringer of Good Luck, Epona',TRG],
+  ['Draw trigger','Power up, and you draw a card.','Margal',TRG],
+  ['Heal trigger','Power up, and heal 1 damage if you have at least as much damage as your opponent. Four at most in a deck.','Yggdrasil Maiden, Elaine',TRG],
+  ['Stand trigger (older sets only)','Power up, and stand one of your rear-guards again. Gone from V Series on, so overDress, will+Dress and Divinez do not have it.','Flogal',TRG],
+  ['Front trigger (V Series onwards)','Your whole front row gets the power. It replaced Stand.','Aurora Battle Princess, Fronte Rose',TRG],
+  ['Over trigger (overDress onwards)','Remove it from the game, draw a card and give a unit +100 Million. On a drive check you also get the card\'s extra effect. One per deck.','Light Dragon Deity of Honors, Amartinoa',TRG]]]];
+const symbolHTML=()=>`<div class="vsym"><p class="muted">A deck has 16 triggers. A trigger gives +5000 power on older cards and +10000 from V Series on.</p>${VSYM.map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=shotSrc(game,c);return `<div class="vsym-row"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*.69}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
+const more=x=>!x?'':`${x.sym?symbolHTML():''}${x.pv&&x.pv!==ver?`<p class="pvb"><button type="button" class="btn" data-ver="${x.pv}">${x.pv==='Classic'?'Go to Classic Uno':'See its rules and cards'} &rsaquo;</button></p>`:''}${x.cs?shotRow(x.cs):''}${x.pay||x.back?`<div class="payback">${x.pay?`<div class="pay"><b>You pay</b><span>${x.pay}</span></div>`:''}${x.back?`<div class="back"><b>You get back</b><span>${x.back}</span></div>`:''}</div>`:''}${x.st?`<ol class="steps">${x.st.map(y=>`<li>${y}</li>`).join('')}</ol>`:''}${x.why?`<p class="why"><b>Why it works:</b> ${x.why}</p>`:''}${x.tip?`<p class="tipline"><b>Watch out:</b> ${x.tip}</p>`:''}${x.v?`<div class="vids n${Math.min(x.v.length,3)}">${x.v.map(vidBox).join('')}</div>`:''}${x.go?guides(x.go):''}`;
 const showShot=b=>openCard(b.dataset.shot,[...b.closest('.shots,.ptiles').querySelectorAll('[data-shot]')].map(x=>x.dataset.shot));
 function playVid(b){const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.vid+'?autoplay=1&rel=0&playsinline=1';f.title=b.dataset.vt;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(f);f.focus()}
 const charId=n=>{const P=typeof PEOPLE!=='undefined'&&PEOPLE[game],q=P&&P.list.find(x=>x.name===n);return q&&typeof ADK!=='undefined'&&ADK[game]&&ADK[game][q.id]?q.id:''};
