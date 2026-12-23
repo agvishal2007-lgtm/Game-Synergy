@@ -11,7 +11,7 @@ for(const k in TMERGE)for(const[from,to]of TMERGE[k]){const T=GAMES[k].tabs,a=T[
  b.splice(at,0,...a);delete T[from]}
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 let cur=ALLC;
-const OPTS={size:['large','xl'],space:['compact'],links:['underline'],contrast:['strong'],lines:['roomy','double'],bg:['ink','pine','warm','lavender'],theme:['light','device']};
+const OPTS={size:['large','xl'],space:['compact'],links:['underline'],contrast:['strong'],lines:['roomy','double'],bg:['ink','pine','warm','lavender'],theme:['light','device','sun'],halign:['left','right'],balign:['left','right'],width:['focused'],font:['serif','system']};
 /* Only known settings with known values are ever kept, whether they come from this device, a backup file, or the online copy. */
 function clean(o){const r={};if(!o||typeof o!=='object')return r;
  for(const k in OPTS)if(OPTS[k].includes(o[k]))r[k]=o[k];
@@ -19,18 +19,22 @@ function clean(o){const r={};if(!o||typeof o!=='object')return r;
  if(Array.isArray(o.fav)){const f=[...new Set(o.fav.filter(x=>typeof x==='string'&&/^[cd]:[a-z]+:[a-z0-9-]{1,60}$/.test(x)))].slice(0,200);if(f.length)r.fav=f}
  if(o.quiz&&typeof o.quiz==='object'){const q={};for(const k in o.quiz){const [lv,g,x]=k.split(':'),n=o.quiz[k];if(x===undefined&&['easy','normal','hard'].includes(lv)&&(g==='all'||Object.hasOwn(GAMES,g))&&Number.isInteger(n)&&n>0&&n<1e7)q[k]=n}if(Object.keys(q).length)r.quiz=q}
  if(o.ver&&typeof o.ver==='object'){const v={};for(const k in o.ver)if(Object.hasOwn(VERS,k)&&VERS[k].list.some(x=>x[0]===o.ver[k]))v[k]=o.ver[k];if(Object.keys(v).length)r.ver=v}
+ if(typeof o.city==='string'&&PLACES.some(x=>x.name===o.city))r.city=o.city;
  if(typeof o.name==='string'&&o.name.trim())r.name=o.name.trim().slice(0,24);
  if(typeof o.start==='string'&&GAMES[o.start])r.start=o.start;
  if(typeof o.accent==='string'&&/^#[0-9a-f]{6}$/i.test(o.accent))r.accent=o.accent.toLowerCase();
  return r}
 function prefs(){try{return clean(JSON.parse(localStorage.getItem('gs-prefs')))}catch{return {}}}
 const LQ=matchMedia('(prefers-color-scheme: light)');
-const effTheme=p=>p.theme==='light'||(p.theme==='device'&&LQ.matches)?'light':'dark';
+const effTheme=p=>p.theme==='light'||(p.theme==='device'&&LQ.matches)||(p.theme==='sun'&&sunIsUp(p.city))?'light':'dark';
+// Sunrise/Sunset changes by itself while the site is open.
+setInterval(()=>{if(prefs().theme==='sun')applyPrefs()},60000);
 function applyPrefs(){const p=prefs(),r=document.documentElement,c=r.classList;
  r.dataset.theme=effTheme(p);
  c.toggle('calm',!!p.calm);c.toggle('compact',p.space==='compact');c.toggle('ul',p.links==='underline');c.toggle('hc',p.contrast==='strong');
  c.remove('ts1','ts2','l1','l2');if(p.size==='large')c.add('ts1');if(p.size==='xl')c.add('ts2');if(p.lines==='roomy')c.add('l1');if(p.lines==='double')c.add('l2');
  if(p.bg)r.dataset.bg=p.bg;else delete r.dataset.bg;
+ ['halign','balign','width','font'].forEach(k=>{if(p[k])r.dataset[k]=p[k];else delete r.dataset[k]});
  r.style.setProperty('--accent',p.accent||cur)}
 /* Favorites: "c:<game>:<id>" for a character, "d:<game>:<id>" for a deck. Saved with the other settings, so they sync when signed in. */
 const favs=()=>prefs().fav||[];
@@ -159,6 +163,11 @@ const VSYM=[
   ['Intercept','Grade 2. A front row rear-guard that is not being attacked can jump in to guard.','Blaster Blade',SKL],
   ['Twin Drive','Grade 3. Your vanguard makes two drive checks when it attacks.','King of Knights, Alfred',SKL],
   ['Triple Drive','G units and some newer grade 4s. Three drive checks.','Interdimensional Dragon, Chronoscommand Dragon',SKL,[...VG,'2018 reboot','overDress','will+Dress','DivineZ']]]],
+ ['Ability types, in the text box',[
+  ['AUTO','Happens by itself when its moment comes, such as when the unit is placed, attacks or hits. If it has a cost, you can choose not to pay, and then nothing happens.','Blaster Blade',[1.2,62.5,97.4,22]],
+  ['ACT','You choose when to use it: in your own main phase, by paying its cost. You can use it again while you can still pay, unless it says 1/Turn.','Margal',[1.2,73.4,97.4,10.6]],
+  ['CONT','Always on. There is nothing to activate and nothing to pay: it works while the card is in the place it names, such as (VC).','King of Knights, Alfred',[1.2,62.5,97.4,22]],
+  ['Once per turn (1/Turn)','A limit, not a type of its own. You can use that ability only one time each turn, even if you could pay again.','Enigman Night Sky',[1.2,73.4,97.4,10.6]]]],
  ['Triggers, top right',[
   ['Critical trigger','Power up, and one of your units deals 1 more damage this turn.','Bringer of Good Luck, Epona',TRG],
   ['Draw trigger','Power up, and you draw a card.','Margal',TRG],
@@ -184,7 +193,14 @@ const YSYM=[
   ['Equip Spell','Plus sign. It attaches to one monster.','Axe of Despair',STI],
   ['Field Spell','Compass. It goes in the Field Zone and stays.','Skyscraper',STI],
   ['Continuous','Infinity sign. It stays on the field and keeps working.','Call of the Haunted',STI],
-  ['Counter Trap','Bent arrow. The fastest card: only another Counter Trap can answer it.','Solemn Judgment',STI]]]];
+  ['Counter Trap','Bent arrow. The fastest card: only another Counter Trap can answer it.','Solemn Judgment',STI]]],
+ ['Effect types, in the text box',[
+  ['Trigger effect','Starts with \u201cWhen\u201d or \u201cIf\u201d. It activates when that moment happens, such as being summoned or sent to the Graveyard.','King\'s Knight',[7,76,86,16]],
+  ['Ignition effect','You choose to use it, in your own Main Phase. It usually reads \u201cYou can\u201d with no \u201cWhen\u201d or \u201cIf\u201d in front.','Thunder Dragon',[7,76,86,16]],
+  ['Quick Effect','You can use it on either player\'s turn, even to answer something your opponent is doing.','Kuriboh',[7,76,86,16]],
+  ['Continuous effect','Always on while the card is face up. There is nothing to activate.','Magician\'s Valkyria',[7,76,86,16]],
+  ['FLIP effect','Activates when the face-down monster is turned face up.','Magician of Faith',[7,76,86,16]],
+  ['Once per turn','A limit, not a type of its own: that effect can be used only one time each turn.','Catapult Turtle',[7,76,86,16]]]]];
 /* Buddyfight and Magic card symbols. */
 const BSYM=[
  ['Numbers on the card',[
@@ -195,7 +211,13 @@ const BSYM=[
   ['Power','Red, on the left. What it attacks with.','Deity Dragon Beamblade, Garknight Dagger',[3.5,38,9,12]]]],
  ['Labels at the bottom',[
   ['Attribute','The tribe or kind. Many cards only work with a certain attribute.','Deity Dragon Beamblade, Garknight Dagger',[2,83,38,6]],
-  ['World','Which Flag can use the card.','Deity Dragon Beamblade, Garknight Dagger',[2,89,32,6]]]]];
+  ['World','Which Flag can use the card.','Deity Dragon Beamblade, Garknight Dagger',[2,89,32,6]]]],
+ ['Ability types, in the text box',[
+  ['When it enters','Happens by itself as the card arrives on the field.','Awakened Deity Dragon, Gargazelle',[14,64,80,20]],
+  ['[Act]','You choose when to use it, paying any cost the card asks for.','Army Rifle, Line Thunder',[14,64,80,20]],
+  ['[Counter]','You can use it at times you normally could not, such as during your opponent\'s attack.','Art of Body Replacement',[14,64,80,20]],
+  ['Continuous','No label to activate: it stays on while the card is on the field.','Rumbling Thunderaxe, Agito',[14,64,80,20]],
+  ['[Once per turn]','A limit: you can use it only one time each turn.','Boost On!',[14,64,80,20]]]]];
 const mc=(n,set)=>'https://api.scryfall.com/cards/named?exact='+encodeURIComponent(n)+'&set='+set+'&format=image&version=normal';
 const JACE=mc('Jace Beleren','m11'),ELF=mc('Llanowar Elves','m19');
 const MSYM=[
@@ -207,7 +229,11 @@ const MSYM=[
  ['Symbols in the text',[
   ['Tap','The turned arrow. Turn the card sideways to pay.',ELF,[6,69,9,5.5]],
   ['Loyalty abilities','Planeswalkers add or remove loyalty to use one, once a turn.',JACE,[4,65.5,13,22]],
-  ['Starting loyalty','Bottom right of a planeswalker. Attacks and damage lower it.',JACE,[80,89.5,17,7]]]]];
+  ['Starting loyalty','Bottom right of a planeswalker. Attacks and damage lower it.',JACE,[80,89.5,17,7]]]],
+ ['Ability types, in the text box',[
+  ['Activated ability','Written as cost, a colon, then the effect. You choose when to pay and use it.',ELF,[7,63,86,24]],
+  ['Triggered ability','Starts with \u201cWhen\u201d, \u201cWhenever\u201d or \u201cAt\u201d. It happens by itself at that moment.',mc('Soul Warden','m10'),[7,63,86,24]],
+  ['Static ability','Always on while the card is on the battlefield, such as Flying.',mc('Serra Angel','dom'),[7,63,86,24]]]]];
 const RATIO={magic:.718,buddyfight:.714};
 const vgIntro=()=>'A deck has 16 triggers. A trigger gives '+(!ver?'+5000 power on older cards and +10000 from V Series on':VO.includes(ver)||VG.includes(ver)?'+5000 power':'+10000 power')+'.';
 const ygIntro=()=>{const at=VERS.yugioh.list.findIndex(x=>x[0]===ver),from=n=>!ver||at>=n;return 'Card colors: yellow Normal, orange Effect, blue Ritual, purple Fusion, '+(from(2)?'white Synchro, ':'')+(from(3)?'black Xyz, ':'')+(from(5)?'dark blue Link, ':'')+'green Spell, pink Trap.'};
@@ -216,7 +242,7 @@ const SYMS={vanguard:[vgIntro,VSYM],yugioh:[ygIntro,YSYM],
  magic:[()=>'Mana colors: sun is white, drop is blue, skull is black, flame is red, tree is green.',MSYM]};
 /* A row or video with no version list belongs to every version. */
 const verOK=L=>!ver||!L||L.includes(ver);
-const symbolHTML=()=>!SYMS[game]?'':`<div class="vsym"><p class="muted">${SYMS[game][0]()}</p><button type="button" class="tut-start" data-tut>Start the walkthrough</button>${SYMS[game][1].map(([h,L])=>[h,L.filter(r=>verOK(r[4]))]).filter(x=>x[1].length).map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=c.startsWith('http')?c:shotSrc(game,c);if(game==='vanguard'&&x===TRG[0]&&y===TRG[1])return `<div class="vsym-row trg" data-tut-one="${n}" role="button" tabindex="0"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:72%;top:.5%;width:27%;aspect-ratio:1"></i></span><p><b>${n}</b>${t}</p></div>`;return `<div class="vsym-row" data-tut-one="${n}" role="button" tabindex="0"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*(RATIO[game]||.69)}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
+const symbolHTML=()=>!SYMS[game]?'':`<div class="vsym"><p class="muted">${SYMS[game][0]()}</p>${SYMS[game][1].map(([h,L])=>[h,L.filter(r=>verOK(r[4]))]).filter(x=>x[1].length).map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=c.startsWith('http')?c:shotSrc(game,c);if(game==='vanguard'&&x===TRG[0]&&y===TRG[1])return `<div class="vsym-row trg" data-tut-one="${n}" role="button" tabindex="0"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:72%;top:.5%;width:27%;aspect-ratio:1"></i></span><p><b>${n}</b>${t}</p></div>`;return `<div class="vsym-row${w>60&&h<30?' wide':''}" data-tut-one="${n}" role="button" tabindex="0"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*(RATIO[game]||.69)}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
 /* The walkthrough: one part of a card at a time. The ringed part has to be tapped before Next opens. */
 let tut=null;
 const tutRows=()=>SYMS[game][1].flatMap(([h,L])=>L.filter(r=>verOK(r[4])).map(r=>[h,...r]));
@@ -228,7 +254,7 @@ function tutDraw(){
     <div class="tut-top"><span>${h}${rows.length>1?` · ${i+1} of ${rows.length}`:''}</span><button type="button" data-tut-close aria-label="Close the walkthrough">×</button></div>
     <div class="tut-bar"><i style="width:${(i+1)/rows.length*100}%"></i></div>
     <span class="tut-card"><img alt="" src="${src}"><button type="button" class="tut-spot${done?' done':''}${trg?' round':''}" data-tut-spot aria-label="${n}" style="left:${x}%;top:${y}%;width:${w}%;${trg?'aspect-ratio:1':`height:${ht}%`}"></button></span>
-    <div class="tut-say" aria-live="polite">${done?`<b>${n}</b><p>${t}</p>`:'<b>Tap the glowing spot</b><p>Find out what that part of the card means.</p>'}</div>
+    <div class="tut-say" aria-live="polite">${done?`<b>${n}</b><p>${t}</p>`:`<b>Find the ${n}</b><p>Tap it on the card to see what it means.</p>`}</div>
     <div class="tut-nav"><button type="button" data-tut-go="-1"${i?'':' disabled'}>Back</button><button type="button" class="tut-next" data-tut-go="1"${done?'':' disabled'}>${rows.length===1?'Done':i===rows.length-1?'Finish':'Next'}</button></div>
   </div>`;
 }
@@ -240,6 +266,8 @@ document.addEventListener('click',e=>{
   if(!tut)return;
   if(e.target.closest('[data-tut-close]'))return tutClose();
   if(e.target.closest('[data-tut-spot]')){tut.seen.add(tut.i);return tutDraw()}
+  // Nothing is drawn on the card, so a miss says so in words.
+  const miss=e.target.closest('.tut-card');if(miss&&!tut.seen.has(tut.i)){const say=miss.closest('.tut-card').parentElement.querySelector('.tut-say p');if(say)say.textContent='Not quite there. Try another spot on the card.';return}
   const go=e.target.closest('[data-tut-go]');if(!go)return;
   const next=tut.i+Number(go.dataset.tutGo);if(next>=tut.rows.length)return tutClose();tut.i=Math.max(0,next);tutDraw();
 });
@@ -290,7 +318,7 @@ const parts=l=>{
  if(!good&&!bad)return `<div class="kvs">${body}</div>`;
  // A deck: strengths and weaknesses first, the turn-by-turn plan one tap away.
  return `<div class="pros">${good?box(good,'good'):''}${bad?box(bad,'bad'):''}</div>${rest.length?`<details class="plan"><summary>How to play it</summary><div class="kvs">${body}</div></details>`:''}`};
-const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>x.x&&x.x.h?`<div class="ghd"><h2>${x.t}</h2>${x.d?`<p class="muted">${x.d}</p>`:''}</div>`:`<div class="card${x.x&&(x.x.f||x.x.w)?' span':''}${x.x&&x.x.lv?' lesson':''}${x.s?' person':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}${x.x&&x.x.tag?`<span class="tag">${x.x.tag}</span>`:''}<h3>${x.x&&x.x.lv?`<span class="lnum">${x.x.lv}</span>`:''}${x.t}</h3>${x.d?`<p>${x.d}</p>`:''}${x.l?parts(x.l):''}${more(x.x)}${x.x&&x.x.sec?secCard(x.x):''}${deckFor(x.t)&&!x.s?`<button type="button" class="deck-btn" data-deck="${deckFor(x.t).id}">View decklist &rsaquo;</button>`:''}${x.s?seasons(x.s,charId(x.t)):''}${x.s&&charId(x.t)?(h=>h?h:'')(adeckRest(charId(x.t),x.s)):''}</div>`).join('')}</div>`;
+const cards=(l,tl)=>`<div class="grid${tl?' timeline':''}">${l.map((x,i)=>x.x&&x.x.h?`<div class="ghd"><h2>${x.t}</h2>${x.d?`<p class="muted">${x.d}</p>`:''}</div>`:`<div class="card${x.x&&(x.x.f||x.x.w)?' span':''}${x.x&&x.x.lv?' lesson':''}${x.s?' person':''}" ${idx(i)}>${x.g?`<span class="tag${x.g=='Unverified'?' warn':''}">${x.g}</span>`:''}${figure(x.x)}${x.x&&x.x.tag?`<span class="tag">${x.x.tag}</span>`:''}<h3>${x.x&&x.x.lv?`<span class="lnum">${x.x.lv}</span>`:''}${x.t}</h3>${deckFor(x.t)&&!x.s?`${dbBtn(deckFor(x.t))}`:''}${x.d?`<p>${x.d}</p>`:''}${x.l?parts(x.l):''}${more(x.x)}${x.x&&x.x.sec?secCard(x.x):''}${x.s?seasons(x.s,charId(x.t)):''}${x.s&&charId(x.t)?(h=>h?h:'')(adeckRest(charId(x.t),x.s)):''}</div>`).join('')}</div>`;
 const sdecks=p=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[],out=[],d=p.k&&deckFor(p.k);if(d)out.push(d);(p.x||[]).forEach(id=>{const e=L.find(z=>z.id===id);if(e&&!out.includes(e))out.push(e)});return out.filter(d=>vdeck(d.id))};
 // The buddy's own page, whether it is listed under its full name or its short one. Only monster pages count.
 const budPage=n=>{const A=PEOPLE.buddyfight.list.filter(p=>p.partnerOf||p.role==='Buddy'||['batzz','jack','garga','asmodai','azi'].includes(p.id));return A.find(p=>p.name===n)||A.find(p=>p.name.endsWith(', '+n))||A.find(p=>n.endsWith(', '+p.name))};
@@ -334,7 +362,7 @@ function home(){
  ${(prefs().hideSoon?[]:SOON).map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
  <h2>Which one are you?</h2><div class="card"><span class="tag live">NEW</span><p class="muted">A few quick questions, then your match, a runner-up and where to start.</p><div class="cq-act">${Object.entries(FQ).map(([k,q])=>`<a class="btn" href="#/${k}">${q.card}</a>`).join('')}</div></div>
  ${favHome()}
- <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search the games, rules, decks and more.</li><li><b>Testing a deck?</b> Open a decklist and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck on a rule?</b> Try <b>Rule Finder</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
+ <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search the games, rules, decks and more.</li><li><b>Testing a deck?</b> Open a deck in the Deck Vault and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck on a rule?</b> Try <b>Rule Finder</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
  <h2>Rule Finder</h2><a class="card ask-card" href="#/ask"><span class="tag live">NEW</span><h3>Find the rule for a situation</h3><p class="muted">Describe what happened in your game, in your own words, and see the rules on this site that match, with a button to open each one.</p></a>
  <h2>Guess the Character</h2><a class="card ask-card" href="#/quiz"><span class="tag live">NEW</span><h3>Name the character from a close-up</h3><p class="muted">A quick picture quiz with characters from every game. Three levels, a timer and a best score.</p></a>
  <h2>Battle calculator</h2><a class="card ask-card" href="#/calc"><span class="tag live">NEW</span><h3>Who wins this fight?</h3><p class="muted">Type in power, ATK, G-Power or cards left, and see who wins and by how much. Works for every game, including Uno scoring.</p></a></div>`;
@@ -579,10 +607,10 @@ function profile(id){faces();
  <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
  ${game==='vanguard'&&!owner&&VAVU[p.name]?avuHTML(p):PB.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&PB.length>1?'Buddies':PARTNER[game]}</h2>${owner?ptiles([{href:`#/${game}/c/${owner.id}`,img:owner.x&&owner.x.img,name:owner.name,cap:'Buddy of'}]):''}${PB.length&&game==='buddyfight'?buds(PB.map(n=>[n,Object.keys(BUDS[p.name]||{}).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?ptiles(p.partner.map(n=>({name:n,img:game==='bakugan'?iv('images/bk/partner-'+slug(n)+'.webp'):CDIR[game]?shotSrc(game,n):'',card:!!CDIR[game]&&game!=='bakugan'}))):''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${aboutHTML(game,p)}
- ${SS&&SS.length?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Decks through the series'}</h2>${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?SS.map(s=>({...s,b:BUDS[p.name][s.n]})):SS,charId(p.name))}</section>`:''}
- ${(h=>h?`<section class="card psec"><p class="muted">${ADNOTE}</p>${h}</section>`:'')(charId(p.name)?adeckRest(p.id,SS,ver&&VERS[game]?i=>isV(adver(p.id,i),ver):null):'')}
+ ${SS&&SS.length?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Their deck, season by season'}</h2>${game==='magic'||game==='bakugan'?'':'<p class="muted">What changed in the deck each season. The card lists are under Decks from the show.</p>'}${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?SS.map(s=>({...s,b:BUDS[p.name][s.n]})):SS,charId(p.name))}</section>`:''}
+ ${(h=>h?`<section class="card psec"><h2>Decks from the show</h2><p class="muted">${ADNOTE} Tap a box to open it.</p>${h}</section>`:'')(charId(p.name)?adeckRest(p.id,SS,ver&&VERS[game]?i=>isV(adver(p.id,i),ver):null):'')}
  ${game==='bakugan'&&bkOf(p.id).length?`<section class="card psec"><h2>All their Bakugan</h2>${bkOf(p.id).map(([n,L])=>`${n?`<h3 class="adh">${n}</h3>`:""}<ul class="bkl">${L.map(y=>`<li>${y}</li>`).join('')}</ul>`).join('')}</section>`:''}
- ${game==='magic'&&ds.length?`<section class="card psec"><h2>${game==='magic'?'Decks that play this card':p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">${game==='magic'?'Decklists on this site that run a version of this planeswalker.':'Real decklists on this site in the same style. They are learning decks, not the exact decks from the show.'}</p><div class="adks">${ds.map(dbBtn).join('')}</div></section>`:''}
+ ${game==='magic'&&ds.length?`<section class="card psec"><h2>${game==='magic'?'Decks that play this card':p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">${game==='magic'?'Decks on this site that run a version of this planeswalker.':'Real decks on this site in the same style. They are learning decks, not the exact decks from the show.'}</p><div class="adks">${ds.map(dbBtn).join('')}</div></section>`:''}
  ${rel.length?`<section class="card psec" id="related">${['Allies','Friends','Rivals','Rivals and enemies','Villains'].map(n=>[n,rel.filter(([r,l])=>relGroup(p,r,l)===n)]).filter(x=>x[1].length).map(([n,L])=>`<div class="prelg"><h2>${n}</h2><div class="prel">${L.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${pname(r)}</b><small>${l}</small></span></a>`).join('')}</div></div>`).join('')}</section>`:''}
  <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
  </div>`;
@@ -600,7 +628,7 @@ const tglabel=g=>g==='Decks'?'Build':g;
 // The name on each small button, and a few words on what is inside.
 const TINFO={Learn:['Basics','Start here, level by level'],Rules:['Rules','Setup, the table and your turn'],Attributes:['Attributes','What each element does'],Colors:['Colors','What each color is good at'],'Card types':['Card types','What each kind of card does'],Keywords:['Keywords','Special words on the cards'],'House Rules':['House rules','Rules people add at home'],Variants:['Other versions','Uno Flip, Uno Attack and more'],Formats:['Formats and versions','Other ways the game is played'],
  Characters:['Characters','Heroes, friends, rivals, villains'],Planeswalkers:['Planeswalkers','The faces of Magic'],Brawlers:['Brawlers','Heroes and villains'],Teams:['Teams','Who fights together'],Generations:['Generations','Every era, in order'],History:['History','How the game changed'],Lore:['Lore','The world behind the game'],
- Decks:['Decklists','Full decks you can copy'],'Famous Decks':['Famous decks','Decks people still talk about'],'Top Deck':['Deck styles','Find how you like to play'],Clans:['Clans','How each clan plays'],Nations:['Nations','How each nation plays'],Worlds:['Worlds','How each world plays'],'Gate Cards':['Gate Cards','The cards you battle on'],'Ability Cards':['Ability Cards','Boosts and tricks'],'Traps and Gear':['Traps and Gear','Extra power for battle'],Cards:['Card search','Look up any Magic card'],
+ Decks:['Deck Vault','Full decks you can copy'],'Famous Decks':['Famous decks','Decks people still talk about'],'Top Deck':['Deck styles','Find how you like to play'],Clans:['Clans','How each clan plays'],Nations:['Nations','How each nation plays'],Worlds:['Worlds','How each world plays'],'Gate Cards':['Gate Cards','The cards you battle on'],'Ability Cards':['Ability Cards','Boosts and tricks'],'Traps and Gear':['Traps and Gear','Extra power for battle'],Cards:['Card search','Look up any Magic card'],
  Strategy:['Tips','Play smarter'],Matchups:['Matchups','What beats what'],Combos:['Combos','Cards that work together']};
 const tgroup=t=>Object.keys(TGROUPS).find(g=>TGROUPS[g].includes(t))||'Learn';
 const tgroups=k=>{const T=vtabs(k);return Object.keys(TGROUPS).map(g=>[g,T.filter(t=>tgroup(t)===g).sort((a,b)=>TGROUPS[g].indexOf(a)-TGROUPS[g].indexOf(b))]).filter(x=>x[1].length)};
@@ -638,10 +666,10 @@ function route(){
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('pick-now')){const w=b.closest('.pick'),open=w.classList.toggle('open');b.setAttribute('aria-expanded',String(open));const cur=open&&w.querySelector('[aria-pressed=true],[aria-selected=true]');if(cur){const l=cur.parentElement;l.scrollTop+=cur.getBoundingClientRect().top-l.getBoundingClientRect().top-8}return}
- if(b.dataset.step){const inBar=!!b.closest('.vbar'),L=[...b.closest('.pick').querySelector('.pick-list').children],i=L.findIndex(x=>x.matches('[aria-pressed=true],[aria-selected=true]'));L[(i+ +b.dataset.step+L.length)%L.length].click();if(!b.isConnected){const n=app.querySelector(`${inBar?'.vbar':'.gmenu'} [data-step="${b.dataset.step}"]`);if(n)n.focus({preventScroll:true})}return}
+ if(b.dataset.step){const inBar=!!b.closest('.vbar'),L=[...b.closest('.pick').querySelector('.pick-list').children].filter(x=>!x.hidden),i=L.findIndex(x=>x.matches('[aria-pressed=true],[aria-selected=true]'));L[(i+ +b.dataset.step+L.length)%L.length].click();if(!b.isConnected){const n=app.querySelector(`${inBar?'.vbar':'.gmenu'} [data-step="${b.dataset.step}"]`);if(n)n.focus({preventScroll:true})}return}
  if(b.dataset.ver!==undefined){const v=b.dataset.ver;pickVer(v);const n=[...app.querySelectorAll('.vbar [data-ver]')].find(x=>x.dataset.ver===v),t=n&&n.offsetParent?n:app.querySelector('.vbar .pick-now')||app.querySelector('h1');if(t)t.focus({preventScroll:true});return}
  if(b.dataset.ps){pickSection(b);return}
- if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});paintPick(b);return}
+ if(b.classList.contains('stab')){const card=b.closest('.card'),j=b.dataset.st;card.querySelectorAll('.stab').forEach(t=>t.setAttribute('aria-selected',String(t===b)));card.querySelectorAll('.spanel').forEach(p=>{p.hidden=p.dataset.sp!==j});paintPick(b);linkDecks();return}
  if(b.dataset.deck){openDeck(b.dataset.deck);return}
  if(b.dataset.vid){playVid(b);return}
  if(b.dataset.shot){showShot(b);return}
@@ -714,6 +742,7 @@ function searchIndex(){
    if(v==='people'&&typeof PEOPLE!=='undefined'&&PEOPLE[k]){const P=PEOPLE[k];for(const c of [...P.intro,...P.notes])out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' '))});
     for(const p of P.list)out.push({href:'#/'+k+'/c/'+p.id,k,title:p.name,where:(g.short||g.name)+' \u203a '+tn+' \u203a Profile',text:strip([p.nick,p.who,p.d,p.sub,p.team,p.partner.join(' '),p.about.join(' '),p.animeIntro,(p.seasons||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' ')].join(' '))})}
    if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' ')+' '+(c.s||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' '))})}}
+ for(const k in BASICS)for(const[t,d]of allWords(k))out.push({href:'#/word/'+k+'/'+encodeURIComponent(t),k,title:t,where:(GAMES[k].short||GAMES[k].name)+' \u203a What it means',text:d});
  for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],...Object.entries(FQ).map(([k,q])=>['#/'+k,q.title,GAMES[q.game].short+' quiz: '+q.card]),['#/calc','Battle calculator','Who wins a fight: power, ATK, G-Power and Uno scoring'],['#/ask','Rule Finder','Describe a situation and find the rule'],['#/quiz',"Guess the Character",'Picture quiz: name the character from a close-up or a blur'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
  return SIDX=out}
 function runSearch(q){
@@ -737,7 +766,7 @@ function openSearch(){
   const t=el('strong');t.append(hl(e.title,words));const wh=el('span','where',e.where);b.append(t,wh);
   if(e.text&&words.length){const i=Math.max(0,e.text.toLowerCase().indexOf(words[0])-30);const sn=el('span','snip');sn.append((i?'\u2026':'')+'');sn.append(hl(e.text.slice(i,i+140),words));b.append(sn)}
   else if(e.text&&!words.length){b.append(el('span','snip',e.text))}
-  b.addEventListener('click',()=>go(e));li.append(b);return li};
+  b.addEventListener('click',()=>/^#\/word\//.test(e.href||'')?showWord(e.href):go(e));li.append(b);return li};
  const paint=()=>{const q=inp.value.trim(),words=q.toLowerCase().split(/\s+/).filter(Boolean);list.textContent='';
   if(!q){list.append(el('li','mut','Jump to a game, or start typing.'));for(const k of Object.keys(GAMES))list.append(row({k,title:GAMES[k].name,where:'Game',text:GAMES[k].blurb},[]));return}
   const r=runSearch(q);if(!r.length){list.append(el('li','mut','Nothing found. Try a shorter word, like "combo" or "deck".'));return}
@@ -802,16 +831,22 @@ function openHelp(){
  const h2=el('h2','','Help');h2.id='gs-help-h';box.setAttribute('aria-labelledby','gs-help-h');
  const sec=(t,...c)=>{const d=el('div');d.append(el('h3','',t));c.forEach(x=>d.append(x));return d};
  const p=(...parts)=>{const e=el('p');parts.forEach(x=>e.append(x));return e};
- const kbd=t=>el('kbd','',t);
  const a=(href,t)=>{const e=el('a','',t);e.href=href;e.addEventListener('click',()=>box.querySelector('.x').click());return e};
- box.append(h2,
-  sec('Pick a game',p('Tap a game on the home page. Inside a game, the buttons under the logo jump between games, and the logo takes you home. Open a game, then pick ',el('strong','','Learn'),', ',el('strong','','Story'),', ',el('strong','','Build'),' or ',el('strong','','Strategy'),'. The smaller buttons under it are the sections inside. New to a game? Start with Learn.')),
-  sec('Stuck on a rule?',p('Open ',a('#/ask','Rule Finder'),', pick your game and describe the situation. It shows the rules on this site that match.')),
-  sec('Find anything',p('Press ',kbd('/'),' or the Search button to look through all the games, rules and decks at once.')),
-  sec('Move around',p('With a section button selected, press ',kbd('\u2190'),' and ',kbd('\u2192'),' to move to the next one. ',kbd('Esc'),' closes a window.')),
-  sec('Accounts and sync',p('You never need an account to learn. Signing in saves your settings online, so they follow you to your other devices, whichever way you sign in.')),
-  sec('Make it yours',p('Use the sun or moon button to switch between light and dark. Text size, colors and motion are in ',a('#/settings/appearance','Settings'),'.')),
-  p(el('span','mut','Game Synergy is fan-made and not affiliated with the game companies. '),a('#/privacy','Privacy Policy'),' \u00b7 ',a('#/terms','Terms of Use')));
+ // Choose whose walkthrough to see (the page you are on is picked for you), then start it.
+ const WALKS=[['','The whole site'],['vanguard','Vanguard'],['yugioh','Yu-Gi-Oh!'],['magic','Magic'],['buddyfight','Buddyfight'],['bakugan','Bakugan'],['uno','Uno']];
+ let at=Math.max(0,WALKS.findIndex(w=>w[0]===(location.hash.split('/')[1]||'')));
+ const row=el('div','help-walk');
+ row.innerHTML=picker(WALKS.map(([,n],k)=>`<button type="button" class="stab" data-walk="${k}" aria-pressed="${k===at}">${n} walkthrough</button>`),at,WALKS[at][1]+' walkthrough','walks','role="group" aria-label="Pick a walkthrough"');
+ const go=el('button','btn help-go','Start');go.type='button';row.append(go);
+ const choose=k=>{at=(k+WALKS.length)%WALKS.length;const L=[...row.querySelectorAll('[data-walk]')];L.forEach((x,n)=>x.setAttribute('aria-pressed',String(n===at)));paintPick(L[at])};
+ row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('pick-now'))return b.setAttribute('aria-expanded',String(b.closest('.pick').classList.toggle('open')));
+  if(b.dataset.step)return choose(at+ +b.dataset.step);
+  if(b.dataset.walk!==undefined)return choose(+b.dataset.walk);
+  if(b===go){const g=WALKS[at][0];box.querySelector('.x').click();if((location.hash.split('/')[1]||'')!==g)location.hash='#/'+g;setTimeout(startTour,800)}});
+ const rules=el('p','help-rules');rules.append('Stuck on a rule? Open ',a('#/ask','Rule Finder'),'.');
+ const foot=el('p');foot.append(el('span','mut','Game Synergy is fan-made and not affiliated with the game companies. '),a('#/privacy','Privacy Policy'),' \u00b7 ',a('#/terms','Terms of Use'));
+ box.append(h2,el('h3','','Walkthroughs'),row,rules,foot);
  box.querySelector('.x').focus()}
 {const s=document.getElementById('tb-search'),q=document.getElementById('tb-help');
  s.addEventListener('click',openSearch);q.addEventListener('click',openHelp);

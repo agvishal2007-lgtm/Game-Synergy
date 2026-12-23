@@ -1008,3 +1008,157 @@ button.dbtn:hover .dbox-front::after{transform:translateX(120%)}
 .tut-nav .tut-next{background:#38bdf8;color:#06121f}
 .tut-nav button:disabled{opacity:.35;cursor:default}
 .vsym-row[data-tut-one]{cursor:pointer;border-radius:10px}.vsym-row[data-tut-one]:hover,.vsym-row[data-tut-one]:focus-visible{background:rgba(255,255,255,.07)}
+.cv-wrap{position:relative;display:inline-block;max-width:100%;line-height:0}
+.cv-wrap img{max-width:100%}
+.cv-wrap{overflow:hidden;border-radius:14px}
+.cv-spot{position:absolute;box-sizing:border-box;padding:0;border:0;border-radius:10px;background:transparent;cursor:pointer;z-index:2}
+.cv-spot:focus-visible{outline:2px solid #fff}
+.cv-lit{position:absolute;box-sizing:border-box;box-shadow:0 0 0 2000px rgba(3,6,20,.76),0 0 18px 4px rgba(255,255,255,.55);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s;z-index:1}
+.cv-lit[hidden],.cv-chips[hidden]{display:none}
+.cv-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:640px;margin:14px auto 0;line-height:1.3}
+.cv-chip{min-height:0;padding:9px 14px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cv-chip[aria-pressed="true"]{background:#fff;color:#14172b;box-shadow:0 0 0 2px #14172b inset}
+.cv-why{width:100%;margin-top:10px;text-align:center}
+.cv-why>b{font-size:17px}
+.cv-why p{margin:4px 0 0;font-size:15px;line-height:1.5;white-space:pre-line}
+.cv-spot,.tut-spot{min-height:0;min-width:0;margin:0}
+.dbox-h{margin:6px 0 4px;text-align:center;font-weight:700;font-size:15px}
+.cv-wrap:not(.explore) .cv-spot{display:none}
+.cv-go{display:block;margin:12px auto 0}
+.dialog.cardv.full{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;margin:0;border-radius:0;overflow:auto}
+.cardv.full .cv-text,.cardv.full .cv-nav{display:none}
+.cardv.full .cv-art{position:static;display:flex;flex-direction:column;align-items:center;width:100%;margin:0}
+.cardv.full .cv-wrap img,.cardv.full .cv-wrap .ucard{width:min(86vw,40vh);height:auto}
+.cardv.full .cv-why{max-width:560px}
+.dialog.cardv.full{box-sizing:border-box;overflow-x:hidden}
+.dialog.cardv.full{position:fixed;inset:0;width:auto;max-width:none;height:auto;max-height:none;z-index:2}
+.dialog.cardv.full{padding-top:60px}
+.cv-zoom{display:block;position:relative;transform-origin:0 0;transition:transform .35s ease}
+.cv-lit{box-shadow:0 0 0 2000px rgba(3,6,20,.7),0 0 8px 2px rgba(255,255,255,.5)}
+.cv-why .cv-rule,.cv-why .cv-words{max-width:560px;margin:10px auto 0;text-align:left}
+.cv-panel{max-width:560px;margin:4px auto 0;text-align:left;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.07)}
+.cv-head2{display:flex;align-items:center;gap:14px;padding:12px 16px;color:#fff;background:linear-gradient(112deg,var(--k) 0 68%,color-mix(in srgb,var(--k) 55%,#000) 68%);line-height:1.2}
+.cv-crop{flex:none;height:62px;border-radius:10px;background-repeat:no-repeat;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.cv-name small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.cv-name b{display:block;font-size:22px;font-weight:800}
+.cv-body{padding:12px 16px 14px}
+.cv-why .cv-body p{margin:0 0 6px;text-align:left}
+.cv-why .cv-body .cv-rule{margin:0 0 10px;max-width:none}
+img.crisp{filter:url(#gs-crisp)}
+.cardv.full .cv-wrap img,.cardv.full .cv-wrap .ucard{width:min(86vw,34vh)}
+.cv-view{display:flex;justify-content:center;padding:14px 14px 0}
+.cv-cut{display:block;max-width:100%;border-radius:12px;background-repeat:no-repeat;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cv-checks{margin:10px 0 0;text-align:left}
+.cv-checks div{margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.07)}
+.cv-checks dt{font-weight:800}
+.cv-checks dd{margin:2px 0 0}
+.cv-name b{display:inline}
+.cv-name em{font-style:normal;font-weight:600;font-size:16px;opacity:.9}
+/* Explanations: one roomy column, split by lines, with the example standing out. */
+.cv-body{padding:16px 20px 20px}
+.cv-why .cv-body>p{font-size:19px;line-height:1.5;margin:0}
+.cv-why .cv-checks{margin:16px 0 0}
+.cv-why .cv-checks>div{margin:0;padding:16px 0;border-radius:0;background:none;border-top:1px solid rgba(255,255,255,.14)}
+.cv-why .cv-checks>div>dt{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--k) 45%,#fff)}
+.cv-why .cv-checks>div>dd{margin:6px 0 0;font-size:17.5px;line-height:1.55}
+.cv-why .cv-checks>div.cv-ex{margin-top:6px;padding:16px;border:0;border-radius:14px;background:color-mix(in srgb,var(--k) 28%,transparent);text-align:center}
+.cv-ex p{margin:0!important;text-align:center!important}
+.cv-sum{display:block;margin:8px 0 12px;font-size:28px;font-weight:800}
+.cv-why .cv-ex .cv-end{display:flex;justify-content:space-between;gap:12px;margin-top:6px!important;padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.28);font-size:17px}
+.cv-end b{text-transform:capitalize}
+.cv-why .cv-explain .cv-checks{margin-top:8px}
+.cv-why .cv-explain>div>p{font-size:18px;line-height:1.5;margin:10px 0 0}
+/* One diagram per card part */
+.xv{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:8px;margin:14px 0 4px}
+.xv-tile{flex:1 1 0;min-width:74px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 8px;border-radius:14px;background:rgba(255,255,255,.08);text-align:center}
+.xv-tile.on{background:var(--k);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.xv-tile b{font-size:22px;font-weight:800;line-height:1.1}
+.xv-tile span{font-size:12.5px;line-height:1.3;opacity:.92}
+.xv-op{align-self:center;font-style:normal;font-size:22px;font-weight:800;opacity:.8}
+.xv-ladder{align-items:flex-end}
+.xv-ladder .xv-tile:nth-child(1){min-height:70px}.xv-ladder .xv-tile:nth-child(2){min-height:88px}.xv-ladder .xv-tile:nth-child(3){min-height:106px}.xv-ladder .xv-tile:nth-child(4){min-height:124px}.xv-ladder .xv-tile:nth-child(5){min-height:142px}
+.xv-flips .xv-tile{flex:0 0 96px;aspect-ratio:5/7;border:3px solid rgba(255,255,255,.5)}
+.xv-flips .xv-tile b{font-size:40px}
+.xv-damage i{width:42px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:2px dashed rgba(255,255,255,.35);font-style:normal;font-size:24px}
+.xv-damage i.on{border:0;background:var(--k);color:#fff}
+.xv-damage span{flex-basis:100%;text-align:center;font-size:15px;margin-top:4px}
+.xv-clan{flex-direction:column;align-items:center;padding:22px;border-radius:16px;background:linear-gradient(115deg,var(--k) 0 62%,color-mix(in srgb,var(--k) 55%,#000) 62%);color:#fff}
+.xv-clan b{font-size:26px;font-weight:800;font-style:italic;text-transform:uppercase}
+.xv-clan span{font-size:16px}
+.xv-stars i{font-style:normal;font-size:26px;color:#fff;background:var(--k);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+/* Key terms: one labelled card per word */
+.cv-words:not(.cv-explain)[open] dl{display:grid;gap:10px;margin:12px 0 0;text-align:left}
+.cv-words:not(.cv-explain) dl>div{display:block;margin:0;padding:0;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.08)}
+.cv-words:not(.cv-explain) dl>div>dt{display:block;margin:0;padding:7px 14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(112deg,var(--k,#4f46e5) 0 60%,color-mix(in srgb,var(--k,#4f46e5) 55%,#000) 60%)}
+.cv-words:not(.cv-explain) dl>div>dd{display:block;margin:0;padding:10px 14px 12px;font-size:16.5px;line-height:1.5}
+.cv-explain>summary{text-align:center;cursor:pointer;padding:10px 0;font-weight:600}
+.xv-clan small{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-top:6px}
+.cv-wrap .cv-spot,.cv-wrap .cv-spot:hover,.cv-wrap .cv-spot:active{background:transparent;box-shadow:none;transform:none}
+/* No highlights on cards: the walkthrough and the symbol guide draw nothing on the picture. */
+.tut-card .tut-spot,.tut-card .tut-spot.done,.tut-card .tut-spot:hover,.tut-card .tut-spot:active{border:0;box-shadow:none;animation:none;background:transparent;transform:none}
+.vsym-card i{display:none}
+/* "Watch out for" and the other highlight boxes: big enough to read. */
+.card .kv h4,.kv h4{font-size:15px}
+.card .kv p,.kv p{font-size:16.5px;line-height:1.6}
+/* The deck drop-down follows the style picked above; no filled deck buttons. */
+.pick-list>[hidden],.pdecks[hidden],.psec-n[hidden]{display:none!important}
+.card .deck-btn,.card .deck-btn:hover,.card .deck-btn:active,.deck-btn,.deck-btn:hover,.deck-btn:active{background:none;border:0;box-shadow:none;transform:none;color:var(--acc-t)}
+/* One card view: name on top, the card, its parts, and the explanation. */
+.cv-top{text-align:center;max-width:560px}.cv-top h2{margin:0 0 8px;font-size:24px;line-height:1.2}
+.cardv.full .cv-nav{display:flex;order:-1;justify-content:center;gap:12px;align-items:center;margin:0 0 10px}
+.cardv.full .cv-art>.cv-flavor,.cardv.full .cv-art>.muted{max-width:560px;text-align:center}
+.ab-list{display:grid;gap:14px;max-width:560px;margin:0 auto;text-align:left}
+.ab{border-radius:14px;overflow:hidden;background:rgba(0,0,0,.24)}
+.ab-head{display:flex;align-items:center;gap:12px;padding:11px 16px;background:linear-gradient(105deg,var(--k) 0 62%,color-mix(in srgb,var(--k) 55%,#000) 62%)}
+.ab-head b{font-size:19px;font-style:italic;letter-spacing:.04em;color:#fff}
+.ab-head span{font-size:15px;font-weight:600;color:#fff}
+.ab dl{margin:0;padding:4px 16px 8px}
+.ab dl>div{padding:11px 0;border-top:1px solid rgba(255,255,255,.12)}.ab dl>div:first-child{border-top:0}
+.ab dt{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--k) 45%,#fff);margin-bottom:5px}
+.ab dd{margin:0;font-size:17px;line-height:1.55}
+.ab ol{margin:0;padding-left:22px}.ab li+li{margin-top:8px}
+.ab-note{margin:0;padding:10px 16px 14px;font-size:14.5px;line-height:1.5;opacity:.82}
+[data-theme=light] .ab{background:rgba(0,0,0,.05)}[data-theme=light] .ab dt{color:var(--k)}
+.cardv.full .cv-art>.cv-rows{max-width:560px;width:100%;text-align:left}
+/* A part's name with what it means on its own line underneath. */
+.cv-why .cv-head2 .cv-name{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;text-align:center}
+.cv-why .cv-head2 .cv-name em{font-style:normal;font-size:14px;font-weight:600;opacity:.9;margin:0}
+/* The ability has no outer box: one title, then each ability as its own block. */
+.cv-why .cv-panel.cv-abil{background:none;border:0;box-shadow:none;overflow:visible}
+.cv-why .cv-abil>.cv-head2{background:none;justify-content:center;padding:6px 0 12px}
+.cv-why .cv-abil>.cv-head2::before,.cv-why .cv-abil>.cv-head2::after{content:none}
+.cv-why .cv-abil>.cv-head2 .cv-name b{font-size:24px}
+.cv-why .cv-abil>.cv-head2 .cv-name{gap:10px}
+.cv-why .cv-abil>.cv-body{padding:0}
+[data-theme=light] .cv-why .cv-abil>.cv-head2 *{color:inherit}
+.cv-why .cv-abil>.cv-head2{display:none}
+/* A wide part, like the text box, gets its close-up across the whole row so it can be read. */
+.vsym-row.wide{grid-template-columns:96px 1fr}
+.vsym-row.wide .vsym-zoom{grid-column:1/-1;grid-row:2;max-width:560px;max-height:none;justify-self:center}
+.help-walk{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+/* The site tour: everything else dims, the part being explained stays lit. */
+.tour{position:fixed;inset:0;z-index:1200}
+.tour-light{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax rgba(5,8,22,.74);pointer-events:none;transition:all .25s}
+.tour-card{position:fixed;box-sizing:border-box;width:min(350px,calc(100vw - 20px));padding:18px 18px 14px;border-radius:16px;background:var(--bg,#151b38);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.5);transition:top .25s,left .25s}
+.tour-card h2{margin:0 0 6px;font-size:20px}.tour-card p{margin:0;line-height:1.55;font-size:15.5px}
+.tour-card .tour-n{font-size:12px;font-weight:700;opacity:.75;margin-bottom:6px}
+.tour-bar{height:4px;border-radius:2px;background:var(--line);margin-bottom:12px;overflow:hidden}.tour-bar i{display:block;height:100%;background:#8e44d6}
+.tour-nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.tour-nav button{font:inherit;font-weight:700;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.tour-nav button:disabled{opacity:.35;cursor:default}.tour-nav .tour-next{background:#8e44d6;border-color:#8e44d6;color:#fff}
+.tour-x{position:absolute;top:8px;right:10px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.tour-light,.tour-card{transition:none}}
+.help .help-walk{display:flex;flex-direction:column;align-items:center;gap:12px}
+.help .help-walk .pick{width:100%}
+.help .help-go{min-width:160px}
+.help .help-rules{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+/* The close button sits above the progress line, not on it. */
+.tour-card{padding-top:34px}.tour-card .tour-x{top:2px;right:8px;line-height:1.2}
+/* Quick looks, and the reading choices from Settings. */
+.looks h4{margin:12px 0 6px;font-size:13px;opacity:.8}.look{display:inline-flex;align-items:center;gap:8px}.look[aria-pressed=true]{outline:3px solid var(--accent)}
+.look-dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+html[data-halign=left] main :is(h1,h2,h3,.psec-h){text-align:left}html[data-halign=right] main :is(h1,h2,h3,.psec-h){text-align:right}
+html[data-balign=left] main :is(.row,.help-walk){justify-content:flex-start}html[data-balign=right] main :is(.row,.help-walk){justify-content:flex-end}
+html[data-width=focused] main{max-width:560px;margin-left:auto;margin-right:auto}
+html[data-font=serif] main :is(p,li,dd){font-family:Georgia,"Times New Roman",serif}
+html[data-font=system] main :is(p,li,dd){font-family:system-ui,sans-serif}

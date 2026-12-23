@@ -82,6 +82,182 @@ const UNOV={
  "Wild DOS · DOS":["Wild", "2", "Counts as a 2 of any color."],
  "Wild Play Two · DOS":["Wild", "two", "The next player must play at least two cards, or draw 2 and be skipped."]};
 const unoInfo=n=>{if(UNOV[n])return[[UNOV[n][0]==='Wild'?'Wild card':UNOV[n][0],n.split(' · ')[1]+' card'],UNOV[n][2],''];if(n.startsWith('Wild'))return[['Wild card',n==='Wild Customizable'?'40 points':'50 points'],UNOT[n],''];const[c,...k]=n.split(' '),v=k.join(' '),num=/^\d$/.test(v);return[[c,num?'Number card':'Action card',num?(v==='1'?'1 point':v+' points'):'20 points'],UNOT[num?'Number':v],'']};
+/* Tap a part of the card picture and it explains that part, using this card's own values. */
+function partsOf(g,c){
+ if(c[3]&&c[3].an)return[];
+ const T=c[0]||[],text=c[1]||'',find=re=>T.find(x=>re.test(x)),num=x=>x?x.replace(/^\D+/,''):'',P=[],add=(rect,title,body,round)=>P.push({rect,title,body,round});
+ if(g==='vanguard'){
+  const gr=find(/^Grade /),n=gr?+num(gr):null,trg=find(/Trigger$/),pw=find(/^Power /),sh=find(/^Shield /),clan=T.filter(x=>!/^(Grade|Power|Shield) |Trigger$/.test(x));
+  const GR=['Your starting vanguard is grade 0, and most triggers are too.','It can boost from the back row, and most perfect guards are grade 1.','An early attacker that can intercept from the front row.','A big unit. As your vanguard it makes two drive checks.','Used from the G zone or as a newer top unit. It makes three drive checks.'];
+  const SK=['Boost','Boost','Intercept','Twin Drive','Triple Drive'];
+  const SKT={Boost:'From the back row, rest it to add its power to the unit in front.',Intercept:'A front row rear-guard that is not being attacked can jump in to guard.','Twin Drive':'As your vanguard, it makes two drive checks when it attacks.','Triple Drive':'As your vanguard, it makes three drive checks.'};
+  if(gr)add([1,.6,12,9.6],gr,GR[n]||'');
+  if(SK[n])add([1.4,9.9,11.8,6.4],SK[n],SKT[SK[n]]);
+  if(sh){add([0,23,10.8,26.6],'Shield '+num(sh),`Throw this card from your hand to guard and it adds ${num(sh)} to the unit being attacked.`);P[P.length-1].turn=-90}
+  if(trg){const k=trg.split(' ')[0],W={Critical:'one of your units deals 1 more damage this turn',Draw:'you draw a card',Heal:'you heal 1 damage if you have at least as much damage as your opponent',Stand:'you stand one of your rear-guards again',Front:'your whole front row gets the power',Over:'you remove it from the game, draw a card and give a unit +100 Million'};
+   add([78.6,.5,21,15.8],trg,`Found on a drive or damage check, it gives power and ${W[k]||'its bonus'}.`)}
+  if(pw)add([1.8,88.9,40.6,7.3],pw,`This unit attacks and defends with ${num(pw)}. An attack hits when the attacker's power is at least the defender's.`);
+  add([41.4,88.9,13.4,7.3],'Critical','The damage dealt when this unit hits the vanguard. It is 1 unless something raises it.');
+  if(clan.length)add([53,88.9,44.8,7.3],clan.join(', '),'The clan or nation and the race. Many abilities only work with a matching name here.');
+  if(text)add(text.length>200?[1.2,62.5,97.4,22]:[1.2,73.4,97.4,10.6],'Ability',text);
+ }else if(g==='yugioh'){
+  const lv=find(/^Level /),rk=find(/^Rank /),ad=find(/^ATK/),at=T.find(x=>/^(DARK|LIGHT|EARTH|WATER|FIRE|WIND|DIVINE)$/.test(x)),ty=T.find(x=>x.includes('/')&&!/^ATK/.test(x));
+  if(at)add([82,4,13,8],at+' attribute','The element of the monster. Some effects only work on certain attributes.');
+  if(lv){const n=+num(lv);add([9,12,83,6],lv,n<5?'Normal Summon it with no Tribute.':n<7?'It needs one Tribute to Normal Summon.':'It needs two Tributes to Normal Summon.')}
+  if(rk)add([9,12,83,6],rk,`An Xyz monster. Stack monsters of Level ${num(rk)} to Summon it.`);
+  if(ty)add([5,74,60,4.5],ty,'The monster type and what kind of card it is.');
+  if(ad)add([48,90,49,5.5],ad,'ATK is used when it attacks or sits in attack position. DEF is used in defense position.');
+  if(!lv&&!rk&&!ad&&T.some(x=>/Spell|Trap/.test(x))){const k=T.join(' ');add([36,11.5,59,6],k,/Trap/.test(k)?'A Trap card. Set it face down first, then flip it when the moment is right.':'A Spell card. You play it from your hand on your turn.')}
+  if(text)add([7,lv||rk?78:76,86,lv||rk?11:16],'Effect',text);
+ }else if(g==='buddyfight'){
+  const v=k=>find(new RegExp('^'+k+' '));
+  const M=[['Size',[7.5,5.5,9,7],'How much of your field it takes up. Your monsters can add up to 3.'],['Defense',[3,23,10,15],'An attack destroys it when the attacking power reaches this number.'],['Critical',[3,38.5,10,9],'The damage it deals to the opponent\'s life when its attack gets through.'],['Power',[3,48,10,12],'How strong its attack is.']];
+  if(T.includes('Item')){M[2][1]=[3,32.5,10,7];M[3][1]=[3,40,10,12]}
+  for(const [k,r,b] of M)if(v(k))add(r,v(k),b);
+  const w=find(/World$/);if(w)add([2,88,32,5.5],w,'The world the card belongs to. It has to fit your flag.');
+  if(text)add([14,64,80,20],'Ability',text);
+ }else if(g==='magic'){
+  const cost=find(/^Cost /),pt=find(/^[\d*X+]+\/[\d*X+]+$/),rest=T.filter(x=>x!==cost&&x!==pt),type=rest[0]||'',rare=rest[1];
+  if(!/Land/.test(type))add([66,4.5,29,6],cost?'Mana cost '+cost.slice(5):'Mana cost','What you pay to cast it. A number can be any color, and each symbol needs that color.');
+  add([6,56.5,68,5],type,'The type line. It says what the card is and when you can cast it.');
+  add([83,56,13,6],rare?rare+' set symbol':'Set symbol','It shows which set the card is from, and its color shows the rarity.');
+  if(pt)add([75,89,21,7],'Power and toughness '+pt,'The first number is the damage it deals, the second is the damage it can take.');
+  if(text)add([7,63,86,24],'Rules text',text);
+ }
+ else if(g==='bakugan'){
+  // Bakugan cards come in several layouts, so one box covers the whole column of G-Power numbers.
+  const G=['Pyrus','Aquos','Subterra','Haos','Darkus','Ventus'].map(a=>find(new RegExp('^'+a+' '))).filter(Boolean);
+  if(G.length)add([2,3,19,69],'G-Power by attribute','Find your Bakugan\'s attribute. It gets that many extra G-Power.\n'+G.join('\n'));
+  if(text)add([4,71,92,22],'Ability',text);
+ }else if(g==='uno'){
+  const v=T.join(' · ');
+  add([3,3,32,22],'Corner mark',v+'. The small mark in the corner shows the card while you hold a fan of cards.');
+  add([18,28,64,44],'Center',text||v);
+ }
+ return P;
+}
+/* The explorer asks for the biggest picture there is (sharp.js for wiki art, Scryfall for Magic). */
+async function sharpPic(g,c,im){
+ if(g!=='magic')return sharpen(im,0);
+ const u=((c[3]||{}).u||'').replace('/normal/','/png/').replace('.jpg','.png');if(!u)return 0;
+ const big=new Image();big.src=u;try{await big.decode()}catch(e){return 0}
+ im.src=u;return big.naturalWidth;
+}
+/* A close-up of one part of the card: cut out, turned upright if it is printed sideways, and sharpened. */
+async function closeUp(cv,pic,[x,y,w,h],turn){
+ let im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';
+ im.src=/^https?:/.test(pic.src)&&!pic.src.startsWith(location.origin)?pic.src+(pic.src.includes('?')?'&':'?')+'cu=1':pic.src;
+ try{await im.decode()}catch(e){im=pic}
+ const sw=w*im.naturalWidth/100,sh=h*im.naturalHeight/100,side=turn%180!==0,ow=side?sh:sw,oh=side?sw:sh;
+ // Never blown up past the detail the picture holds, so small symbols stay clean.
+ let H=Math.min(110,Math.max(side?42:50,oh*.95)),W=H*ow/oh;if(W>300){W=300;H=W*oh/ow}
+ const k=W*Math.min(3,window.devicePixelRatio||2)/ow;cv.width=Math.round(ow*k);cv.height=Math.round(oh*k);cv.style.width=Math.round(W)+'px';
+ const q=cv.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';
+ q.translate(cv.width/2,cv.height/2);q.rotate(turn*Math.PI/180);
+ q.drawImage(im,x*im.naturalWidth/100,y*im.naturalHeight/100,sw,sh,-sw*k/2,-sh*k/2,sw*k,sh*k);
+ try{ // unsharp mask: firms up edges and lettering
+  const D=q.getImageData(0,0,cv.width,cv.height),a=D.data,o=a.slice(),R=cv.width*4,s=Math.max(2,Math.round(k*.6))*4,v=s/4*R,A=.32;
+  for(let i=v;i<a.length-v;i+=4)for(let j=0;j<3;j++){const n=i+j;a[n]=o[n]+A*(4*o[n]-o[n-s]-o[n+s]-o[n-v]-o[n+v])/1.6}
+  q.putImageData(D,0,0)}catch(e){}
+}
+function cardSpots(art,g,c,n,opt){
+ const P=partsOf(g,c),im=art.querySelector('img')||art.querySelector('.ucard');if(g==='buddyfight')P.forEach(p=>{if(/^(Power|Defense) /.test(p.title))p.turn=90});if(!P.length||!im)return false;
+ const wrap=el('span','cv-wrap'),why=el('div','cv-why');why.setAttribute('aria-live','polite');why.hidden=true;
+ // With nothing picked: how to explore, plus the card's own words when no part holds them.
+ const tip=()=>{const L=[el('p','muted','Pick a part below, or tap it on the card.')];
+  if(!P.some(p=>/^(Ability|Effect|Rules text)$/.test(p.title))){if(c[1])L.push(abilityView(c[1],g));else L.push(el('p','muted','No ability. It is all about its stats.'))}
+  why.replaceChildren(...L)};
+ tip();wrap.classList.add('explore');why.hidden=false;art.closest('.cardv').classList.add('full');
+ const zoom=el('span','cv-zoom');im.replaceWith(wrap);wrap.append(zoom);zoom.append(im);
+ // The card itself is never marked up: picking a part shows a close-up of just that piece below it.
+ const chips=el('div','cv-chips');
+ let at=-1;
+ const pick=(k,quiet)=>{at=k===at?-1:k;const p=P[at];
+  [...chips.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(j===at)));
+  if(!p){tip();return}
+  why.replaceChildren(panel(p));if(!quiet)why.scrollIntoView({behavior:'smooth',block:'nearest'})};
+ const kindOf=p=>{const t=p.title;
+  if(/Trigger$/.test(t))return['Trigger',{Critical:'#c026d3',Draw:'#e11d48',Heal:'#16a34a',Stand:'#0891b2',Front:'#db2777',Over:'#7c3aed'}[t.split(' ')[0]]||'#e11d48'];
+  for(const[re,k,col]of[[/^Grade /,'Grade','#8e44d6'],[/^(Boost|Intercept|Twin Drive|Triple Drive)$/,'Skill','#0d9488'],[/^Shield /,'Guard','#15803d'],[/^(Power|ATK|G-Power)/,'Attack','#dc2626'],[/^Critical/,'Damage','#db2777'],[/^Defense /,'Guard','#15803d'],
+   [/^(Level|Rank|Size) /,p.title.split(' ')[0],'#8e44d6'],[/attribute$/,'Element','#0d9488'],[/^(Mana cost|Cost)/,'Cost','#0891b2'],[/set symbol$/,'Set','#64748b'],[/^(Ability|Effect|Rules text)$/,'','#7c3aed']])if(re.test(t))return[k,col];
+  const clan=typeof CLANC!=='undefined'&&CLANC[t.split(', ')[0]];return clan?['Clan and race',clan]:['On this card','#e0245e']};
+ // A few words after the name, only where the name alone doesn't say what it is.
+ const note=t=>(([[/^(Ability|Effect|Rules text)$/,'what the card does'],[/^Critical( \d+)?$/,'damage it deals'],[/^Defense /,'power needed to destroy it'],
+  [/^ATK /,'attack and defense'],[/^Mana cost/,'what you pay to play it']].find(([re])=>re.test(t))||[])[1])||(typeof CLANC!=='undefined'&&CLANC[t.split(', ')[0]]?'clan and race':'');
+ // How the number is actually used, with an example made from this card's own value.
+ const how=t=>{const n=+((t.match(/\d+/)||[])[0]||0),num=x=>String(x);
+  if(g==='vanguard'){
+   if(t==='Boost')return[['When you can','It must be standing in the back row, directly behind the unit that attacks.'],['What it costs','Rest it, turning it sideways. It stands again on your next turn.']];
+   if(t==='Intercept')return[['When you can','It must be in the front row, and not the unit being attacked.'],['What happens','It moves to the guardian circle and adds its shield, then goes to the drop zone.']];
+   if(/Drive$/.test(t))return[['When you check','Each time your vanguard attacks, after your opponent has guarded.'],['What you keep','Every checked card goes to your hand, and any trigger works at once.']];
+   if(/^Critical/.test(t))return[['When it matters','Only when this unit hits a vanguard.'],['Raising it','A Critical trigger adds 1, so one hit can deal two damage.']];
+   if(/ Trigger$/.test(t))return[['How you get it','You turn it over during a drive check or a damage check.'],['Deck limit','A deck holds 16 triggers.']];
+   if(/^Grade /.test(t))return[['What grade is','The size of a unit, from 0 up. Bigger grades are stronger but come out later.'],
+    ['Riding','On your turn you may put one vanguard on top of the last, usually one grade higher: 0, then 1, 2 and 3.'],
+    ['Calling','You can only call rear-guards of your vanguard\u2019s grade or lower.'],
+    ['Skill by grade','Grades 0 and 1 boost, grade 2 intercepts, grade 3 has Twin Drive, and G units have Triple Drive.'],
+    ['A grade '+n+' card',n===0?'You start the game with one as your first vanguard, and most triggers are this grade.':n===1?'Your first ride. It can sit in the back row and boost.':n===2?'Your second ride. In the front row it can intercept an attack.':'Your main attacker. As vanguard it checks more cards when it attacks.']];
+   if(/^Shield /.test(t)&&n)return[['How guarding works','When your unit is attacked, throw cards from your hand onto the guardian circle. Each adds its shield to your unit\u2019s power.'],
+    ['Does the attack hit?','It hits if the attacker\u2019s power is equal to or higher than your total.'],
+    ['Example',{sum:`10000 + ${n} = ${10000+n}`,lead:'Your 10000 vanguard, guarded with this card:',end:[[`${10000+n-2000} attack`,'misses'],[`${10000+n} attack`,'hits']]}]];
+   if(/^Power /.test(t)&&n)return[['Attacking',`It hits a unit with ${num(n)} power or less, counting any shields added to it.`],['With a boost','A unit behind it can add its own power to the attack.']]}
+  if(g==='yugioh'&&/^ATK /.test(t))return[['Against Attack Position','Higher ATK wins. The loser is destroyed and its owner takes the difference.'],['Against Defense Position','Your ATK must be higher than its DEF to destroy it. If it is lower, you take the difference.']];
+  if(g==='buddyfight'&&/^(Defense|Power) /.test(t))return[['Who gets destroyed','A monster is destroyed if the attack\u2019s power is equal to or higher than its defense.'],['Attacking together','In a link attack the attackers add their power.']];
+  if(g==='magic'&&/^Power and toughness/.test(t))return[['In a fight','Each creature deals damage equal to its power. One is destroyed if it takes damage equal to its toughness or more.']];
+  return[]};
+ // The fuller explanation stays folded until someone asks for it.
+ const explain=body=>{const d=el('details','fold cv-explain');d.append(el('summary',null,'How it works'),body);return d};
+ const panel=p=>{const[,col]=kindOf(p),d=el('div','cv-panel'),head=el('div','cv-head2');d.style.setProperty('--k',col);if(/^(Ability|Effect|Rules text)$/.test(p.title))d.classList.add('cv-abil');
+  const pic=wrap.querySelector('img'),[x,y,w,h0]=p.rect,h=h0||w*(pic?pic.naturalWidth/pic.naturalHeight:.69);
+  if(pic&&!/^(Ability|Effect|Rules text)$/.test(p.title)){const view=el('div','cv-view'),cv=el('canvas','cv-cut');view.append(cv);d.append(view);closeUp(cv,pic,[x,y,w,h],p.turn||0)}
+  const t=el('span','cv-name');t.append(el('b',null,p.title));const nt=note(p.title);if(nt)t.append(el('em',null,nt.charAt(0).toUpperCase()+nt.slice(1)));head.append(t);
+  const body=el('div','cv-body');body.append(...say(p));d.prepend(head);d.append(body);return d};
+ // The same words as the panel beside the card, so nothing is explained two different ways.
+ const say=p=>{
+  if(g!=='uno'&&c[1]&&['Ability','Effect','Rules text','Ability'].includes(p.title)){const wl=wordList(g,c[1]);return[abilityView(c[1],g),...(wl?[wl]:[])]}
+  const L=c[0]||[],own=L.filter(s=>p.title===s||p.title.split(', ').includes(s)).map(s=>explainStat(g,s,L)[2]).filter(Boolean);
+  const out=own.length?own.map(t=>el('p',null,t)):[el('p',null,p.body)];
+  if(g==='vanguard'&&/Trigger$|Drive$/.test(p.title)){const dl=el('dl','cv-checks'),row=(k,w)=>{const r=el('div');r.append(el('dt',null,k),el('dd',null,w));dl.append(r)};
+   row('Drive check','When your vanguard attacks, turn over the top card of your deck. If it is a trigger you get its bonus. The card then goes to your hand.');
+   if(/Trigger$/.test(p.title))row('Damage check','When you take damage, turn over the top card of your deck. A trigger works here too. The card then goes to your damage zone.');
+   out.push(dl)}
+  const more_=how(p.title);if(more_.length){const dl=el('dl','cv-checks');more_.forEach(([k,w])=>{const r=el('div');r.append(el('dt',null,k));const dd=el('dd');
+    if(typeof w==='string')dd.textContent=w;else{r.className='cv-ex';dd.append(el('p',null,w.lead),el('strong','cv-sum',w.sum));w.end.forEach(([x,y])=>{const q=el('p','cv-end '+y);q.append(el('span',null,x),el('b',null,y));dd.append(q)})}
+    r.append(dd);dl.append(r)});out.push(dl)}
+  // Everything in "How it works" is one list of titled sections under this part's own diagram.
+  const list=el('dl','cv-checks'),add=(k,w)=>{const r=el('div');r.append(el('dt',null,k),el('dd',null,w));list.append(r)};
+  const clanName=g==='vanguard'&&typeof CLANC!=='undefined'&&CLANC[p.title.split(', ')[0]]?p.title.split(', ')[0]:'';
+  if(clanName){
+   const race=p.title.split(', ').slice(1).join(', '),card=Object.values(GAMES.vanguard.tabs).flat().find(x=>x&&x.t===clanName),
+    plays=card?String(card.d||'').replace(/<[^>]+>/g,'').split(/(?<=[.!?])\s/).slice(0,2).join(' '):'';
+   add(`Clan: ${clanName}`,'The clan is the card\u2019s team. You can mix clans, but most decks stick to one, because many abilities only work with cards of their own clan.'+(plays?' '+plays:''));
+   // The clan page's own lines: what it specialises in, what it is good at and where it struggles.
+   ((card&&card.l)||[]).forEach(line=>{const m=String(line).replace(/<[^>]+>/g,'').match(/^(Specialty|Good at|Not so good at):\s*(.+)$/);if(m)add(m[1]==='Specialty'?`${clanName}'s specialty`:m[1],m[2].charAt(0).toUpperCase()+m[2].slice(1))});
+   if(race){const why=(explainStat(g,race,c[0])||[])[2]||'';add(`Race: ${race}`,'The race is what kind of being the unit is. '+why)}
+   add('Telling them apart','On the card, the clan is the upper, bigger name and the race is the smaller word under it. Build your deck by clan. Race only matters when an ability names it.')}
+  else out.filter(x=>x.tagName==='P').forEach((x,i)=>add(i?'Also':'What it is',x.textContent));
+  const all=el('div'),pic=partVisual(g,p.title,c[0]);if(pic)all.append(pic);all.append(list);
+  // Key terms has its own button, so it is there whether or not the explanation is open.
+  // Only the words that belong to this part, never whatever happens to appear in the text.
+  const want=((g==='vanguard'?[[/^Boost$/,['Rest']],[/^Intercept$/,['Drop zone']],[/Drive$/,['Drive check']],[/ Trigger$/,['Drive check','Damage check']],[/^Critical/,['Damage zone']]]
+   :g==='yugioh'?[[/^(Level|Rank) /,['Tribute','Tuner']]]:g==='magic'?[[/^Mana cost/,['Mana','Land']]]:g==='buddyfight'?[[/^Critical /,['Impact']]]:[]).concat(g==='vanguard'?[[/^Shield /,['Guard','Shield']]]:[]).find(([re])=>re.test(p.title))||[])[1]||[];
+  const linked={Guard:'The action: you block an attack by throwing cards from your hand.',Shield:'The number: what each of those cards adds to your unit while it guards.'};
+  const found=want.map(k=>g==='vanguard'&&linked[k]?[k,linked[k]]:allWords(g).find(x=>x[0]===k)).filter(Boolean);let terms=null;
+  if(found.length){terms=el('details','fold cv-words');const o=el('dl');terms.append(el('summary',null,'Key terms'),o);found.forEach(([k,w])=>{const r=el('div');r.append(el('dt',null,k),el('dd',null,w));o.append(r)})}
+  return terms?[explain(all),terms]:[explain(all)]};
+ P.forEach((p,k)=>{
+  const b=el('button','cv-spot');b.type='button';b.setAttribute('aria-label','What is this: '+p.title);
+  const[x,y,w,h]=p.rect;Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%'},p.round?{aspectRatio:'1'}:{height:h+'%'});
+  b.addEventListener('click',()=>pick(k));zoom.append(b);
+  const c=el('button','cv-chip',p.title);c.type='button';c.setAttribute('aria-pressed','false');c.addEventListener('click',()=>pick(k));chips.append(c);
+ });
+ art.append(chips,why,...((opt&&opt.extra)||[]));
+ // What the card does is shown first; every other part is one tap away.
+ const first=P.findIndex(p=>/^(Ability|Effect|Rules text)$/.test(p.title));
+ const start=()=>{if(at<0&&first>=0&&wrap.isConnected)pick(first,true)};
+ if(im.tagName!=='IMG')start();else{im.decode().then(start,()=>{});sharpPic(g,c,im).then(ok=>{if(ok&&at>=0){const k=at;at=-1;pick(k,true)}},()=>{})}
+ im.addEventListener('error',()=>{chips.remove();why.remove();art.closest('.cardv')?.classList.remove('full');opt&&opt.fail&&opt.fail()});
+ return true}
 function openCard(name,list,opt){
  const g=(opt&&opt.g)||game,L=(list&&list.length?list:[name]).filter((x,i,a)=>a.indexOf(x)===i);let i=Math.max(0,L.indexOf(name));
  const{box}=openOverlay();box.classList.add('cardv');box.setAttribute('aria-label','Card');
@@ -93,7 +269,7 @@ function openCard(name,list,opt){
  const load=g==='uno'?Promise.resolve(null):cardText(g);
  function show(){
   const n=L[i],cur=n,meta=opt&&opt.meta&&opt.meta[n];if(nav)nav.c.textContent=(i+1)+' of '+L.length;
-  box.scrollTop=0;art.replaceChildren();txt.replaceChildren(el('h2',null,n));
+  box.scrollTop=0;box.classList.remove('full');art.replaceChildren();txt.replaceChildren(el('h2',null,n));
   if(g==='uno')art.innerHTML=unoCard(n);
   const pic=u=>{if(!u||art.querySelector('img'))return;const im=el('img');im.alt='';im.src=u;im.addEventListener('error',()=>{im.remove();art.replaceChildren(el('div','cv-none',n))});art.append(im)};
   if(g!=='uno')pic(shotSrc(g,n));
@@ -101,16 +277,13 @@ function openCard(name,list,opt){
    if(L[i]!==cur)return;const c=g==='uno'?unoInfo(n):C[n];
    if(!c){if(!art.firstChild)art.append(el('div','cv-none',n));txt.append(el('p','muted','No text is saved for this card yet.'));return}
    const x=c[3]||{};if(g==='magic')pic(x.u);if(!art.firstChild)art.append(el('div','cv-none',n));
-   if(meta&&meta.c)txt.append(el('p','dv-copies','×'+meta.c+' in this deck'));
-   if(opt&&opt.anime)txt.append(epBox(meta&&meta.w,opt.ser,g));
-   txt.append(statRows(g,c[0]));
-   if(meta&&meta.n)txt.append(Object.assign(el('p','cv-short'),{innerHTML:'<b>In short:</b> '}));
-   if(meta&&meta.n)txt.lastChild.append(meta.n);
-   txt.append(el('h3',null,g==='uno'?'What it does':'Ability'));
-   if(c[1]){txt.append(ruleText(c[1],g));const wl=wordList(g,c[1]);if(wl)txt.append(wl)}else txt.append(el('p','muted','No ability. It is all about its stats.'));
-   if(c[2]){txt.append(el('h3',null,'Flavor text'),el('p','cv-flavor',c[2]))}
-   if(x.an)txt.append(el('p','muted','This card was only in the anime or manga, so there is no real card to buy.'));
-   
+   const facts=()=>{const L=[];if(meta&&meta.c)L.push(el('p','dv-copies','×'+meta.c+' in this deck'));if(opt&&opt.anime)L.push(epBox(meta&&meta.w,opt.ser,g));
+    if(meta&&meta.n){const q=Object.assign(el('p','cv-short'),{innerHTML:'<b>In short:</b> '});q.append(meta.n);L.push(q)}return L};
+   const after=()=>{const L=[];if(g==='uno')L.push(statRows(g,c[0]));if(c[2])L.push(el('p','cv-flavor',c[2]));if(x.an)L.push(el('p','muted','This card was only in the anime or manga, so there is no real card to buy.'));return L};
+   const written=()=>{txt.append(...facts(),statRows(g,c[0]),el('h3',null,'Ability'));
+    if(c[1]){txt.append(ruleText(c[1],g));const wl=wordList(g,c[1]);if(wl)txt.append(wl)}else txt.append(el('p','muted','No ability. It is all about its stats.'));txt.append(...after())};
+   if(!cardSpots(art,g,c,cur,{extra:after(),fail:written})){written();return}
+   const top=el('div','cv-top');top.append(el('h2',null,n),...facts());art.prepend(top);
   }).catch(()=>{if(L[i]===cur)txt.append(el('p','muted','The card text could not load. You may be offline.'))})}
  show()}
 
@@ -132,19 +305,21 @@ const CLANC={"Royal Paladin":"#0f9d8a","Gold Paladin":"#e8590c","Shadow Paladin"
 // The front of the box for one deck: a real box photo when one exists, else the deck's ace card on a box in the clan's colour.
 const boxArt=(id,n,names,ace)=>{if(game==='vanguard'){const w=BOXW[id],real=names.map(x=>BOXC[x]).reverse().find(Boolean)||(w&&n.includes(w[0])?w[1]:'');if(real){const r=BOXR[real];return{real:true,src:iv('images/box/'+real+'.webp'),css:r?`width:${r[0]}%;height:${r[1]}%;left:-${r[2]}%;top:-${r[3]}%`:''}}}return{real:false,src:ace?shotSrc(game,ace):''}};
 // No gold boxes or banners: gold and yellow team colours become violet.
-const noGold=c=>({'#f5b700':'#8e44d6','#facc15':'#8e44d6','#eab308':'#8e44d6','#f59e0b':'#e8590c','#fbbf24':'#e8590c'}[String(c).toLowerCase()]||c);
+const noGold=c=>({'#f5b700':'#8e44d6','#facc15':'#8e44d6','#eab308':'#8e44d6','#f59e0b':'#e8590c','#f2c14e':'#8e44d6','#fbbf24':'#e8590c'}[String(c).toLowerCase()]||c);
 // A deck built on this site, shown as the same kind of box as the show decks.
-const dbBtn=d=>{const card=(d.key||[])[0]||'',c=noGold(d.color||(app.querySelector('.profile')?.style.getPropertyValue('--team'))||'#e0245e');return `<button type="button" class="dbox dbtn" data-deck="${d.id}" style="--team:${c}"><span class="dbox-box"><span class="dbox-front">${card?`<img loading="lazy" alt="" src="${shotSrc(game,card)}" onerror="this.remove()">`:''}</span></span><span class="dbox-name"><b>${d.name}</b><i>Open the deck</i></span></button>`};
+const dbBtn=d=>{const G=d.groups||[],ace=((game==='vanguard'?G[G.length-1]:G[0])||[])[1],card=(d.key||[])[0]||(ace&&ace[0]&&ace[0][1])||'',c=noGold((game==='vanguard'&&CLANC[d.tag])||d.color||(app.querySelector('.profile')?.style.getPropertyValue('--team'))||'#e0245e');return `<button type="button" class="dbox dbtn" data-deck="${d.id}" style="--team:${c}"><span class="dbox-box"><span class="dbox-front">${card?`<img loading="lazy" alt="" src="${shotSrc(game,card)}" onerror="this.remove()">`:''}</span></span><span class="dbox-name"><b>${d.name}</b><i>Open the deck</i></span></button>`};
 const boxColor=(id,n)=>game==='vanguard'&&Object.entries(CLANC).find(([k])=>n.includes(k))?.[1]||((PEOPLE[game].list.find(p=>charId(p.name)===id||p.id===id)||{}).x||{}).p?.[1]||'#e0245e';
 // Two decks can share a name; show the name alone and tell them apart by the card that leads each.
 const deckName=n=>n.replace(/\s*\(version \d+\)/i,'');
 // A card this deck has that the other decks with the same name don't, so the boxes can be told apart.
-const ownCard=(id,i)=>{const L=ADK[game][id],pool=j=>[...((game==='vanguard'&&ARIDE[id]&&ARIDE[id][j])||[]).filter(Boolean).reverse(),L[j][1],...(L[j][3]||[])].filter(Boolean),same=new Set(L.map((d,j)=>j).filter(j=>j!==i&&deckName(L[j][0])===deckName(L[i][0])).flatMap(pool)),x=pool(i).find(c=>!same.has(c));return x?`With ${x}`:''};
+const ownCard=(id,i)=>{const L=ADK[game][id],pool=j=>[...((game==='vanguard'&&ARIDE[id]&&ARIDE[id][j])||[]).filter(Boolean).reverse(),L[j][1],...(L[j][3]||[])].filter(Boolean),same=new Set(L.map((d,j)=>j).filter(j=>j!==i&&deckName(L[j][0])===deckName(L[i][0])).flatMap(pool)),x=pool(i).find(c=>!same.has(c));return x?`This version includes ${x}`:''};
 const adeckBtn=(id,i,season)=>{const[full,ace,c,,,d5]=ADK[game][id][i],n=deckName(season&&full.startsWith(season+' · ')?full.slice(season.length+3):full),rl=game==='vanguard'&&ARIDE[id]&&ARIDE[id][i];
  const av=rl?rl.slice(0,4).map((x,g)=>x&&[x,'Grade '+g]).filter(Boolean):ace?[[ace.replace(/\s*(\(Eps?\.[^)]*\)|x\d+)$/,''),'Ace']]:[];
- const sub=[c+' cards seen',d5?'From '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ');
+ const sub=[c+' cards shown on screen',d5?'Seen across '+d5+(d5>1?' episodes':' episode'):''].filter(Boolean).join(' · ');
+ const arc=game!=='vanguard'&&n.includes(' · ')&&arcOf(game,full)===n.split(' · ')[0];
+ const bits=n.split(' · '),clan=game==='vanguard'&&bits.length>1?bits.pop():'',title=clan?`<b>Season: ${bits.join(' · ')}</b><em>Clan: ${clan}</em>`:arc?`<b>From: ${bits[0]}</b><em>Deck: ${bits.slice(1).join(' · ')}</em>`:`<b>${n}</b>`;
  const names=av.map(x=>x[0]),top=names[names.length-1],art=boxArt(id,full,names,top),lead=deckName(full)!==full?ownCard(id,i):'';
- return `<details class="adk-dd dbox" style="--team:${noGold(boxColor(id,full))}"><summary><span class="dbox-box${art.real?' real':''}"><span class="dbox-front">${art.src?`<img loading="lazy" alt="" src="${art.src}"${art.css?` style="${art.css}"`:''} onerror="this.remove()">`:''}</span></span><span class="dbox-name"><b>${n}</b>${lead?`<em class="dbox-lead">${lead}</em>`:''}<em>${sub}</em><i>Open the deck</i></span></summary><div class="dbox-in">${av.length?shotRow(av):''}<button type="button" class="adk-full" data-adeck="${id}:${i}">See the whole deck &rsaquo;</button></div></details>`};
+ return `<details class="adk-dd dbox" style="--team:${noGold(boxColor(id,full))}"><summary><span class="dbox-box${art.real?' real':''}"><span class="dbox-front">${art.src?`<img loading="lazy" alt="" src="${art.src}"${art.css?` style="${art.css}"`:''} onerror="this.remove()">`:''}</span></span><span class="dbox-name">${title}${lead?`<em class="dbox-lead">${lead}</em>`:''}<em>${sub}</em><i>Open the deck</i></span></summary><div class="dbox-in">${av.length?`<p class="dbox-h">${rl?'Ride line: the card they start on, then each grade they ride up to':'Ace card: the main card of this deck'}</p>`+shotRow(av):''}<button type="button" class="adk-full" data-adeck="${id}:${i}">See the whole deck &rsaquo;</button></div></details>`};
 const sKey=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/s\b/g,'').trim();
 // Some Vanguard tabs are named after the arc instead of the season number.
 const VGARC={'Asia Circuit':'Season 2','Link Joker':'Season 3','Legion Mate':'Season 4'};
@@ -230,16 +405,17 @@ function sectioned(t,l,tl){
  const k=game+'/'+t;let j=SECM[k]||0;
  if(pendingCard){const f=s.secs.findIndex(x=>x[1].some(c=>strip(c.t)===pendingCard));if(f>-1)j=f;pendingCard=null}
  if(j>=s.secs.length)j=0;
- const lbl=t==='Learn'?'Pick a lesson':'Pick one to read';
+ const lbl='Pick '+(({"Learn": "a lesson", "Rules": "a rule topic", "Generations": "a generation", "Lore": "a story topic", "History": "a part of the history", "Characters": "a character", "Planeswalkers": "a planeswalker", "Brawlers": "a brawler", "Teams": "a team", "Clans": "a clan", "Nations": "a nation", "Colors": "a color", "Attributes": "an attribute", "Worlds": "a world", "Card types": "a card type", "Cards": "a card", "Gate Cards": "a gate card", "Ability Cards": "an ability card", "Traps and Gear": "a trap or gear card", "Keywords": "a keyword", "Decks": "a deck", "Famous Decks": "a famous deck", "Top Deck": "a top deck", "Matchups": "a matchup", "Combos": "a combo", "Formats": "a format", "Variants": "a variant", "House Rules": "a house rule", "Strategy": "a strategy tip"})[t]||'a topic');
  return `${s.top.length?cards(s.top):''}<div class="psecs" data-k="${k}"><p class="psec-h" id="psec-h">${lbl}</p>${picker(s.secs.map(([n],i)=>`<button type="button" class="stab" data-ps="${i}" aria-pressed="${i===j}">${n}</button>`),j,s.secs[j][0],'psec-b','role="group" aria-labelledby="psec-h"')}${s.secs.map(([n,c],i)=>`<div class="psx" data-sx="${i}"${i===j?'':' hidden'}>${cards(c)}${s.next?`<div class="psec-n">${i?`<button type="button" class="btn" data-ps="${i-1}">‹ ${s.secs[i-1][0]}</button>`:'<span></span>'}${i<s.secs.length-1?`<button type="button" class="primary" data-ps="${i+1}">Next: ${s.secs[i+1][0].replace(/^\d+\. /,'')} ›</button>`:''}</div>`:''}</div>`).join('')}</div>${s.end.length?`<details class="fold src"><summary>Sources</summary>${cards(s.end)}</details>`:''}`}
 let pendingCard=null;
 // One picker for any long row of choices: tiles on wide screens; on phones, a stepper that opens a list.
 function picker(btns,j,label,cls,attrs){
- const many=btns.length>2,n=btns.length;
+ // The section switcher is a drop-down in every game, even with only two sections.
+ const many=btns.length>2||/\bsubtabs\b/.test(cls),n=btns.length;
  return `<div class="pick${many?' many':''}">${many?`<div class="pick-bar"><button type="button" class="pick-step" data-step="-1" aria-label="Previous choice">\u2039</button><button type="button" class="pick-now" aria-expanded="false"><span>${label}</span><small>${j+1} of ${n}</small></button><button type="button" class="pick-step" data-step="1" aria-label="Next choice">\u203a</button></div>`:''}<div class="pick-list ${cls}" ${attrs}>${btns.join('')}</div></div>`}
 function paintPick(b){
  const w=b.closest('.pick'),now=w&&w.querySelector('.pick-now');if(!now)return;
- const L=[...w.querySelector('.pick-list').children],i=L.indexOf(b);
+ const L=[...w.querySelector('.pick-list').children].filter(x=>!x.hidden),i=L.indexOf(b);
  now.querySelector('span').textContent=b.textContent;now.querySelector('small').textContent=(i+1)+' of '+L.length;
  w.classList.remove('open');now.setAttribute('aria-expanded','false')}
 function pickSection(b){
@@ -249,8 +425,54 @@ function pickSection(b){
  w.querySelectorAll('.psx').forEach(x=>{x.hidden=x.dataset.sx!==j;if(x.hidden)x.querySelectorAll('iframe').forEach(f=>{const s=f.src;f.src='about:blank';f.src=s.replace('autoplay=1','autoplay=0')})});
  if(!b.classList.contains('stab')){const now=w.querySelector('.pick-now'),t=now&&now.offsetParent?now:cur;t.focus({preventScroll:true});w.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
 // A card split into small parts (the first-deck guides)
-const secCard=x=>`${picker(x.sec.map((s,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${s[0]}</button>`),0,x.sec[0][0],'gsec','role="tablist"')}${x.sec.map((s,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}><p>${s[1]}</p><p>${s[2]}</p>${s[3].length?shotRow(s[3]):''}${s[4].length?`<div class="pdecks">${s[4].map(id=>{const d=(DECKS[game]||[]).find(z=>z.id===id);return d?`<button type="button" class="deck-btn" data-deck="${id}">See the ${d.name} deck ›</button>`:''}).join('')}</div>`:''}</div>`).join('')}${x.tip2?`<p class="tipline"><b>Then:</b> ${x.tip2}</p>`:''}`;
+const withAll=x=>x.sec.some(s=>s[4].length)?{...x,sec:[...x.sec,['Every deck','Every deck on the site, in one list.','',[],[]]]}:x;
+const secCard=x0=>{const x=withAll(x0);return `${picker(x.sec.map((s,j)=>`<button type="button" role="tab" class="stab" data-st="${j}" aria-selected="${j==0}">${s[0]}</button>`),0,x.sec[0][0],'gsec','role="tablist"')}${x.sec.map((s,j)=>`<div class="spanel" role="tabpanel" data-sp="${j}"${j?' hidden':''}><p>${s[1]}</p><p>${s[2]}</p>${s[3].length?shotRow(s[3]):''}${s[4].length?`<div class="pdecks">${s[4].map(id=>{const d=(DECKS[game]||[]).find(z=>z.id===id);return d?dbBtn(d):''}).join('')}</div>`:''}</div>`).join('')}${x.tip2?`<p class="tipline"><b>Then:</b> ${x.tip2}</p>`:''}`};
 
 addSeasonTabs();
 addArcTabs();
 fillStory();
+
+// "Pick a deck" follows the guide above it: it lists only the decks for the style being shown.
+function linkDecks(){
+ const low=app.querySelector('.psecs'),pd=app.querySelector('.card .spanel:not([hidden]) .pdecks');
+ if(!low)return;
+ const list=low.querySelector('.psec-b'),stabs=[...low.querySelectorAll('.psec-b .stab')];
+ const want=pd?[...pd.querySelectorAll('[data-deck]')].map(b=>b.dataset.deck):[];
+ const idOf=s=>low.querySelector(`.psx[data-sx="${s.dataset.ps}"] [data-deck]`)?.dataset.deck;
+ const match=stabs.filter(s=>want.includes(idOf(s))),linked=match.length>0&&match.length===want.length;
+ app.querySelectorAll('.card .pdecks').forEach(x=>{if(x.hidden!==linked)x.hidden=linked});
+ const only=linked;
+ stabs.forEach(s=>{const h=only&&!match.includes(s);if(s.hidden!==h)s.hidden=h});
+ low.querySelectorAll('.psec-n').forEach(x=>{if(x.hidden!==only)x.hidden=only});
+ const cur=stabs.find(s=>s.getAttribute('aria-pressed')==='true');
+ if(only&&cur&&cur.hidden)return pickSection(match[0]);
+ const now=list.closest('.pick').querySelector('.pick-now small'),shown=stabs.filter(s=>!s.hidden),text=(shown.indexOf(cur)+1)+' of '+shown.length;
+ if(now&&cur&&now.textContent!==text)now.textContent=text}
+new MutationObserver(()=>linkDecks()).observe(app,{childList:true,subtree:true});
+
+// One block per ability: when it works, where, what it costs and what happens.
+const ABWHEN={AUTO:'Happens by itself',ACT:'You choose to use it',CONT:'Always on'};
+function abilityView(t,g){
+ const box=el('div','ab-list'),lines=ruleLines(t,g);
+ lines.forEach((p,i)=>{
+  const card=el('section','ab'),head=el('div','ab-head'),dl=el('dl');card.append(head,dl);box.append(card);
+  const row=(k,v)=>{if(!v)return;const r=el('div');r.append(el('dt',null,k),el('dd',null,v));dl.append(r)};
+  const does=text=>{const parts=String(text||'').split(/(?<=[.!?])\s+(?=[A-Z\[(«])/).filter(Boolean);if(!parts.length)return;
+   const r=el('div'),dd=el('dd');if(parts.length>1){const ol=el('ol');parts.forEach(x=>ol.append(el('li',null,airy(x))));dd.append(ol)}else dd.textContent=airy(parts[0]);r.append(el('dt',null,'What happens'),dd);dl.append(r)};
+  const m=g==='vanguard'&&p.match(VRULE);
+  if(m){
+   head.append(el('b',null,m[2]),el('span',null,ABWHEN[m[2]]||''));
+   const c=(m[5]||'').match(/^([^(]*)(\(.*\))?(.*)$/s),[cost,rest]=cutCost(m[6]);
+   row('Skill',[m[1],c&&c[1].trim()].filter(Boolean).join(' · '));
+   row('Works from',m[3]&&m[3].split('/').map(x=>CIR[x]||x).join(' or '));
+   row('Limit',m[4]&&'Once per turn');
+   row('Cost',cost&&airy(cost));
+   does(rest);
+   if(c&&c[2])card.append(el('p','ab-note',airy(c[2].slice(1,-1))+(c[3]||'')));return}
+  const b=p.match(/^\[([^\]]{2,24})\]\s*(.*)$/s);
+  const needs=l=>g==='yugioh'&&!/[.!?)\u201d"]$/.test(l.trim());
+  if(!b&&needs(p)){head.append(el('b',null,'Summoning'));row('You need',airy(p));return}
+  const fx=lines.filter(l=>!needs(l));
+  head.append(el('b',null,b?b[1]:'Effect'),el('span',null,fx.length>1?(fx.indexOf(p)+1)+' of '+fx.length:''));
+  does(b?b[2]:p)});
+ return box}

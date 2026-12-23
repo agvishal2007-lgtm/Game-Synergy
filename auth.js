@@ -369,7 +369,18 @@ function optRow(legend,options,current,pick,explain,note){
    sw?h('span',{class:'swatch',style:'background:'+sw}):null,t);return b});
  row.append(...btns);
  return h('div',{class:'group'},h('h3',{},legend),row,say2,note||null)}
-const ACC=[['','Game colors','conic-gradient(#ff9f43,#4cc9f0,#ff5a5f,#a78bfa,#ff9f43)'],['#3ddc97','Green','#3ddc97'],['#4cc9f0','Blue','#4cc9f0'],['#ff9f43','Orange','#ff9f43'],['#ff5a5f','Red','#ff5a5f'],['#a78bfa','Purple','#a78bfa'],['#ff7eb6','Rose','#ff7eb6'],['#ffd166','Amber','#ffd166']];
+const ACC=[['','Game colors','conic-gradient(#ff9f43,#4cc9f0,#ff5a5f,#a78bfa,#ff9f43)'],['#3ddc97','Green','#3ddc97'],['#4cc9f0','Blue','#4cc9f0'],['#ff9f43','Orange','#ff9f43'],['#ff5a5f','Red','#ff5a5f'],['#a78bfa','Purple','#a78bfa'],['#ff7eb6','Rose','#ff7eb6'],['#ffd166','Amber','#ffd166'],['#2dd4bf','Teal','#2dd4bf'],['#d38aff','Vivid violet','#d38aff'],['#bfef62','Lime','#bfef62'],['#7c9fff','Cobalt blue','#7c9fff']];
+/* A quick look sets light or dark, the accent and the background together: [name, theme, accent, background]. */
+const LOOKS=[['Dark palettes',[['Navy & black','','#7c9fff','ink'],['Violet & black','','#d38aff','ink'],['Red & black','','#ff5a5f','ink'],['Midnight lime','','#bfef62',''],['Green & black','','#bfef62','ink'],['Navy & violet','','#d38aff',''],['Red & pine','','#ff5a5f','pine']]],
+ ['Light palettes',[['Paper & amber','light','#ff9f43','warm'],['Lavender & blue','light','#4cc9f0','lavender'],['Rose & cream','light','#ff7eb6','warm']]],
+ ['Follow the device',[['Classic teal','device','#2dd4bf',''],['Day & night blue','device','#4cc9f0','']]]];
+function sunCity(p){
+ const t=sunToday(p.city),clock=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ const sel=h('select',{'aria-label':'City for sunrise and sunset',onchange:e=>{P().set({city:e.target.value});renderPage(location.hash.slice(2))}},[...PLACES].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>h('option',{value:x.name,selected:x.name===t.place?true:null},x.name)));
+ return h('div',{class:'group'},h('h3',{},'City for sunrise and sunset'),sel,h('p',{class:'explain'},(t.always?'':'Today: light from '+clock(t.rise)+', dark from '+clock(t.set)+'. ')+'The city was suggested from your time zone, so your location was never asked for.'))}
+function quickLooks(p){
+ return h('div',{class:'group'},h('h3',{},'Quick looks'),h('p',{class:'explain'},'Each sets light or dark, an accent color and a background together. You can still change each one below.'),
+  LOOKS.map(([t,L])=>h('div',{class:'looks'},h('h4',{},t),h('div',{class:'row wrap'},L.map(([n,theme,accent,bg])=>h('button',{type:'button',class:'btn look','aria-pressed':String((p.theme||'')===theme&&(p.accent||'')===accent&&(p.bg||'')===bg),onclick:()=>{P().set({theme,accent,bg});renderPage(location.hash.slice(2))}},h('span',{class:'look-dot',style:'background:'+accent,'aria-hidden':'true'}),n))))))}
 const BGS=[['','Midnight navy','#0b1026'],['ink','Ink black','#07080d'],['pine','Pine','#0a1a16'],['warm','Warm','#17110d'],['lavender','Lavender','#14102a']];
 const GAMEOPTS=[['','All games'],['magic','Magic'],['vanguard','Vanguard'],['uno','Uno'],['yugioh','Yu-Gi-Oh!'],['bakugan','Bakugan'],['buddyfight','Buddyfight']];
 
@@ -475,13 +486,19 @@ function appearanceSection(){
   h('div',{class:'panel'},h('h3',{},'Live preview'),
    h('div',{class:'preview'},h('p',{},'A good place to learn a game feels like yours. See how headings, buttons and reading text look together.'),h('button',{type:'button',class:'primary'},'Button preview'))),
   h('div',{class:'panel'},h('h2',{class:'sub'},'Light and dark'),
-   optRow('Theme',[['','Dark'],['light','Light'],['device','Match my device']],p.theme||'',v=>{P().set({theme:v});renderPage(location.hash.slice(2))},{'':'The original dark look, easy on the eyes at night.',light:'A bright look for daytime. The background colors below only apply in dark mode.',device:'Follows your phone or computer: light in the day, dark at night, if your device switches.'})),
+   optRow('Theme',[['','Dark'],['light','Light'],['device','Match my device'],['sun','Sunrise/Sunset']],p.theme||'',v=>{P().set({theme:v});renderPage(location.hash.slice(2))},{'':'The original dark look, easy on the eyes at night.',light:'A bright look for daytime. The background colors below only apply in dark mode.',device:'Follows your phone or computer: light in the day, dark at night, if your device switches.'})),
+   p.theme==='sun'?sunCity(p):null,
   h('div',{class:'panel'},h('h2',{class:'sub'},'Colors and visibility'),
+   quickLooks(p),
    optRow('Accent color',ACC,p.accent||'',v=>P().set({accent:v}),accExplain),
    optRow('Background',BGS,p.bg||'',v=>P().set({bg:v}),{'':'Midnight navy, the original look.',ink:'Near-black, good in a dark room.',pine:'A deep green-black.',warm:'A dark brown-black, softer on the eyes.',lavender:'A deep purple-blue.'}),
    optRow('Interface contrast',[['','Default contrast'],['strong','Stronger contrast']],p.contrast||'',v=>P().set({contrast:v}),{'':'Default borders and secondary text.',strong:'Strengthens borders, secondary text and keyboard focus without changing your colors.'}),
    h('div',{class:'row'},h('button',{type:'button',class:'btn',onclick:()=>{P().set({accent:'',bg:'',contrast:''});renderPage(location.hash.slice(2))}},'Reset colors and contrast'))),
   h('div',{class:'panel'},h('h2',{class:'sub'},'Page layout and reading'),
+   optRow('Heading alignment',[['left','Left'],['','Center'],['right','Right']],p.halign||'',v=>P().set({halign:v}),{'':'Page and section headings sit in the middle.',left:'Headings move to the left. The text you read stays put.',right:'Headings move to the right. The text you read stays put.'}),
+   optRow('Button alignment',[['left','Left'],['','Center'],['right','Right']],p.balign||'',v=>P().set({balign:v}),{'':'Action buttons sit in the middle.',left:'Action buttons move to the left.',right:'Action buttons move to the right.'}),
+   optRow('Reading width',[['focused','Focused'],['','Full width']],p.width||'',v=>P().set({width:v}),{'':'Pages use the full column.',focused:'A narrower column keeps long lines short on bigger screens.'}),
+   optRow('Reading font',[['','Game Synergy font'],['serif','Book serif'],['system','Device font']],p.font||'',v=>P().set({font:v}),{'':'The site font.',serif:'A book-style font for guides and rules.',system:"Your device's own font for guides and rules."}),
    optRow('Reading line spacing',[['','Default lines'],['roomy','Roomy'],['double','Double']],p.lines||'',v=>P().set({lines:v}),{'':'Default line spacing in guides and rules.',roomy:'More space between lines.',double:'Double spacing, the easiest to read.'}),
    optRow('Spacing',[['','Comfortable'],['compact','Compact']],p.space||'',v=>P().set({space:v}),{'':'Comfortable gives cards and pages room to breathe.',compact:'Compact fits more on the screen. Buttons stay large enough to tap.'}),
    optRow('Links',[['','No underline'],['underline','Underlined']],p.links||'',v=>P().set({links:v}),{'':'Links are bold and in your accent color.',underline:'Links are underlined too, which can make them easier to spot.'})),

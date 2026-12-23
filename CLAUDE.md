@@ -5,10 +5,12 @@
 - Don't paste long files or command output; summarize.
 - Run build/tests once per batch of changes, then check the affected flow once.
 - When the session gets long, tell me and give a copy-ready handoff (done, in progress, open errors, next step, model/effort).
-- Commit and push finished, checked work without asking (changed Dec 22, 2026 by King V).
+- Release loop (King V, Dec 22, 2026): one feature at a time; show it on localhost; fix what they name; repeat until they plainly say it is final. As soon as they say they are happy with the final version, push it once without asking again and confirm it is live. Never push before that. Check card pictures zoomed in as well as at normal size.
 - Default to small checks: screenshot only the pages you changed, at one size, and run only the related tests.
 - Still catch mistakes: if a change touches shared styles or code used by many pages, also check other pages it could affect (including log-in, Planner and a phone size).
 - Before anything is published, run the full test set once. Say what you did not check.
 - Do a full audit (every page, every size, all tests) only when I say "full audit".
 - If a request will use a lot of usage, tell me first and offer a cheaper way.
 - Every handoff: above the copy block, say in plain words which model and effort to pick, with a short reason; repeat it inside the block. Pick it for the next task, not from habit.
+- Card pictures (King V, Dec 22, 2026): sharp and readable in every game, small and zoomed. New cards need an entry in hires/<game>.json (see sharp.js). Never outline or dim a card to point at a part: show an upright close-up below it, with the same wording as the side panel.
+- No highlights on cards (King V, Dec 22, 2026; standard, every game): parts are tapped directly, with no boxes, fills, rings or hover colour on the card.

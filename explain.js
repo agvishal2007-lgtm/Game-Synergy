@@ -67,7 +67,7 @@ const WORDS={
 WORDS.uno=[];
 function wordList(g,t){
  const L=(WORDS[g]||[]).filter(([r])=>r.test(t));if(!L.length)return null;
- const d=el('details','fold cv-words'),o=el('dl');d.append(el('summary',null,'What these words mean'));L.forEach(([,k,w])=>{const r=el('div');r.append(el('dt',null,k),el('dd',null,w));o.append(r)});d.append(o);return d}
+ const d=el('details','fold cv-words'),o=el('dl');d.append(el('summary',null,'Key terms'));L.forEach(([,k,w])=>{const r=el('div');r.append(el('dt',null,k),el('dd',null,w));o.append(r)});d.append(o);return d}
 /* ---- Ability text, laid out: label on its own line, then the cost, then what happens. The words are never changed. ---- */
 const airy=s=>s.replace(/\[(Power|Critical|Shield|Drive|Stand|Rest)\]/g,'$1').replace(/\b(Power|Critical|Shield|Drive)([+-]\d)/g,'$1 $2').replace(/([a-z)\]"”»]):(?=[^\s\d/])/g,'$1: ').replace(/\](?=[A-Za-z(])/g,'] ').replace(/([a-z.])\((?=[A-Za-z])/g,'$1 (');
 const CIR={VC:'Vanguard circle',RC:'Rear-guard circle',GC:'Guardian circle'};
