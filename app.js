@@ -18,6 +18,8 @@ function clean(o){const r={};if(!o||typeof o!=='object')return r;
  for(const k of['calm','hideSoon','fresh'])if(o[k]===true)r[k]=true;
  if(Array.isArray(o.fav)){const f=[...new Set(o.fav.filter(x=>typeof x==='string'&&/^[cd]:[a-z]+:[a-z0-9-]{1,60}$/.test(x)))].slice(0,200);if(f.length)r.fav=f}
  if(o.quiz&&typeof o.quiz==='object'){const q={};for(const k in o.quiz){const [lv,g,x]=k.split(':'),n=o.quiz[k];if(x===undefined&&['easy','normal','hard'].includes(lv)&&(g==='all'||Object.hasOwn(GAMES,g))&&Number.isInteger(n)&&n>0&&n<1e7)q[k]=n}if(Object.keys(q).length)r.quiz=q}
+ /* Finished Academy lessons, "<game>:<number>". */
+ if(o.acad&&typeof o.acad==='object'){const a={};for(const k in o.acad){const [g,i,x]=k.split(':');if(x===undefined&&Object.hasOwn(GAMES,g)&&/^\d{1,2}$/.test(i||'')&&o.acad[k]===1)a[k]=1}if(Object.keys(a).length)r.acad=a}
  if(o.ver&&typeof o.ver==='object'){const v={};for(const k in o.ver)if(Object.hasOwn(VERS,k)&&VERS[k].list.some(x=>x[0]===o.ver[k]))v[k]=o.ver[k];if(Object.keys(v).length)r.ver=v}
  if(typeof o.city==='string'&&PLACES.some(x=>x.name===o.city))r.city=o.city;
  if(typeof o.name==='string'&&o.name.trim())r.name=o.name.trim().slice(0,24);
@@ -50,19 +52,26 @@ const topQuiz=(a={},b={})=>{const r={...a};for(const k in b)r[k]=Math.max(r[k]||
 /* Scores saved before they could sync move in with the settings. */
 try{const q={};for(const k of Object.keys(localStorage))if(k.startsWith('gs-quiz-best:'))q[k.slice(13)]=Number(localStorage.getItem(k));
  if(Object.keys(q).length){const p=prefs();store(clean({...p,quiz:topQuiz(p.quiz,clean({quiz:q}).quiz)}),Number(localStorage.getItem(TKEY))||0);if(localStorage.getItem('gs-prefs'))for(const k in q)localStorage.removeItem('gs-quiz-best:'+k)}}catch{}
+/* Academy progress saved before it could sync moves in with the settings. */
+try{const a=JSON.parse(localStorage.getItem('gs-academy'));if(a){const p=prefs();store(clean({...p,acad:topQuiz(p.acad,clean({acad:a}).acad)}),Number(localStorage.getItem(TKEY))||0);if(localStorage.getItem('gs-prefs'))localStorage.removeItem('gs-academy')}}catch{}
+/* What is only ever added to: best scores and finished lessons. */
+const kept=(a,b)=>({quiz:topQuiz(a.quiz,b.quiz),acad:topQuiz(a.acad,b.acad)});
 window.GS_PREFS={get:prefs,apply:applyPrefs,clean,
  stamp:()=>Number(localStorage.getItem(TKEY))||0,
  /* A change made here: remember when, and tell sync. */
  set(patch){store(clean({...prefs(),...patch}),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
  /* Put a whole set of settings in place of the current ones (a restored backup). */
- put(o){const c=clean(o);store(clean({...c,quiz:topQuiz(prefs().quiz,c.quiz)}),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
- reset(){store(clean({quiz:prefs().quiz}),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
+ put(o){const c=clean(o);store(clean({...c,...kept(prefs(),c)}),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
+ reset(){store(clean({quiz:prefs().quiz,acad:prefs().acad}),Date.now());applyPrefs();dispatchEvent(new CustomEvent('gs-auth'));dispatchEvent(new CustomEvent('gs-prefs'))},
  /* A new best score. The time stays the same, so a score alone never makes this device's settings look newer. */
  score(k,n){const p=prefs();store(clean({...p,quiz:topQuiz(p.quiz,{[k]:n})}),GS_PREFS.stamp());dispatchEvent(new CustomEvent('gs-prefs'))},
+ /* An Academy lesson finished here. Like a score, it does not make this device's settings look newer. */
+ learned(id){const p=prefs();store(clean({...p,acad:{...p.acad,[id]:1}}),GS_PREFS.stamp());dispatchEvent(new CustomEvent('gs-prefs'))},
  /* Take in the online copy: its settings if they are newer, and the higher of every score. Says what changed here, and whether a score here beats the one online. */
- merge(o,t){const on=clean(o),p=prefs(),newer=t>GS_PREFS.stamp(),quiz=topQuiz(p.quiz,on.quiz);
-  const ahead=Object.keys(quiz).some(k=>quiz[k]>((on.quiz||{})[k]||0)),up=Object.keys(quiz).some(k=>quiz[k]>((p.quiz||{})[k]||0));
-  if(newer)GS_PREFS.replace({...on,quiz},t);else if(up){store(clean({...p,quiz}),GS_PREFS.stamp());dispatchEvent(new CustomEvent('gs-auth'))}
+ merge(o,t){const on=clean(o),p=prefs(),newer=t>GS_PREFS.stamp(),both=kept(p,on);
+  const more=(x,y)=>Object.keys(x).some(k=>x[k]>((y||{})[k]||0));
+  const ahead=more(both.quiz,on.quiz)||more(both.acad,on.acad),up=more(both.quiz,p.quiz)||more(both.acad,p.acad);
+  if(newer)GS_PREFS.replace({...on,...both},t);else if(up){store(clean({...p,...both}),GS_PREFS.stamp());dispatchEvent(new CustomEvent('gs-auth'))}
   return {ahead,changed:newer||up}},
  /* A copy that arrived from another device: keep its time, and do not tell sync to send it back. */
  replace(o,t){store(clean(o),t||0);applyPrefs();dispatchEvent(new CustomEvent('gs-auth'))}};
@@ -438,11 +447,20 @@ const deckNames=d=>new Set(d.groups.flatMap(x=>x[1].map(c=>c[1])));
 /* The Combos page is grouped by deck, so no combo floats on its own where a deck can hold it. */
 function byDeck(l){
  const D=((typeof DECKS!=='undefined'&&DECKS[game])||[]).filter(d=>vdeck(d.id));if(!D.length)return l;
- const used=new Set(),out=[];
- D.forEach(d=>{const n=deckNames(d),m=l.filter(x=>comboIn(x,n));if(!m.length)return;m.forEach(x=>used.add(x));out.push({t:d.tag&&d.tag!==d.name?d.tag+': '+d.name:d.name,d:'These use only cards in this deck. <a href="#/'+game+'/d/'+d.id+'">Open the deck &rsaquo;</a>',x:{h:1}},...m)});
+ const used=new Set(),names=x=>((x.x&&!x.x.h&&x.x.cs)||[]).map(c=>Array.isArray(c)?c[0]:c),extra=new Map();
+ const whole=D.map(d=>{const n=deckNames(d),m=l.filter(x=>comboIn(x,n));m.forEach(x=>used.add(x));return m});
+ /* A combo no list holds whole goes with the deck that already has at least half of it, naming what to add. */
+ for(const x of l){const c=names(x);if(used.has(x)||!c.length)continue;let best=-1,miss=c;
+  D.forEach((d,i)=>{const n=deckNames(d),m=c.filter(k=>!n.has(k));if(m.length<miss.length){best=i;miss=m}});
+  if(best<0||miss.length>c.length/2)continue;used.add(x);
+  if(!extra.has(best))extra.set(best,[]);
+  extra.get(best).push({...x,d:(x.d||'')+' <br><b>Add to this deck:</b> '+miss.join(', ')+'.'})}
+ const out=[];
+ D.forEach((d,i)=>{const m=whole[i].concat(extra.get(i)||[]);if(!m.length)return;
+  out.push({t:d.tag&&d.tag!==d.name?d.tag+': '+d.name:d.name,d:(extra.has(i)?'Combos for this deck. Some ask you to add a card or two. ':'These use only cards in this deck. ')+'<a href="#/'+game+'/d/'+d.id+'">Open the deck &rsaquo;</a>',x:{h:1}},...m)});
  if(!out.length)return l;
  const rest=l.filter(x=>!(x.x&&x.x.h)&&!used.has(x));
- if(rest.length)out.push({t:'Cards from other decks',d:'No deck on this site holds all the cards in these yet.',x:{h:1}},...rest);
+ if(rest.length)out.push({t:'Combos that need their own deck',d:'No deck on this site holds enough of these cards yet.',x:{h:1}},...rest);
  return out}
 function showDecks(){
  const A=ver&&typeof ADK!=='undefined'&&ADK[game];if(!A)return '';
@@ -981,7 +999,7 @@ function openDeck(id){
    b.addEventListener('click',()=>{if(mode){if(sel.has(i))sel.delete(i);else if(mode.t==='bottom'?sel.size<mode.n:true)sel.add(i);paint()}else if(t0)t0.b.click()});
    grid.append(b)});
   test.append(grid);
-  test.append(el('p','muted',{magic:'Mulligan: draw a fresh 7, then put one card on the bottom of your deck for each mulligan you have taken. The hand is random, so try it many times.',vanguard:'Vanguard lets you mulligan once: put back any cards and draw that many. Your ride deck is kept apart from this shuffle.',yugioh:'There is no mulligan in Yu-Gi-Oh!, so you play the hand you draw. Your Extra Deck is kept apart from this shuffle.',buddyfight:'You draw six cards. In the real game the top two cards of your deck then go into your gauge, which this tester does not do. There is no mulligan, so you play the hand you draw. Your Flag and buddy are kept apart from this shuffle.'}[g]||''))}
+  test.append(el('p','muted',{magic:'Mulligan: draw a fresh 7, then put one card on the bottom of your deck for each mulligan you have taken. The hand is random, so try it many times.',vanguard:'Vanguard lets you mulligan once: put any cards on the bottom, draw that many, then shuffle. Your ride deck is kept apart from this shuffle.',yugioh:'There is no mulligan in Yu-Gi-Oh!, so you play the hand you draw. Your Extra Deck is kept apart from this shuffle.',buddyfight:'You draw six cards. In the real game the top two cards of your deck then go into your gauge, which this tester does not do. There is no mulligan, so you play the hand you draw. Your Flag and buddy are kept apart from this shuffle.'}[g]||''))}
  tbtn.addEventListener('click',()=>{const open=test.hidden;test.hidden=!open;tbtn.setAttribute('aria-expanded',String(open));tbtn.textContent=open?'Hide test hand':'Test hand';if(open){if(!hand.length)newHand();test.scrollIntoView({block:'nearest',behavior:'auto'})}});
  if(g==='magic'||g==='yugioh'){
   cardText(g).then(C=>tiles.forEach(t=>{const c=C[t.name],x=(c&&c[3])||{};if(!c){t.b.classList.add('nf');return}

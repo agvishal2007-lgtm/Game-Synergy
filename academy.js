@@ -277,8 +277,8 @@ const MODS=['Start here','Playing the game','Play smart'];
 
 const GAMENAMES=[['vanguard','Vanguard'],['yugioh','Yu-Gi-Oh!'],['magic','Magic'],['buddyfight','Buddyfight'],['bakugan','Bakugan'],['uno','Uno']];
 const KEY='gs-academy';
-const done=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}};
-const finish=id=>{try{const d=done();d[id]=1;localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
+const done=()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch{}return {...d,...GS_PREFS.get().acad}};
+const finish=id=>GS_PREFS.learned(id);
 
 /* Card names are typed here with a straight or curly apostrophe; the data decides which. */
 const lookup=(C,n)=>C[n]||C[n.replace(/\u2019/g,"'")];

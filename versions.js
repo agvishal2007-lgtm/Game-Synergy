@@ -206,4 +206,6 @@ const VERS={
  VERS.magic={ask:'Which Magic era are you into?',hideEmpty:1,byCard:1,mixed:['Lore','Card types','Generations'],list:[[L,'2007 to 2009'],[Z,'2009 to 2011'],[I,'2011 to 2014'],[T,'2014 to 2016'],[K,'2016 to 2018']],cards,decks,adecks:{},extra}}
 
 /* Run again now that the Dress decks know their series, so each gets its own season tab. */
+/* The 2018 reboot decks from the show. */
+Object.assign(VERS.vanguard.adecks,{"shingo:3":"2018 reboot","misaki:10":"2018 reboot","misaki:11":"2018 reboot","kenji:4":"2018 reboot","kyou:4":"2018 reboot","morikawa:5":"2018 reboot","morikawa:6":"2018 reboot","leon:5":"2018 reboot","leon:6":"2018 reboot","leon:7":"2018 reboot","ren:10":"2018 reboot","ren:11":"2018 reboot","kai:15":"2018 reboot","kai:16":"2018 reboot","kai:17":"2018 reboot","rekka:4":"2018 reboot","kamui:13":"2018 reboot","kamui:14":"2018 reboot","kourin:8":"2018 reboot","miwa:5":"2018 reboot","aichi:12":"2018 reboot","aichi:13":"2018 reboot","naoki:6":"2018 reboot","tetsu:4":"2018 reboot","gouki:3":"2018 reboot","asaka:5":"2018 reboot","asaka:6":"2018 reboot","asaka:7":"2018 reboot","nagisa:5":"2018 reboot","ibuki:7":"2018 reboot","ibuki:8":"2018 reboot","suiko:3":"2018 reboot"});
 if(typeof addSeasonTabs==="function"){addSeasonTabs();fillStory()}
