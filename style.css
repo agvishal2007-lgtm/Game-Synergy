@@ -949,3 +949,8 @@ details[open]>summary::after{transform:rotate(180deg)}
 .profile .shots:not(.adk-cards) .shot img,.profile .shots:not(.adk-cards) .shot .ucard{width:128px;height:187px;aspect-ratio:auto;object-fit:contain;margin:0 0 8px;flex:none}
 .profile .dbox-in>.adk-full{margin-bottom:12px}
 @media(max-width:480px){.profile .shots:not(.adk-cards)>.shot{flex-basis:118px;width:118px}.profile .shots:not(.adk-cards) .shot img{width:118px;height:172px}}
+/* Same-size nameplate under every card, so long and short names leave equal space below. */
+.profile .shots:not(.adk-cards) .shot img,.profile .shots:not(.adk-cards) .shot .ucard{margin-bottom:6px}
+.profile .shots:not(.adk-cards)>.shot span{width:100%;height:42px;min-height:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:3px 5px;font-size:12px;line-height:1.3;overflow:hidden;background:color-mix(in srgb,var(--team,#e0245e) 34%,transparent)}
+.profile .shots:not(.adk-cards)>.shot small{width:100%;margin:0;padding:2px 0 3px;box-sizing:border-box;background:color-mix(in srgb,var(--team,#e0245e) 62%,transparent);color:#fff}
+.profile .shots:not(.adk-cards){padding:16px 10px}
