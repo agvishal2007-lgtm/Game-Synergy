@@ -981,3 +981,4 @@ button.dbtn:hover .dbox-front::after{transform:translateX(120%)}
 
 .pform{margin:12px 0;display:inline-block;text-align:center}.pform img{width:120px;height:120px;object-fit:cover;border-radius:14px;display:block}.pform figcaption{font-size:14px;margin-top:6px;opacity:.85}
 .art img[src*="izaki-g"],.profile img[src*="izaki-g"]{object-position:50% 0}
+.tmem .ptiles{grid-template-columns:1fr}.tmem .ptiles img{width:46px;height:46px}.tmem .ptiles b{overflow-wrap:normal;word-break:normal}.tmem .ptiles>*{gap:8px;padding:8px}

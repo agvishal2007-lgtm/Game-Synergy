@@ -106,7 +106,7 @@ const VERS={
  const decks={},cards={};
  for(const d of DECKS.vanguard){const w=W[Object.keys(E).find(k=>E[k].split(' ').includes(d.id))||'O'],e=w===D?[D,K]:w===G?GA:w===O?OA:[w];decks[d.id]=cards[d.name]=e;cards[({'aqua-force-g':'Thavas','keter-divinez':'Sarevsael'}[d.id]||d.tag)+' matchups']=e}
  const T=GAMES.vanguard.tabs,put=(v,...t)=>t.forEach(x=>cards[x]=v);
- T.Clans.forEach(x=>cards[x.t]=x.t==='Gear Chronicle'?[...GA,R]:old);T.Nations.forEach(x=>cards[x.t]=now);T.Teams.forEach(x=>cards[x.t]=OA);put(GA,'Team TRY3','Team Demise');put([GN,GZ],'Team Striders');put([...GA,R],'Team Trinity Dragon');put([D,K,Z],'Team Blackout');put([...OA,...GA],'Team Dreadnought');
+ T.Clans.forEach(x=>cards[x.t]=x.t==='Gear Chronicle'?[...GA,R]:old);T.Nations.forEach(x=>cards[x.t]=now);T.Teams.forEach(x=>cards[x.t]=OA);put(GA,'Team TRY3','Team Demise');put([GN,GZ],'Team Striders');put([...GA,R],'Team Trinity Dragon');put([D,K,Z],'Team Blackout');put([D,K],'Team Daybreak');put([G2,G3,GN],'Rummy Labyrinth');put([GN],'Jaime Flowers');put([G2,G3],'The Company');put([O4],'Quatre Knights');put([...OA,...GA],'Team Dreadnought');
  put(old,'United Sanctuary','Dragon Empire (original)','Star Gate','Dark Zone','Magallanica','Zoo');
  T.Generations.forEach(x=>{const g=x.g||'';if(/^20/.test(g))cards[x.t]=/G era/.test(g)?GA:[/Reboot/.test(g)?R:/will\+Dress/.test(g)?K:/overDress/.test(g)?D:/DivineZ/.test(g)?Z:O];if(cards[x.t][0]===O&&cards[x.t].length===1)cards[x.t]=OA;if(/overDress/.test(g)&&/will\+Dress/.test(g))cards[x.t]=[D,K]});
  put([...OA,...GA,R,D,K],'How matchups work');put(old,'The original six nations');put([O3,O4],'Reverse and the Void');put(now,'New eras, new lore','Standard','Blitz Orders','Set Orders');
