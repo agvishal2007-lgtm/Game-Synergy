@@ -930,3 +930,16 @@ details[open]>summary::after{transform:rotate(180deg)}
 .dd .shot span{color:inherit}.dd .shot small{color:var(--mut)}
 .dd>summary{background:linear-gradient(100deg,#ffd469,#f29a1f);color:#2a1600}
 .dd>summary::after,.dd>summary small{color:#3d2300;opacity:1}
+/* Cool headers: team colour, cut corners, slashed stripes and a sweep of light. */
+.dd,.dd[open]{background:transparent;box-shadow:none;border-radius:0}
+.dd>summary,.dd[open]>summary{position:relative;overflow:hidden;isolation:isolate;border-radius:0;min-height:58px;padding-left:22px;color:#fff;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 2px 3px rgba(0,0,0,.65);background:linear-gradient(112deg,var(--team,#e0245e) 0 58%,#fff 58% 59.6%,color-mix(in srgb,var(--team,#e0245e) 70%,#000) 59.6% 66%,color-mix(in srgb,var(--team,#e0245e) 45%,#07060c) 66%);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.dd>summary::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-110%);animation:ddshine 4.5s ease-in-out infinite}
+@keyframes ddshine{0%,60%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
+.dd>summary::after,.dd>summary small{color:#fff;opacity:1}
+.dbox-box{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--team) 75%,transparent)) drop-shadow(0 10px 10px rgba(0,0,0,.5))}
+.dbox-box .dbox-front,.dbox-box.real .dbox-front{position:relative;border-radius:0;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.dbox-front::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 46%,rgba(120,240,255,.35) 52%,rgba(255,120,220,.3) 58%,transparent 68%);transform:translateX(-120%);transition:transform .6s;pointer-events:none}
+.dbox>summary:hover .dbox-front::after{transform:translateX(120%)}
+.dbox-name i{border-radius:0;font-style:italic;text-transform:uppercase;letter-spacing:.04em;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding:5px 18px}
+.dbox[open]{border-radius:0}
+@media(prefers-reduced-motion:reduce){.dd>summary::before{animation:none}}
