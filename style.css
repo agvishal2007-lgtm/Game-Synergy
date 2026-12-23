@@ -943,3 +943,9 @@ details[open]>summary::after{transform:rotate(180deg)}
 .dbox-name i{border-radius:0;font-style:italic;text-transform:uppercase;letter-spacing:.04em;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding:5px 18px}
 .dbox[open]{border-radius:0}
 @media(prefers-reduced-motion:reduce){.dd>summary::before{animation:none}}
+/* Cards: the same room above and below, every card the same size and lined up, in every game. */
+.profile .shots:not(.adk-cards){display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:14px;margin:0;padding:16px 10px;overflow:visible}
+.profile .shots:not(.adk-cards)>.shot{flex:0 0 128px;width:128px;margin:0;padding:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center}
+.profile .shots:not(.adk-cards) .shot img,.profile .shots:not(.adk-cards) .shot .ucard{width:128px;height:187px;aspect-ratio:auto;object-fit:contain;margin:0 0 8px;flex:none}
+.profile .dbox-in>.adk-full{margin-bottom:12px}
+@media(max-width:480px){.profile .shots:not(.adk-cards)>.shot{flex-basis:118px;width:118px}.profile .shots:not(.adk-cards) .shot img{width:118px;height:172px}}
