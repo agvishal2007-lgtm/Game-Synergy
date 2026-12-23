@@ -92,7 +92,7 @@ const BOARDS={buddyfight:boardBuddyfight,vanguard:boardVanguard,yugioh:boardYugi
 // x: {f:'vanguard'} board | {p:[name,color,motif]} portrait | {k:[name,color,motif]} crest | {m:[card names]} Magic card pictures | {img:'images/x.jpg'} optional real picture
 function figure(x){
  if(!x)return'';
- if(x.em)return `<div class="fig tm${/blackout|daybreak|rummy/.test(x.em)?' mark':''}"><img loading="lazy" alt="team emblem or picture" src="${x.em}"></div>`;
+ if(x.em)return `<div class="fig tm${/blackout|daybreak|rummy|yg-5ds/.test(x.em)?' mark':''}"><img loading="lazy" alt="team emblem or picture" src="${x.em}"></div>`;
  if(x.f&&BOARDS[x.f])return `<div class="fig wide">${BOARDS[x.f]()}</div>`;
  if(x.m)return `<div class="mc">${x.m.map(n=>`<img loading="lazy" alt="${n}" title="${n}" src="https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=small" onerror="this.style.display='none'">`).join('')}</div>`;
  const a=x.p?portrait(...x.p):x.k?crest(...x.k):'';
