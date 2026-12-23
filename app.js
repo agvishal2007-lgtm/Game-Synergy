@@ -149,23 +149,65 @@ const VSYM=[
   ['Boost','Grades 0 and 1. From the back row, rest it to add its power to the unit in front.','Wingal',SKL],
   ['Intercept','Grade 2. A front row rear-guard that is not being attacked can jump in to guard.','Blaster Blade',SKL],
   ['Twin Drive','Grade 3. Your vanguard makes two drive checks when it attacks.','King of Knights, Alfred',SKL],
-  ['Triple Drive','G units and some newer grade 4s. Three drive checks.','Interdimensional Dragon, Chronoscommand Dragon',SKL]]],
+  ['Triple Drive','G units and some newer grade 4s. Three drive checks.','Interdimensional Dragon, Chronoscommand Dragon',SKL,['G','2018 reboot','overDress','will+Dress','DivineZ']]]],
  ['Triggers, top right',[
   ['Critical trigger','Power up, and one of your units deals 1 more damage this turn.','Bringer of Good Luck, Epona',TRG],
   ['Draw trigger','Power up, and you draw a card.','Margal',TRG],
   ['Heal trigger','Power up, and heal 1 damage if you have at least as much damage as your opponent. Four at most in a deck.','Yggdrasil Maiden, Elaine',TRG],
-  ['Stand trigger (older sets only)','Power up, and stand one of your rear-guards again. Gone from V Series on, so overDress, will+Dress and Divinez do not have it.','Flogal',TRG],
-  ['Front trigger (V Series onwards)','Your whole front row gets the power. It replaced Stand.','Aurora Battle Princess, Fronte Rose',TRG],
-  ['Over trigger (overDress onwards)','Remove it from the game, draw a card and give a unit +100 Million. On a drive check you also get the card\'s extra effect. One per deck.','Light Dragon Deity of Honors, Amartinoa',TRG]]]];
-const symbolHTML=()=>`<div class="vsym"><p class="muted">A deck has 16 triggers. A trigger gives +5000 power on older cards and +10000 from V Series on.</p>${VSYM.map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=shotSrc(game,c);return `<div class="vsym-row"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*.69}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
+  ['Stand trigger (older sets only)','Power up, and stand one of your rear-guards again. Gone from V Series on, so overDress, will+Dress and Divinez do not have it.','Flogal',TRG,['Original','G']],
+  ['Front trigger (V Series onwards)','Your whole front row gets the power. It replaced Stand.','Aurora Battle Princess, Fronte Rose',TRG,['2018 reboot','overDress','will+Dress','DivineZ']],
+  ['Over trigger (overDress onwards)','Remove it from the game, draw a card and give a unit +100 Million. On a drive check you also get the card\'s extra effect. One per deck.','Light Dragon Deity of Honors, Amartinoa',TRG,['overDress','will+Dress','DivineZ']]]]];
+/* Yu-Gi-Oh! card symbols. */
+const STI=[81,13,13,7.5];
+const YSYM=[
+ ['Monsters',[
+  ['Attribute','Top right. Dark, Light, Earth, Water, Fire, Wind or Divine.','Dark Magician',[83,4,15,10]],
+  ['Level stars','Read from the right. Levels 5 and 6 need one Tribute, 7 and up need two.','Dark Magician',[33,13,62,6]],
+  ['Rank stars','Black Xyz cards read from the left. A Rank is not a Level.','Number 39: Utopia',[5,13,42,6],['ZEXAL','ARC-V','VRAINS']],
+  ['ATK and DEF','Bottom right. Attack and defense points.','Dark Magician',[50,90,47,5.5]],
+  ['Monster type','Above the text. Spellcaster, Dragon and so on, plus Normal, Effect or the summon kind.','Dark Magician',[5,74,52,4.5]],
+  ['Pendulum Scales','The blue and red numbers. They set which Levels you can Pendulum Summon.','Odd-Eyes Pendulum Dragon',[1,62,18,14],['ARC-V','VRAINS']],
+  ['Link Arrows','The lit red arrows around the art. They point at the zones this card powers or opens.','Decode Talker',[2,14,96,64],['VRAINS']],
+  ['Link Rating','Link monsters have no DEF. This number is how many materials it is worth.','Decode Talker',[62,90,35,5.5],['VRAINS']]]],
+ ['Spell and Trap icons',[
+  ['Quick-Play Spell','Lightning. You can use it in the Battle Phase, or set it and use it on their turn.','Mystical Space Typhoon',STI],
+  ['Ritual Spell','Flame. It Ritual Summons a blue monster.','Black Magic Ritual',STI],
+  ['Equip Spell','Plus sign. It attaches to one monster.','Axe of Despair',STI],
+  ['Field Spell','Compass. It goes in the Field Zone and stays.','Skyscraper',STI],
+  ['Continuous','Infinity sign. It stays on the field and keeps working.','Call of the Haunted',STI],
+  ['Counter Trap','Bent arrow. The fastest card: only another Counter Trap can answer it.','Solemn Judgment',STI]]]];
+const vgIntro=()=>'A deck has 16 triggers. A trigger gives '+(!ver?'+5000 power on older cards and +10000 from V Series on':ver==='Original'||ver==='G'?'+5000 power':'+10000 power')+'.';
+const ygIntro=()=>{const at=VERS.yugioh.list.findIndex(x=>x[0]===ver),from=n=>!ver||at>=n;return 'Card colors: yellow Normal, orange Effect, blue Ritual, purple Fusion, '+(from(2)?'white Synchro, ':'')+(from(3)?'black Xyz, ':'')+(from(5)?'dark blue Link, ':'')+'green Spell, pink Trap.'};
+const SYMS={vanguard:[vgIntro,VSYM],yugioh:[ygIntro,YSYM]};
+/* A row or video with no version list belongs to every version. */
+const verOK=L=>!ver||!L||L.includes(ver);
+const symbolHTML=()=>!SYMS[game]?'':`<div class="vsym"><p class="muted">${SYMS[game][0]()}</p>${SYMS[game][1].map(([h,L])=>[h,L.filter(r=>verOK(r[4]))]).filter(x=>x[1].length).map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=shotSrc(game,c);return `<div class="vsym-row"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*.69}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
 /* How Vanguard's eras play differently, with the official video where one exists. */
 const VERA=[
- ['Original and G (2011 to 2018)',['Start on a grade 0 and ride up one grade a turn from your hand.','Triggers are Critical, Draw, Stand and Heal, and give +5000.','The G era adds Stride: put a big G unit on your vanguard for a turn.'],['b6AcCpDUfzc','How to play, original series','Official CARDFIGHT!! VANGUARD channel, 11 minutes, 2012']],
- ['V series, the 2018 reboot',['Imaginary Gifts: Force, Accel and Protect.','Front triggers replace Stand, and triggers give +10000.'],null],
- ['overDress and will+Dress (2021 to 2023)',['A ride deck: a separate set of cards, so you never miss a grade.','Triggers are Critical, Draw, Front, Heal and one Over trigger.','Persona Ride powers up your whole front row.'],['mMjVHYI-u-0','Master the basics, D Series','Official CARDFIGHT!! VANGUARD channel, 10 minutes, 2021']],
- ['Divinez (2024 onwards)',['The same D Series rules: ride deck, Front and Over triggers, no Stand.','Energy: a new resource you build up and spend, using an Energy Generator.','Some cards have a Divine Skill, which limits how often you can use it in a fight.'],['RJ0mFLydgVQ','How to play with Start Up Trial Decks','Official CARDFIGHT!! VANGUARD channel, 20 minutes, 2024']]];
-const erasHTML=()=>`<div class="veras"><h4>How the eras play differently</h4>${VERA.map(([n,L,v],i)=>`<details class="dd"${i?'':' open'}><summary><span>${n}</span><small>${v?'video':'rules'}</small></summary><ul>${L.map(y=>`<li>${y}</li>`).join('')}</ul>${v?`<div class="vids n1">${vidBox(v)}</div>`:'<p class="muted">I did not find an official tutorial video for this era.</p>'}</details>`).join('')}</div>`;
-const more=x=>!x?'':`${x.eras?erasHTML():''}${x.sym?symbolHTML():''}${x.pv&&x.pv!==ver?`<p class="pvb"><button type="button" class="btn" data-ver="${x.pv}">${x.pv==='Classic'?'Go to Classic Uno':'See its rules and cards'} &rsaquo;</button></p>`:''}${x.cs?shotRow(x.cs):''}${x.pay||x.back?`<div class="payback">${x.pay?`<div class="pay"><b>You pay</b><span>${x.pay}</span></div>`:''}${x.back?`<div class="back"><b>You get back</b><span>${x.back}</span></div>`:''}</div>`:''}${x.st?`<ol class="steps">${x.st.map(y=>`<li>${y}</li>`).join('')}</ol>`:''}${x.why?`<p class="why"><b>Why it works:</b> ${x.why}</p>`:''}${x.tip?`<p class="tipline"><b>Watch out:</b> ${x.tip}</p>`:''}${x.v?`<div class="vids n${Math.min(x.v.length,3)}">${x.v.map(vidBox).join('')}</div>`:''}${x.go?guides(x.go):''}`;
+ ['Original (2011 to 2014)',['Start on a grade 0 and ride up one grade a turn from your hand.','Triggers are Critical, Draw, Stand and Heal, and give +5000.'],['b6AcCpDUfzc','How to play, original series','Official CARDFIGHT!! VANGUARD channel, 11 minutes, 2012'],['Original']],
+ ['G (2014 to 2018)',['Everything from the original, plus Stride: put a big G unit on your vanguard for a turn.','Triggers are still Critical, Draw, Stand and Heal, at +5000.'],null,['G']],
+ ['V series, the 2018 reboot',['Imaginary Gifts: Force, Accel and Protect.','Front triggers replace Stand, and triggers give +10000.'],null,['2018 reboot']],
+ ['overDress and will+Dress (2021 to 2023)',['A ride deck: a separate set of cards, so you never miss a grade.','Triggers are Critical, Draw, Front, Heal and one Over trigger.','Persona Ride powers up your whole front row.'],['mMjVHYI-u-0','Master the basics, D Series','Official CARDFIGHT!! VANGUARD channel, 10 minutes, 2021'],['overDress','will+Dress']],
+ ['Divinez (2024 onwards)',['The same D Series rules: ride deck, Front and Over triggers, no Stand.','Energy: a new resource you build up and spend, using an Energy Generator.','Some cards have a Divine Skill, which limits how often you can use it in a fight.'],['RJ0mFLydgVQ','How to play with Start Up Trial Decks','Official CARDFIGHT!! VANGUARD channel, 20 minutes, 2024'],['DivineZ']]];
+/* Each Yu-Gi-Oh! series brings its own kind of summon; the videos are the official ones. */
+const yv=(id,t)=>[id,t,'Official Yu-Gi-Oh! channel'];
+const YERA=[
+ ['Duel Monsters',['Normal and Tribute Summons, Fusion and Ritual.','The early anime bends the real rules, so play by today\'s card text.'],yv('rq9BAKj1NXI','Ritual Summoning'),['Duel Monsters']],
+ ['GX',['Fusion takes center stage with the Elemental HEROes.'],yv('_ahK0J-8GgE','Fusion Summoning'),['GX']],
+ ['5D\'s',['Synchro: a Tuner plus other monsters, adding up their Levels.'],yv('bza3jQSmFIs','Synchro Summoning'),['5D\'s']],
+ ['ZEXAL',['Xyz: stack monsters of the same Level.'],yv('vyHOcLUmjec','Xyz Summoning'),['ZEXAL']],
+ ['ARC-V',['Pendulum: two Scales let you summon several monsters at once.'],yv('XJMksrxiX98','Pendulum Summoning'),['ARC-V']],
+ ['VRAINS',['Link: use monsters as material for a monster with arrows.'],yv('3ZYCcfOelYo','Link Summoning'),['VRAINS']],
+ ['SEVENS and GO RUSH',['These use Rush Duels, a different game with its own cards.','You draw until you have 5 cards and can Normal Summon as often as you like.','There are three monster zones and three Spell and Trap zones.'],null,['SEVENS']]];
+const ERAS={vanguard:VERA,yugioh:YERA};
+const erasHTML=()=>!ERAS[game]?'':`<div class="veras"><h4>How the eras play differently</h4>${ERAS[game].filter(e=>verOK(e[3])).map(([n,L,v],i)=>`<details class="dd"${i?'':' open'}><summary><span>${n}</span><small>${v?'video':'rules'}</small></summary><ul>${L.map(y=>`<li>${y}</li>`).join('')}</ul>${v?`<div class="vids n1">${vidBox(v)}</div>`:'<p class="muted">I did not find an official tutorial video for this era.</p>'}</details>`).join('')}</div>`;
+/* Videos that belong to some versions only. */
+const DV=['overDress','will+Dress','DivineZ'],BKOLD=['Battle Brawlers','New Vestroia','Gundalian Invaders','Mechtanium Surge'],BKNEW=['Battle Planet','Armored Alliance','Geogan Rising','Evolutions','Legends'];
+const VIDV={'RJ0mFLydgVQ':DV,'vscQcyMd2sQ':DV,'b6AcCpDUfzc':['Original'],
+ 'bza3jQSmFIs':["5D's",'ZEXAL','ARC-V','VRAINS'],'vyHOcLUmjec':['ZEXAL','ARC-V','VRAINS'],'XJMksrxiX98':['ARC-V','VRAINS'],'3ZYCcfOelYo':['VRAINS'],
+ 'UP0n_kzPkO4':BKOLD,'BK76MjCCuSI':BKOLD,'4ZAtYePmL-E':BKNEW,'3pz_yPDMFk8':BKNEW,'6UIdixdwig8':BKNEW,'9Yl3U5DNsro':BKNEW};
+const vids=L=>(L||[]).filter(v=>verOK(VIDV[v[0]]));
+const more=x=>!x?'':`${x.eras?erasHTML():''}${x.sym?symbolHTML():''}${x.pv&&x.pv!==ver?`<p class="pvb"><button type="button" class="btn" data-ver="${x.pv}">${x.pv==='Classic'?'Go to Classic Uno':'See its rules and cards'} &rsaquo;</button></p>`:''}${x.cs?shotRow(x.cs):''}${x.pay||x.back?`<div class="payback">${x.pay?`<div class="pay"><b>You pay</b><span>${x.pay}</span></div>`:''}${x.back?`<div class="back"><b>You get back</b><span>${x.back}</span></div>`:''}</div>`:''}${x.st?`<ol class="steps">${x.st.map(y=>`<li>${y}</li>`).join('')}</ol>`:''}${x.why?`<p class="why"><b>Why it works:</b> ${x.why}</p>`:''}${x.tip?`<p class="tipline"><b>Watch out:</b> ${x.tip}</p>`:''}${vids(x.v).length?`<div class="vids n${Math.min(vids(x.v).length,3)}">${vids(x.v).map(vidBox).join('')}</div>`:''}${x.go?guides(x.go):''}`;
 const showShot=b=>openCard(b.dataset.shot,[...b.closest('.shots,.ptiles').querySelectorAll('[data-shot]')].map(x=>x.dataset.shot));
 function playVid(b){const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.vid+'?autoplay=1&rel=0&playsinline=1';f.title=b.dataset.vt;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';b.replaceWith(f);f.focus()}
 const charId=n=>{const P=typeof PEOPLE!=='undefined'&&PEOPLE[game],q=P&&P.list.find(x=>x.name===n);return q&&typeof ADK!=='undefined'&&ADK[game]&&ADK[game][q.id]?q.id:''};
