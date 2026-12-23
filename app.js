@@ -139,6 +139,7 @@ const guides=go=>{const links=go.filter(([,u])=>!ytId(u)),vids=go.filter(([,u])=
  return (links.length?`<div class="guides">${links.map(([t,u,w])=>`<a href="${u}" target="_blank" rel="noopener noreferrer"><b>${t}</b><small>${w}</small></a>`).join('')}</div>`:'')+(vids.length?`<div class="vids">${vids.map(([t,u,w])=>vidBox([ytId(u),t,w])).join('')}</div>`:'')};
 /* Vanguard card symbols: each one zoomed in from a real card. Regions are [left, top, width, height] in % of the card. */
 const TRG=[71,0,29,17],SKL=[2,9.5,16,8.5];
+const VO=['Original','Asia Circuit','Link Joker','Legion Mate'];
 const VG=['G','G: GIRS Crisis','G: Stride Gate','G: NEXT','G: Z'];
 const VSYM=[
  ['Numbers around the card',[
@@ -155,7 +156,7 @@ const VSYM=[
   ['Critical trigger','Power up, and one of your units deals 1 more damage this turn.','Bringer of Good Luck, Epona',TRG],
   ['Draw trigger','Power up, and you draw a card.','Margal',TRG],
   ['Heal trigger','Power up, and heal 1 damage if you have at least as much damage as your opponent. Four at most in a deck.','Yggdrasil Maiden, Elaine',TRG],
-  ['Stand trigger (older sets only)','Power up, and stand one of your rear-guards again. Gone from V Series on, so overDress, will+Dress and Divinez do not have it.','Flogal',TRG,['Original',...VG]],
+  ['Stand trigger (older sets only)','Power up, and stand one of your rear-guards again. Gone from V Series on, so overDress, will+Dress and Divinez do not have it.','Flogal',TRG,[...VO,...VG]],
   ['Front trigger (V Series onwards)','Your whole front row gets the power. It replaced Stand.','Aurora Battle Princess, Fronte Rose',TRG,['2018 reboot','overDress','will+Dress','DivineZ']],
   ['Over trigger (overDress onwards)','Remove it from the game, draw a card and give a unit +100 Million. On a drive check you also get the card\'s extra effect. One per deck.','Light Dragon Deity of Honors, Amartinoa',TRG,['overDress','will+Dress','DivineZ']]]]];
 /* Yu-Gi-Oh! card symbols. */
@@ -201,7 +202,7 @@ const MSYM=[
   ['Loyalty abilities','Planeswalkers add or remove loyalty to use one, once a turn.',JACE,[4,65.5,13,22]],
   ['Starting loyalty','Bottom right of a planeswalker. Attacks and damage lower it.',JACE,[80,89.5,17,7]]]]];
 const RATIO={magic:.718,buddyfight:.714};
-const vgIntro=()=>'A deck has 16 triggers. A trigger gives '+(!ver?'+5000 power on older cards and +10000 from V Series on':ver==='Original'||VG.includes(ver)?'+5000 power':'+10000 power')+'.';
+const vgIntro=()=>'A deck has 16 triggers. A trigger gives '+(!ver?'+5000 power on older cards and +10000 from V Series on':VO.includes(ver)||VG.includes(ver)?'+5000 power':'+10000 power')+'.';
 const ygIntro=()=>{const at=VERS.yugioh.list.findIndex(x=>x[0]===ver),from=n=>!ver||at>=n;return 'Card colors: yellow Normal, orange Effect, blue Ritual, purple Fusion, '+(from(2)?'white Synchro, ':'')+(from(3)?'black Xyz, ':'')+(from(5)?'dark blue Link, ':'')+'green Spell, pink Trap.'};
 const SYMS={vanguard:[vgIntro,VSYM],yugioh:[ygIntro,YSYM],
  buddyfight:[()=>'The numbers run down the left edge of the card.',BSYM],
@@ -211,7 +212,7 @@ const verOK=L=>!ver||!L||L.includes(ver);
 const symbolHTML=()=>!SYMS[game]?'':`<div class="vsym"><p class="muted">${SYMS[game][0]()}</p>${SYMS[game][1].map(([h,L])=>[h,L.filter(r=>verOK(r[4]))]).filter(x=>x[1].length).map(([h,L],i)=>dd(h,L.length,`<div class="vsym-list">${L.map(([n,t,c,[x,y,w,h]])=>{const src=c.startsWith('http')?c:shotSrc(game,c);return `<div class="vsym-row"><span class="vsym-card"><img loading="lazy" alt="" src="${src}"><i style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i></span><span class="vsym-zoom" style="aspect-ratio:${w*(RATIO[game]||.69)}/${h};background-image:url('${src}');background-size:${10000/w}% auto;background-position:${x/(100-w)*100}% ${y/(100-h)*100}%"></span><p><b>${n}</b>${t}</p></div>`}).join('')}</div>`,!i).replace(/(\d+) cards?\b/,'$1 symbols')).join('')}</div>`;
 /* How Vanguard's eras play differently, with the official video where one exists. */
 const VERA=[
- ['Original (2011 to 2014)',['Start on a grade 0 and ride up one grade a turn from your hand.','Triggers are Critical, Draw, Stand and Heal, and give +5000.'],['b6AcCpDUfzc','How to play, original series','Official CARDFIGHT!! VANGUARD channel, 11 minutes, 2012'],['Original']],
+ ['Original (2011 to 2014)',['Start on a grade 0 and ride up one grade a turn from your hand.','Triggers are Critical, Draw, Stand and Heal, and give +5000.'],['b6AcCpDUfzc','How to play, original series','Official CARDFIGHT!! VANGUARD channel, 11 minutes, 2012'],VO],
  ['G (2014 to 2018)',['Everything from the original, plus Stride: put a big G unit on your vanguard for a turn.','Triggers are still Critical, Draw, Stand and Heal, at +5000.'],null,VG],
  ['V series, the 2018 reboot',['Imaginary Gifts: Force, Accel and Protect.','Front triggers replace Stand, and triggers give +10000.'],null,['2018 reboot']],
  ['overDress and will+Dress (2021 to 2023)',['A ride deck: a separate set of cards, so you never miss a grade.','Triggers are Critical, Draw, Front, Heal and one Over trigger.','Persona Ride powers up your whole front row.'],['mMjVHYI-u-0','Master the basics, D Series','Official CARDFIGHT!! VANGUARD channel, 10 minutes, 2021'],['overDress','will+Dress']],
@@ -230,7 +231,7 @@ const ERAS={vanguard:VERA,yugioh:YERA};
 const erasHTML=()=>!ERAS[game]?'':`<div class="veras"><h4>How the eras play differently</h4>${ERAS[game].filter(e=>verOK(e[3])).map(([n,L,v],i)=>`<details class="dd"${i?'':' open'}><summary><span>${n}</span><small>${v?'video':'rules'}</small></summary><ul>${L.map(y=>`<li>${y}</li>`).join('')}</ul>${v?`<div class="vids n1">${vidBox(v)}</div>`:''}</details>`).join('')}</div>`;
 /* Videos that belong to some versions only. */
 const DV=['overDress','will+Dress','DivineZ'],BKOLD=['Battle Brawlers','New Vestroia','Gundalian Invaders','Mechtanium Surge'],BKNEW=['Battle Planet','Armored Alliance','Geogan Rising','Evolutions','Legends'];
-const VIDV={'RJ0mFLydgVQ':DV,'vscQcyMd2sQ':DV,'b6AcCpDUfzc':['Original'],
+const VIDV={'RJ0mFLydgVQ':DV,'vscQcyMd2sQ':DV,'b6AcCpDUfzc':VO,
  'bza3jQSmFIs':["5D's",'ZEXAL','ARC-V','VRAINS'],'vyHOcLUmjec':['ZEXAL','ARC-V','VRAINS'],'XJMksrxiX98':['ARC-V','VRAINS'],'3ZYCcfOelYo':['VRAINS'],
  'UP0n_kzPkO4':BKOLD,'BK76MjCCuSI':BKOLD,'4ZAtYePmL-E':BKNEW,'3pz_yPDMFk8':BKNEW,'6UIdixdwig8':BKNEW,'9Yl3U5DNsro':BKNEW};
 const vids=L=>(L||[]).filter(v=>verOK(VIDV[v[0]]));
@@ -262,7 +263,7 @@ const ptiles=L=>`<div class="ptiles">${L.map(ptile).join('')}</div>`;
 const dd=(label,n,body,open)=>`<details class="dd"${open?' open':''}><summary><span>${label}</span><small>${n} card${n>1?'s':''}</small></summary>${body}</details>`;
 const avuHTML=p=>{const L=VAVU[p.name].filter(x=>!ver||x[1]===ver);return L.length?`<section class="card psec"><h2>Avatar units</h2>${L.map(([lab,,u],i)=>dd(lab,u.length,shotRow(u),!i)).join('')}</section>`:''};
 /* Villain or ally depends on the series: read it from each series' cast list. */
-const VILX={'vanguard:ibuki':{Original:true,'2018 reboot':true,G:false,'G: GIRS Crisis':false,'G: Stride Gate':false,'G: NEXT':false,'G: Z':false}};
+const VILX={'vanguard:ibuki':{'Link Joker':true,'2018 reboot':true,G:false,'G: GIRS Crisis':false,'G: Stride Gate':false,'G: NEXT':false,'G: Z':false}};
 const eraVil=p=>{const m={};for(const x of (PGEN[game]||{list:[]}).list){const v=sver(x.n);for(const[n,L]of x.g)if(v&&L.includes(p.id))m[v]=!!m[v]||/villain/i.test(n)}return Object.assign(m,VILX[game+':'+p.id])};
 const roleChips=p=>{const m=eraVil(p),a=Object.keys(m).filter(k=>m[k]),b=Object.keys(m).filter(k=>!m[k]),ally=p.role&&p.role!=='Villain'?p.role:'Ally';
  if(!a.length||!b.length)return[MVIL.includes(p.name)?'Villain':'',p.role];if(ver&&ver in m)return[m[ver]?'Villain':ally];return['Villain in '+a.join(', '),ally+' in '+b.join(', ')]};
@@ -341,7 +342,7 @@ const vbuds=p=>{const B=game==='buddyfight'&&BUDS[p.name];if(!ver||!B||!Object.k
 const inVer=p=>{const rb=ver&&VERS[game].series;if(rb&&rb.includes(ver)&&(p.seasons||[]).some(s=>rb.includes(s.n)))return p.seasons.some(s=>s.n===ver)||((ADK[game]||{})[p.id]||[]).some((_,i)=>isV(adver(p.id,i),ver))||(typeof ABK!=='undefined'&&(ABK[p.id]||[]).some(([n])=>sver(n)===ver));if(!ver||pgens(p).includes(ver))return true;if((p.seasons||[]).some(s=>((VERS[game].span||{})[s.n]||(VERS[game].span?[sver(s.n)]:[])).includes(ver)))return true;if(VERS[game].eras)return ((ADK[game]||{})[p.id]||[]).some((_,i)=>isV(adver(p.id,i),ver));const o=game==='buddyfight'&&PEOPLE[game].list.filter(q=>q.partner.some(n=>budPage(n)===p));return !!o&&o.some(q=>pgens(q).includes(ver)&&vbuds(q).some(n=>budPage(n)===p))};
 /* The version a deck from the show belongs to: its own label, then versions.js, then the only version its owner is in. */
 const isV=(d,v)=>Array.isArray(d)?d.includes(v):d===v;
-function adver(id,i){if(VERS[game].eras){const d=VERS[game].adecks[id+':'+i];if(d==='G*'){const a=pgens({id}).filter(n=>VG.includes(n));return a.length?a:VG}return d||VERS[game].label(ADK[game][id][i][0].split(' \u00b7 ')[0],id)}const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
+function adver(id,i){if(VERS[game].eras){const d=VERS[game].adecks[id+':'+i];if(d==='G*'){const a=pgens({id}).filter(n=>VG.includes(n));return a.length?a:VG}if(d==='O*'){const a=pgens({id}).filter(n=>VO.includes(n));return a.length?a:VO}return d||VERS[game].label(ADK[game][id][i][0].split(' \u00b7 ')[0],id)}const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
 /* A character's Bakugan in the picked series. A group whose label names no series is always kept. */
 const bkOf=id=>(ABK[id]||[]).filter(([n])=>!ver||!sver(n)||sver(n)===ver);
 /* A combo belongs to a deck when the deck holds every card it uses. */
@@ -387,19 +388,19 @@ const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||
 const KIN=/^((big|little|older|younger|late older|twin|adopted( little)?|adoptive|foster) |step-)?(wife|husband|son|daughter|sister|brother|mother|father|grandfather|grandmother|grandson|granddaughter|aunt|uncle|cousin)\b(?! of\b)/i;
 const isFamily=(k,p)=>{const main=q=>!PGROUP[k]||PGROUP[k].h.includes(q);
  return (p.rel||[]).some(([id,l])=>main(id)&&KIN.test(l))||PEOPLE[k].list.some(q=>main(q.id)&&(q.rel||[]).some(([id,l])=>id===p.id&&KIN.test(l)))};
-const PORDER=['Main characters','Planeswalkers','Family','Friends','Rivals','Villains','Returning characters'];
+const PORDER=['Main characters','Planeswalkers','Family','Friends','Rivals','Opponents','Villains','Returning characters'];
 // Who appears in each generation: m main, f friend, r rival, v villain, b returning (back, but no longer in their old part).
 const PGEN={
  vanguard:{label:'Generation',list:[
   ['Season 1','2011','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,izaki,shin,mark,eiji,reiji,nagisa,mai,kourin,rekka,suiko,kenji,yuri,gai,mc-miya r:gouki v:ren,tetsu,asaka,kyou'],
   ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:emi,miwa,morikawa,shin,kourin,rekka,suiko,takuto,kenji,yuri,gai,mc-miya r:ren,tetsu,asaka,christopher,lee,ali,jillian,sharlene v:leon b:kyou,nagisa,mai'],
-  ['Link Joker','2013','m:aichi,kai,misaki,kamui,naoki,shingo f:ren,takuto,leon,kourin,rekka,suiko,emi,mai,miwa,morikawa,izaki,shin,mark,kenji,yuri,gai v:takuto-reversed b:tetsu,asaka,kyou,nagisa,gouki,jillian,sharlene,christopher,lee'],
-  ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki f:shingo,ren,leon,takuto,kourin,emi,miwa,morikawa,shin,kenji v:gaillard,raul,philip,rati b:tetsu,asaka,kyou'],
-  ['Vanguard G','2014','m:chrono,tokoha,shion f:ibuki,taiyou,kumi,mamoru,jaime,shin,mikuru,tsuneto,kei,karl,saya,ren,kenji r:rin,kariya v:kanzaki,ryuzu,shouma b:aichi,misaki,kamui,morikawa','Vanguard G'],
-  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion f:kumi,luna,taiyou,mamoru,jaime,shin,tsuneto,kei,karl,satoru,ren v:ryuzu,shouma,am b:gouki,jillian,sharlene,ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,leon,gaillard','Vanguard G'],
-  ['G: Stride Gate','2016','m:chrono,tokoha,shion,taiyou f:kumi,am,luna,rive,mamoru,hiroki,satoru,mikuru,ren v:ryuzu,shouma b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,tetsu,asaka','Vanguard G'],
-  ['G: NEXT','2016','m:chrono,kazuma,taiyou,tokoha,shion f:kumi,satoru,henri,am,luna,saya,jaime,tsuneto,kei,karl,nome,shin r:rin,kariya v:kazumi,verno,noa b:kanzaki,ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa','Vanguard G'],
-  ['G: Z','2017','m:chrono,kazuma,taiyou,tokoha,shion f:hiroki,kazumi,kumi,am,luna,ren,satoru v:noa b:kanzaki,ibuki,ryuzu,shouma,aichi,kai,kamui','Vanguard G'],
+  ['Link Joker','2013','m:aichi,misaki,kamui,naoki,shingo f:ren,takuto,leon,kourin,rekka,suiko,emi,mai,miwa,morikawa,izaki,shin,mark,kenji,yuri,gai v:takuto-reversed,kai b:tetsu,asaka,kyou,nagisa,gouki,jillian,sharlene,christopher,lee'],
+  ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki f:shingo,ren,leon,takuto,emi,miwa,morikawa,shin,kenji v:kourin,gaillard,raul,philip,rati b:tetsu,asaka,kyou'],
+  ['Vanguard G','2014','m:chrono,tokoha,shion f:ibuki,kumi,mamoru,jaime,shin,mikuru,tsuneto,kei,karl,saya,ren,kenji r:rin,kariya v:kanzaki,ryuzu,shouma b:aichi,misaki,kamui,morikawa o:taiyou','Vanguard G'],
+  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion f:gaillard,rati,kumi,luna,taiyou,mamoru,jaime,shin,tsuneto,kei,karl,satoru,ren v:ryuzu,shouma,am b:gouki,jillian,sharlene,ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,leon','Vanguard G'],
+  ['G: Stride Gate','2016','m:chrono,tokoha,shion,taiyou f:kumi,am,luna,rive,mamoru,mikuru,ren v:ryuzu,shouma,hiroki,satoru,sousuke,handa b:ibuki,aichi,kai,misaki,kamui,naoki,miwa,tetsu,asaka','Vanguard G'],
+  ['G: NEXT','2016','m:chrono,kazuma,taiyou,tokoha,shion f:kumi,satoru,henri,am,luna,saya,jaime,tsuneto,kei,karl,nome,shin r:rin,kariya v:kazumi,verno,noa,saori b:kanzaki,ibuki,aichi,kai,misaki,kamui,naoki,shingo,emi,miwa,morikawa','Vanguard G'],
+  ['G: Z','2017','m:chrono,kazuma,taiyou,tokoha,shion f:hiroki,kazumi,kumi,am,luna,ren,satoru v:noa,sousuke,saori,arte,ruga,gaily b:kanzaki,ibuki,ryuzu,shouma,aichi,kai,kamui','Vanguard G'],
   ['2018 reboot','2018','m:aichi,kai,misaki,kamui,kourin,shingo,naoki f:izaki,morikawa,emi,miwa,shin,leon,nagisa,gouki,kenji,rekka,suiko,mamoru,nome,tsuneto,kei,karl v:ibuki,kyou,ren,asaka,tetsu,takuto'],
   ['overDress','2021','m:yuyu,megumi,danji,tomari,zakusa f:haruka r:tohya,mirei,masanori'],
   ['will+Dress','2022','m:yuyu,megumi,tomari,zakusa f:urara,danji r:raika,michiru,taizo,tohya,mirei,masanori'],
@@ -431,7 +432,7 @@ const PGEN={
   ['Kaladesh and Dominaria','2016 to 2018','p:kaya-ghost-assassin,saheeli-rai,jaya-ballard']]}};
 // Plain role tags that are only true in one group, so they are hidden when a generation puts the character elsewhere.
 const PTAG={'Villain':'Villains','Rival':'Rivals','Rival team':'Rivals','Main character':'Main characters','Friend':'Friends'};
-const GLET={m:'Main characters',p:'Planeswalkers',f:'Friends',r:'Rivals',v:'Villains',b:'Returning characters'};
+const GLET={m:'Main characters',p:'Planeswalkers',f:'Friends',r:'Rivals',v:'Villains',o:'Opponents',b:'Returning characters'};
 for(const k in PGEN)PGEN[k].list=PGEN[k].list.map(([n,y,t,o])=>({n,y,o,g:t.split(' ').map(x=>[GLET[x[0]],x.slice(2).split(',')])}));
 let pgen='',pgame='',proles=[];
 const popt=(v,t,on)=>`<option value="${v}"${on?' selected':''}>${t}</option>`;
@@ -505,6 +506,7 @@ function loadStory(k){
 function aboutHTML(k,p){
  const st=(STORY[k]||{})[p.id];
  return `<div id="pstory" class="psx" data-g="${k}" data-p="${p.id}">${st?`<section class="card psec"><h2>About</h2><div class="kvs">${st.map(([h,t])=>`<div class="kv"><h4>${h}</h4><p>${t}</p></div>`).join('')}</div></section>`:''}${p.about.length?`<section class="card psec"><h2>${st?'How they play':'About'}</h2>${parts(p.about)}</section>`:''}</div>`}
+const FORMS={'vanguard:ryuzu':[['ryuzu-child','As a baby'],['ryuzu-kid','As a child']]};
 function profile(id){
  const P=PEOPLE[game],i=P.list.findIndex(p=>p.id===id),p=P.list[i],g=GAMES[game];
  if(!p){app.innerHTML=`<div class="enter"><p class="pback"><a href="#/${game}">&lsaquo; Back to ${g.short||g.name}</a></p><div class="card"><h3>Character not found</h3><p class="muted">That page doesn't exist. Pick someone from the list instead.</p></div></div>`;return}
@@ -520,7 +522,8 @@ function profile(id){
  setTimeout(foldProfile);
  app.innerHTML=`<div class="enter profile"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>${vnote}
  <section class="phero card"><div class="pimg big">${pthumb(p)}</div><div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${pname(p)}</h1>${p.who?`<p class="pwho">${p.who}</p>`:''}${p.d?`<p class="lead">${p.d}</p>`:''}
- <div class="chips">${[...roleChips(p),p.sub,p.team].filter((c,i,a)=>c&&a.indexOf(c)===i).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+ ${(FORMS[game+':'+id]||[]).map(([f,t])=>`<figure class="pform"><img src="images/char/${f}.webp" alt="${p.name}, ${t.toLowerCase()}"><figcaption>${t}</figcaption></figure>`).join(' ')}
+  <div class="chips">${[...roleChips(p),p.sub,p.team].filter((c,i,a)=>c&&a.indexOf(c)===i).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
  <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
  ${game==='vanguard'&&!owner&&VAVU[p.name]?avuHTML(p):PB.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&PB.length>1?'Buddies':PARTNER[game]}</h2>${owner?ptiles([{href:`#/${game}/c/${owner.id}`,img:owner.x&&owner.x.img,name:owner.name,cap:'Buddy of'}]):''}${PB.length&&game==='buddyfight'?buds(PB.map(n=>[n,Object.keys(BUDS[p.name]||{}).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?ptiles(p.partner.map(n=>({name:n,img:game==='bakugan'?iv('images/bk/partner-'+slug(n)+'.webp'):CDIR[game]?shotSrc(game,n):'',card:!!CDIR[game]&&game!=='bakugan'}))):''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${aboutHTML(game,p)}
