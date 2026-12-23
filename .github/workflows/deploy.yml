@@ -18,7 +18,7 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - run: mkdir site && cp *.html *.css *.js site/ && for d in images cards adecks; do if [ -d "$d" ]; then cp -r "$d" site/; fi; done
+      - run: mkdir site && cp *.html *.css *.js site/ && for d in images cards adecks hires; do if [ -d "$d" ]; then cp -r "$d" site/; fi; done
       - name: Stamp asset links with the commit so browsers never mix old and new files
         run: |
           V="${GITHUB_SHA::7}"
