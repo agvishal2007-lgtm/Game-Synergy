@@ -975,3 +975,6 @@ button.dbtn:hover .dbox-front::after{transform:translateX(120%)}
 .vsym-row b{display:block;font-size:17px;margin-bottom:2px}
 @media(max-width:520px){.vsym-row{grid-template-columns:80px 70px 1fr;gap:9px}.vsym-row p{font-size:14px}}
 @media(max-width:520px){.vsym-row{grid-template-columns:96px 1fr}.vsym-row p{grid-column:1/-1;font-size:15px;text-align:center}.vsym-zoom{max-width:150px}}
+.veras{margin:14px 0;text-align:left}
+.veras h4{margin:0 0 8px;font-size:17px;text-align:center}
+.veras li{font-size:15.5px;line-height:1.55}
