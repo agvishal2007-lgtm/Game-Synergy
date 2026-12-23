@@ -921,3 +921,12 @@ details[open]>summary::after{transform:rotate(180deg)}
 /* A box photo is scaled and shifted to fill its frame; see BOXR. */
 .dbox-box.real .dbox-front{position:relative;background:#fff}
 .dbox-box.real .dbox-front img{position:absolute;max-width:none;max-height:none;object-fit:fill;border:0;border-radius:0;transform:none}
+/* No outlines on the drop-downs: a soft filled panel and header instead. */
+.dd,.dd[open]{border:0;box-shadow:0 6px 16px rgba(0,0,0,.28);background:rgba(255,255,255,.05)}
+.dd>summary{background:linear-gradient(90deg,rgba(245,184,61,.26),rgba(245,184,61,.08));border:0;border-radius:12px;color:inherit}
+.dd[open]>summary{border-radius:12px 12px 0 0}
+.dd>summary::after{color:#f5b83d}
+.dd>summary small,.adk-dd>summary em{color:inherit;opacity:.75}
+.dd .shot span{color:inherit}.dd .shot small{color:var(--mut)}
+.dd>summary{background:linear-gradient(100deg,#ffd469,#f29a1f);color:#2a1600}
+.dd>summary::after,.dd>summary small{color:#3d2300;opacity:1}
