@@ -323,9 +323,30 @@ const sdecks=p=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[],out=[],d=
 // The buddy's own page, whether it is listed under its full name or its short one. Only monster pages count.
 const budPage=n=>{const A=PEOPLE.buddyfight.list.filter(p=>p.partnerOf||p.role==='Buddy'||['batzz','jack','garga','asmodai','azi'].includes(p.id));return A.find(p=>p.name===n)||A.find(p=>p.name.endsWith(', '+n))||A.find(p=>n.endsWith(', '+p.name))};
 /* Partner tiles, the same in every game: a picture, the name, and a short line. A tile with a page to open is a link. */
-const ptile=({href,img,name,cap,card})=>{const open=!href&&card,t=href?'a':open?'button':'div',i=(name.match(/[\p{L}\p{N}]/u)||['?'])[0];
- return `<${t} class="ptile"${href?` href="${href}"`:''}${open?` type="button" data-shot="${name.replace(/"/g,'&quot;')}" aria-label="Open the card ${name.replace(/"/g,'&quot;')}"`:''}><span class="art${card||/images\/bf\//.test(img||'')?' card-art':''}" data-i="${i}">${img?`<img src="${img}" alt="" loading="lazy" onerror="this.parentNode.textContent=this.parentNode.dataset.i">`:i}</span><span class="txt">${cap?`<small>${cap}</small>`:''}<b>${name}</b></span></${t}>`};
+const ptile=({href,img,name,cap,card,bk})=>{const open=!href&&(card||!!bk),t=href?'a':open?'button':'div',i=(name.match(/[\p{L}\p{N}]/u)||['?'])[0];
+ return `<${t} class="ptile"${href?` href="${href}"`:''}${!open?'':bk?` type="button" data-bk="${bk}" data-name="${name.replace(/"/g,'&quot;')}"`:` type="button" data-shot="${name.replace(/"/g,'&quot;')}" aria-label="Open the card ${name.replace(/"/g,'&quot;')}"`}><span class="art${card||/images\/bf\//.test(img||'')?' card-art':''}" data-i="${i}">${img?`<img src="${img}" alt="" loading="lazy" onerror="this.parentNode.textContent=this.parentNode.dataset.i">`:i}</span><span class="txt">${cap?`<small>${cap}</small>`:''}<b>${name}</b></span></${t}>`};
 const ptiles=L=>`<div class="ptiles">${L.map(ptile).join('')}</div>`;
+/* A Bakugan partner: a full profile page when there is one, otherwise a small card with what the site knows about it. */
+const BKPAGE={'Drago (Dragonoid)':'drago',Preyas:'preyas','Minx Elfin':'elfin',Wavern:'wavern',Helios:'helios'};
+const bkTile=(n,p)=>{const img=iv('images/bk/partner-'+slug(n)+'.webp');
+ if(BKPAGE[n])return{name:n,img,href:'#/bakugan/c/'+BKPAGE[n],cap:''};
+ return{name:n,img,bk:p.id,cap:''}};
+function openBakugan(name,ownerId){
+ const p=PEOPLE.bakugan.list.find(x=>x.id===ownerId);if(!p)return;
+ // Only sentences from this brawler's own page, so two Bakugan with the same name are never mixed up.
+ const short=name.replace(/\s*\(.*\)/,''),found=new Set();
+ (function walk(v){if(typeof v==='string'){v.replace(/<[^>]+>/g,'').split(/(?<=[.!?])\s+/).forEach(t=>{if(t.includes(short)&&t.length>short.length+25)found.add(t.trim())})}
+  else if(v&&typeof v==='object')Object.values(v).forEach(walk)})([p.x,p.seasons]);
+ const{box}=openOverlay();box.classList.add('bkpop');box.setAttribute('aria-label',name);
+ const im=el('img');im.alt=name;im.src=iv('images/bk/partner-'+slug(name)+'.webp');im.addEventListener('error',()=>im.remove());
+ const who=el('a','btn','Partner of '+p.name+' ›');who.href='#/bakugan/c/'+p.id;who.addEventListener('click',()=>box.querySelector('.x').click());
+ box.append(el('h2','',name),im);
+ if(p.sub)box.append(el('p','muted',p.sub+' brawler'+(p.team?' · '+p.team:'')));
+ if(BKINFO[name])box.append(el('p','',BKINFO[name]));else [...found].slice(0,5).forEach(t=>box.append(el('p','',t)));
+ const others=(p.partner||[]).filter(n=>n!==name);
+ if(others.length)box.append(el('p','muted','Also with '+p.name+': '+others.join(', ')+'.'));
+ box.append(who);box.querySelector('.x').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bk]');if(b)openBakugan(b.dataset.name,b.dataset.bk)});
 const dd=(label,n,body,open)=>`<details class="dd"${open?' open':''}><summary><span>${label}</span><small>${n} card${n>1?'s':''}</small></summary>${body}</details>`;
 const avuHTML=p=>{const L=VAVU[p.name].filter(x=>!ver||x[1]===ver);return L.length?`<section class="card psec"><h2>Avatar units</h2>${L.map(([lab,,u],i)=>dd(lab,u.length,shotRow(u),!i)).join('')}</section>`:''};
 /* Villain or ally depends on the series: read it from each series' cast list. */
@@ -605,7 +626,7 @@ function profile(id){faces();
  ${(FORMS[game+':'+id]||[]).map(([f,t])=>`<figure class="pform"><img src="images/char/${f}.webp" alt="${p.name}, ${t.toLowerCase()}"><figcaption>${t}</figcaption></figure>`).join(' ')}
   <div class="chips">${[...roleChips(p),p.sub,p.team].filter((c,i,a)=>c&&a.indexOf(c)===i).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
  <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
- ${game==='vanguard'&&!owner&&VAVU[p.name]?avuHTML(p):PB.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&PB.length>1?'Buddies':PARTNER[game]}</h2>${owner?ptiles([{href:`#/${game}/c/${owner.id}`,img:owner.x&&owner.x.img,name:owner.name,cap:'Buddy of'}]):''}${PB.length&&game==='buddyfight'?buds(PB.map(n=>[n,Object.keys(BUDS[p.name]||{}).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?ptiles(p.partner.map(n=>({name:n,img:game==='bakugan'?iv('images/bk/partner-'+slug(n)+'.webp'):CDIR[game]?shotSrc(game,n):'',card:!!CDIR[game]&&game!=='bakugan'}))):''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
+ ${game==='vanguard'&&!owner&&VAVU[p.name]?avuHTML(p):PB.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&PB.length>1?'Buddies':PARTNER[game]}</h2>${owner?ptiles([{href:`#/${game}/c/${owner.id}`,img:owner.x&&owner.x.img,name:owner.name,cap:'Buddy of'}]):''}${PB.length&&game==='buddyfight'?buds(PB.map(n=>[n,Object.keys(BUDS[p.name]||{}).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?ptiles(p.partner.map(n=>game==='bakugan'?bkTile(n,p):({name:n,img:game==='bakugan'?iv('images/bk/partner-'+slug(n)+'.webp'):CDIR[game]?shotSrc(game,n):'',card:!!CDIR[game]&&game!=='bakugan'}))):''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${aboutHTML(game,p)}
  ${SS&&SS.length?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?'Their story':'Their deck, season by season'}</h2>${game==='magic'||game==='bakugan'?'':'<p class="muted">What changed in the deck each season. The card lists are under Decks from the show.</p>'}${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?SS.map(s=>({...s,b:BUDS[p.name][s.n]})):SS,charId(p.name))}</section>`:''}
  ${(h=>h?`<section class="card psec"><h2>Decks from the show</h2><p class="muted">${ADNOTE} Tap a box to open it.</p>${h}</section>`:'')(charId(p.name)?adeckRest(p.id,SS,ver&&VERS[game]?i=>isV(adver(p.id,i),ver):null):'')}
@@ -838,6 +859,7 @@ function openHelp(){
  const row=el('div','help-walk');
  row.innerHTML=picker(WALKS.map(([,n],k)=>`<button type="button" class="stab" data-walk="${k}" aria-pressed="${k===at}">${n} walkthrough</button>`),at,WALKS[at][1]+' walkthrough','walks','role="group" aria-label="Pick a walkthrough"');
  const go=el('button','btn help-go','Start');go.type='button';row.append(go);
+ const ac=el('button','btn help-ac','Open the Academy');ac.type='button';ac.addEventListener('click',()=>{const g=location.hash.split('/')[1]||'';box.querySelector('.x').click();startAcademy(g)});
  const choose=k=>{at=(k+WALKS.length)%WALKS.length;const L=[...row.querySelectorAll('[data-walk]')];L.forEach((x,n)=>x.setAttribute('aria-pressed',String(n===at)));paintPick(L[at])};
  row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('pick-now'))return b.setAttribute('aria-expanded',String(b.closest('.pick').classList.toggle('open')));
@@ -846,7 +868,7 @@ function openHelp(){
   if(b===go){const g=WALKS[at][0];box.querySelector('.x').click();if((location.hash.split('/')[1]||'')!==g)location.hash='#/'+g;setTimeout(startTour,800)}});
  const rules=el('p','help-rules');rules.append('Stuck on a rule? Open ',a('#/ask','Rule Finder'),'.');
  const foot=el('p');foot.append(el('span','mut','Game Synergy is fan-made and not affiliated with the game companies. '),a('#/privacy','Privacy Policy'),' \u00b7 ',a('#/terms','Terms of Use'));
- box.append(h2,el('h3','','Walkthroughs'),row,rules,foot);
+ box.append(h2,el('h3','','Walkthroughs'),row,ac,rules,foot);
  box.querySelector('.x').focus()}
 {const s=document.getElementById('tb-search'),q=document.getElementById('tb-help');
  s.addEventListener('click',openSearch);q.addEventListener('click',openHelp);

@@ -3,7 +3,7 @@
 // and adds the extras below (partner, team, related characters, matching decks).
 // Partner names come from each character's infobox on the fan-run wiki for that game.
 const PEOPLE_TAB={magic:'Planeswalkers',vanguard:'Characters',yugioh:'Characters',bakugan:'Brawlers',buddyfight:'Characters'};
-const PARTNER={magic:'Signature card',vanguard:'Avatar units',yugioh:'Ace monster',bakugan:'Guardian Bakugan',buddyfight:'Buddy'};
+const PARTNER={magic:'Signature card',vanguard:'Avatar units',yugioh:'Ace monster',bakugan:'Bakugan Partner',buddyfight:'Buddy'};
 const PSRC={vanguard:'Cardfight!! Vanguard Wiki',yugioh:'Yu-Gi-Oh! Wiki',bakugan:'Bakugan Wiki',buddyfight:'Future Card Buddyfight Wiki',magic:'Scryfall'};
 const PX={
  vanguard:{
@@ -31,9 +31,9 @@ const PX={
   'Yusaku Fujiki':{id:'yusaku',sub:'Cyberse',partner:['Decode Talker'],deckType:'Cyberse'}
  },
  bakugan:{
-  'Dan Kuso':{id:'dan',sub:'Pyrus',team:'Bakugan Battle Brawlers',partner:['Drago (Dragonoid)','Fusion Dragonoid'],rel:[['shun','Best friend'],['runo','Battle Brawlers'],['marucho','Battle Brawlers'],['julie','Battle Brawlers'],['alice','Battle Brawlers']]},
+  'Dan Kuso':{id:'dan',sub:'Pyrus',team:'Bakugan Battle Brawlers',partner:['Drago (Dragonoid)'],rel:[['shun','Best friend'],['runo','Battle Brawlers'],['marucho','Battle Brawlers'],['julie','Battle Brawlers'],['alice','Battle Brawlers']]},
   'Marucho Marukura':{id:'marucho',sub:'Aquos',team:'Bakugan Battle Brawlers',partner:['Preyas','Angelo and Diablo Preyas','Minx Elfin','Akwimos'],rel:[['dan','Battle Brawlers'],['shun','Battle Brawlers']]},
-  'Shun Kazami':{id:'shun',sub:'Ventus',team:'Bakugan Battle Brawlers',partner:['Storm Skyress','Master Ingram','Hawktor'],rel:[['dan','Best friend'],['marucho','Battle Brawlers'],['alice','Battle Brawlers']]},
+  'Shun Kazami':{id:'shun',sub:'Ventus',team:'Bakugan Battle Brawlers',partner:['Storm Skyress','Master Ingram','Hawktor','Taylean','Jaakor'],rel:[['dan','Best friend'],['marucho','Battle Brawlers'],['alice','Battle Brawlers']]},
   'Runo Misaki':{id:'runo',sub:'Haos',team:'Bakugan Battle Brawlers',partner:['Blade Tigrerra'],rel:[['dan','Battle Brawlers'],['julie','Battle Brawlers']]},
   'Julie Makimoto':{id:'julie',sub:'Subterra',team:'Bakugan Battle Brawlers',partner:['Hammer Gorem'],rel:[['dan','Battle Brawlers'],['runo','Battle Brawlers']]},
   'Alice Gehabich':{id:'alice',sub:'Darkus',team:'Bakugan Battle Brawlers',partner:['Alpha Hydranoid'],rel:[['shun','Battle Brawlers'],['dan','Battle Brawlers']]}

@@ -1162,3 +1162,36 @@ html[data-balign=left] main :is(.row,.help-walk){justify-content:flex-start}html
 html[data-width=focused] main{max-width:560px;margin-left:auto;margin-right:auto}
 html[data-font=serif] main :is(p,li,dd){font-family:Georgia,"Times New Roman",serif}
 html[data-font=system] main :is(p,li,dd){font-family:system-ui,sans-serif}
+/* The Academy */
+.ac{position:fixed;inset:0;z-index:1200;overflow:auto;background:var(--bg);--g:#a78bfa}
+.ac[data-g=vanguard]{--g:#4cc9f0}.ac[data-g=yugioh]{--g:#a78bfa}.ac[data-g=magic]{--g:#ff9f43}.ac[data-g=buddyfight]{--g:#2dd4bf}.ac[data-g=bakugan]{--g:#ff7eb6}.ac[data-g=uno]{--g:#ff5a5f}
+.ac button{font:inherit;color:inherit;cursor:pointer}
+.ac-body{max-width:640px;margin:0 auto;padding:56px 16px 48px;text-align:center}
+.ac-x{position:fixed;top:10px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel)}
+.ac-title{margin:0;font-size:32px}.ac-sub,.ac-count{color:var(--mut);margin:8px 0}
+.ac-games{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0}
+.ac-game{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.ac-game[aria-pressed=true]{background:color-mix(in srgb,var(--g) 28%,var(--panel));font-weight:700}
+.ac-meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 22px}.ac-meter span{display:block;height:100%;background:var(--g);transition:width .3s}
+.ac-lesson{display:flex;align-items:center;gap:16px;width:100%;margin:0 0 14px;padding:18px;text-align:left;border:0;border-radius:18px;background:linear-gradient(115deg,color-mix(in srgb,var(--g) 30%,var(--panel)),var(--panel) 62%)}
+.ac-num{font-size:34px;font-weight:800;color:var(--g);min-width:30px;text-align:center}.ac-lt{flex:1;display:flex;flex-direction:column;gap:4px}.ac-lt b{font-size:19px}.ac-lt small{color:var(--mut);font-size:14px}.ac-go{font-weight:700;color:var(--g);white-space:nowrap}
+.ac-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.ac-back{border:0;background:none;color:var(--g);font-weight:700;padding:8px 0}
+.ac-q{font-size:22px;line-height:1.35;margin:6px 0 14px}.ac-p{font-size:17px;line-height:1.6;margin:0 0 18px}
+.ac-cards{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px;margin:0 0 18px}
+.ac-pic{position:relative;display:inline-block;width:150px;line-height:0}.ac-pic img,.ac-pic .ucard{width:100%;height:auto;border-radius:7px}.ac-noimg{display:block;line-height:1.4;padding:60px 8px;border:1px solid var(--line);border-radius:7px}
+.ac-stage{display:flex;justify-content:center;margin:0 0 16px;cursor:pointer}.ac-stage .ac-pic{width:min(300px,80vw)}
+.ac-spot{position:absolute;padding:0;margin:0;border:0;background:transparent;-webkit-tap-highlight-color:transparent;min-height:0}
+.ac-tile{width:132px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;transition:transform .15s}.ac-tile .ac-pic{width:120px}
+.ac-tile[aria-pressed=true]{transform:translateY(-10px)}.ac-name{font-size:13px;line-height:1.3;min-height:2.6em}
+.ac-flag{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--line)}.ac-tile[aria-pressed=true] .ac-flag{background:var(--g);border-color:var(--g);color:#0b1026;font-weight:700}
+.ac-answers{display:flex;flex-direction:column;gap:10px}.ac-answer{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:16px}
+.ac-check,.ac-next{margin:12px auto 0;display:block;padding:11px 28px;border-radius:999px;border:2px solid var(--g);background:color-mix(in srgb,var(--g) 18%,var(--panel));font-weight:700}
+.ac-result:not(:empty){margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--panel);text-align:center}.ac-result b{font-size:17px}.ac-result.yes b{color:var(--g)}.ac-result p{margin:6px 0 0;line-height:1.5}
+.ac-zoom canvas{display:block;margin:12px auto 0;border-radius:6px;max-width:100%}
+.help .help-ac{display:block;margin:10px auto}
+@media(max-width:520px){.ac-pic{width:104px}.ac-tile{width:104px}.ac-tile .ac-pic{width:96px}}
+/* The "Show" filter sits on the right, apart from the search box. */
+.pbar>.psels{justify-self:end;justify-content:flex-end}.pbar>.psels .psel{text-align:right}
+.pbar>.psels .psel{text-align:center}
+.ac [hidden]{display:none!important}
+.bkpop{text-align:center}.bkpop img{display:block;margin:8px auto;max-width:min(260px,80%);border-radius:14px}.bkpop p{line-height:1.6}
