@@ -154,7 +154,7 @@ const VSYM=[
  ['Special cards',[
   ['Sentinel (perfect guard)','Guard with it from your hand to stop an attack from hitting, usually by also discarding a card. Four at most in a deck.','Flash Shield, Iseult',[6,68,88,19]]]],
  ['Numbers around the card',[
-  ['Grade','Top left, 0 to 3 (G units are 4).','Blaster Blade',[0,0,19,11]],
+  ['Grade','Top left, 0 to 3 (G units are 4). You can only call a rear-guard whose grade is no higher than your vanguard’s.','Blaster Blade',[0,0,19,11]],
   ['Shield','Left edge. The power this card adds when you throw it from your hand to guard. Grade 3s have none.','Blaster Blade',[0,24,11,25]],
   ['Power','Bottom left. How hard it attacks and how hard it is to hit.','Blaster Blade',[8,89,30,9]],
   ['Critical','Bottom middle. The damage it deals when it hits your vanguard.','Blaster Blade',[36,89,20,10]]]],
@@ -225,7 +225,7 @@ const MSYM=[
   ['Mana cost','Top right. A number can be paid with any color; each symbol needs that color.',JACE,[74,4.5,21,6]],
   ['Type line','In the middle. It tells you what the card is and when you can cast it.',ELF,[6,56.5,60,5]],
   ['Set symbol','Right of the type line. It shows the set, and its color the rarity.',ELF,[83,56,13,6]],
-  ['Power and toughness','Bottom right of a creature: damage it deals, then damage it can take.',ELF,[77,89,19,7]]]],
+  ['Power and toughness','Bottom right of a creature: damage it deals, then damage it can take. A 2/1 deals 2 and is destroyed by 1.',ELF,[77,89,19,7]]]],
  ['Symbols in the text',[
   ['Tap','The turned arrow. Turn the card sideways to pay.',ELF,[6,69,9,5.5]],
   ['Loyalty abilities','Planeswalkers add or remove loyalty to use one, once a turn.',JACE,[4,65.5,13,22]],
@@ -383,8 +383,8 @@ function home(){
  ${(prefs().hideSoon?[]:SOON).map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
  <h2>Which one are you?</h2><div class="card"><span class="tag live">NEW</span><p class="muted">A few quick questions, then your match, a runner-up and where to start.</p><div class="cq-act">${Object.entries(FQ).map(([k,q])=>`<a class="btn" href="#/${k}">${q.card}</a>`).join('')}</div></div>
  ${favHome()}
- <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search the games, rules, decks and more.</li><li><b>Testing a deck?</b> Open a deck in the Deck Vault and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck on a rule?</b> Try <b>Rule Finder</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
- <h2>Rule Finder</h2><a class="card ask-card" href="#/ask"><span class="tag live">NEW</span><h3>Find the rule for a situation</h3><p class="muted">Describe what happened in your game, in your own words, and see the rules on this site that match, with a button to open each one.</p></a>
+ <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search the games, rules, decks and more.</li><li><b>Testing a deck?</b> Open a deck in the Deck Vault and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck in a game?</b> Try the <b>Game Coach</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
+ <h2>Game Coach</h2><a class="card ask-card" href="#/ask"><span class="tag live">NEW</span><h3>Stuck in a game? Ask the coach</h3><p class="muted">Say what is happening or type a word you do not know, and see what you can do, what it means and the rules that match.</p></a>
  <h2>Guess the Character</h2><a class="card ask-card" href="#/quiz"><span class="tag live">NEW</span><h3>Name the character from a close-up</h3><p class="muted">A quick picture quiz with characters from every game. Three levels, a timer and a best score.</p></a>
  <h2>Battle calculator</h2><a class="card ask-card" href="#/calc"><span class="tag live">NEW</span><h3>Who wins this fight?</h3><p class="muted">Type in power, ATK, G-Power or cards left, and see who wins and by how much. Works for every game, including Uno scoring.</p></a></div>`;
  document.title='Game Synergy';greet();
@@ -738,7 +738,10 @@ function greet(){
  box.append(b)}
 addEventListener('gs-auth',greet);
 try{if(!location.hash.slice(2)&&prefs().start&&GAMES[prefs().start])location.replace('#/'+prefs().start)}catch{}
-addEventListener('hashchange',route);route();
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+addEventListener('hashchange',route);
+// The Game Coach page uses lists defined further down, so it draws once this file has finished loading.
+location.hash.startsWith('#/ask')?queueMicrotask(route):route();
 
 /* ---- Search and Help windows (top bar) ---- */
 const GS_GO=(k,t,c,v)=>{if(v)GS_PREFS.set({ver:{...prefs().ver,[k]:v}});pendingTab=t||null;pendingCard=c||null;if(location.hash==='#/'+k)route();else location.hash='#/'+k};
@@ -751,7 +754,6 @@ function openOverlay(){
  const close=()=>{ov.remove();if(!document.querySelector('.overlay'))document.body.classList.remove('noscroll');removeEventListener('keydown',key,true);if(opener&&opener.isConnected)opener.focus()};
  addEventListener('keydown',key,true);x.addEventListener('click',close);ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
  return{box,close}}
-const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
 const strip=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&[a-z#0-9]+;/gi,' ');
 let SIDX=null;
 function searchIndex(){
@@ -764,7 +766,7 @@ function searchIndex(){
     for(const p of P.list)out.push({href:'#/'+k+'/c/'+p.id,k,title:p.name,where:(g.short||g.name)+' \u203a '+tn+' \u203a Profile',text:strip([p.nick,p.who,p.d,p.sub,p.team,p.partner.join(' '),p.about.join(' '),p.animeIntro,(p.seasons||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' ')].join(' '))})}
    if(Array.isArray(v))for(const c of v)out.push({k,tab:tn,title:strip(c.t),where:(g.short||g.name)+' \u203a '+tn,text:strip((c.d||'')+' '+(c.l||[]).join(' ')+' '+(c.s||[]).map(s=>s.n+' '+(s.t||'')+' '+(s.l||[]).join(' ')).join(' '))})}}
  for(const k in BASICS)for(const[t,d]of allWords(k))out.push({href:'#/word/'+k+'/'+encodeURIComponent(t),k,title:t,where:(GAMES[k].short||GAMES[k].name)+' \u203a What it means',text:d});
- for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],...Object.entries(FQ).map(([k,q])=>['#/'+k,q.title,GAMES[q.game].short+' quiz: '+q.card]),['#/calc','Battle calculator','Who wins a fight: power, ATK, G-Power and Uno scoring'],['#/ask','Rule Finder','Describe a situation and find the rule'],['#/quiz',"Guess the Character",'Picture quiz: name the character from a close-up or a blur'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
+ for(const [h,t,d] of [['#/settings','Settings','Appearance, games, account and sync, backups'],['#/settings/appearance','Light and dark mode, colors, text size','Settings \u203a Appearance'],...Object.entries(FQ).map(([k,q])=>['#/'+k,q.title,GAMES[q.game].short+' quiz: '+q.card]),['#/calc','Battle calculator','Who wins a fight: power, ATK, G-Power and Uno scoring'],['#/ask','Game Coach','Describe a situation and find the rule'],['#/quiz',"Guess the Character",'Picture quiz: name the character from a close-up or a blur'],['#/privacy','Privacy Policy','What Game Synergy keeps and why'],['#/terms','Terms of Use','The rules for using the site']])out.push({href:h,title:t,where:'Page',text:d});
  return SIDX=out}
 function runSearch(q){
  const w=q.toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return[];
@@ -796,7 +798,7 @@ function openSearch(){
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=list.querySelector('.res');if(f){e.preventDefault();f.click()}}else if(e.key==='ArrowDown'){const f=list.querySelector('.res');if(f){e.preventDefault();f.focus()}}});
  list.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=[...list.querySelectorAll('.res')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();if(e.key==='ArrowUp'&&i===0)inp.focus();else bs[Math.min(bs.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))].focus()});
  box.append(h2,inp,list);paint();inp.focus()}
-/* ---- Rule Finder (searches this site's own rules, no outside service) ---- */
+/* ---- Game Coach (searches this site's own rules, no outside service) ---- */
 const ASK_EX={'':['how do I win','mulligan','what is a chain'],magic:['the stack','mulligan','commander damage'],vanguard:['how do I guard','trigger check','ride deck'],uno:['draw four','say uno','stacking'],yugioh:['chain','tribute summon','spell speed'],buddyfight:['size limit','buddy call','link attack'],bakugan:['gate card','double stand','how do I win']};
 const ASK_STOP=new Set('a an the i my me you your yours is are was were be been am do does did done can could would should will to of in on at for from with and or but if then when what whats why how it its this that these those they them their there here just got get gets have has had into out up down not no so as by about after before again also than too very really only some any'.split(' '));
 function askFind(q,gk){
@@ -816,27 +818,31 @@ function askFind(q,gk){
  res.sort((a,b)=>b.s-a.s);
  return{words:forms.flat(),res:res.slice(0,5).map(r=>r.e)}}
 function askPage(){
- setAccent(ALLC);document.title='Rule Finder · Game Synergy';
+ setAccent(ALLC);document.title='Game Coach · Game Synergy';
  let sel='';app.textContent='';
  const wrap=el('div','enter ask');
- wrap.innerHTML='<section class="hero"><p class="eyebrow">Rules helper</p><h1 class="grad">Rule Finder</h1><p class="muted lead">Pick your game, describe the situation in your own words, and see the rules on this site that match.</p></section>';
+ wrap.innerHTML='<section class="hero"><p class="eyebrow">Help during a game</p><h1 class="grad">Game Coach</h1><p class="muted lead">Pick your game, then say what is happening or type a word you do not know.</p></section>';
  const card=el('div','card'),pills=el('div','ask-g');pills.setAttribute('role','group');pills.setAttribute('aria-label','Pick a game');
- const ex=el('div','ask-ex'),out=el('div','ask-res');out.setAttribute('aria-live','polite');
- const lab=el('label','ask-l','What happened?');lab.htmlFor='ask-q';
+ const ex=el('div','ask-ex'),out=el('div','ask-res'),sits=el('div','ask-sits');out.setAttribute('aria-live','polite');
+ const lab=el('label','ask-l','What is going on?');lab.htmlFor='ask-q';
  const ta=el('textarea');ta.id='ask-q';ta.rows=3;ta.placeholder='For example: my opponent chained a card to my spell. What happens first?';
- const row=el('div','ask-row'),go=el('button','btn primary','Find the rule');go.type='button';
- row.append(go,el('span','muted','It searches the rules on this site. It does not read your game like a judge, so ask a judge at a tournament.'));
+ const row=el('div','ask-row'),go=el('button','btn primary','Ask the coach');go.type='button';
+ row.append(go,el('span','muted','Answers come from this site’s guides. At a tournament, the judge decides.'));
  const mk=(k,label)=>{const b=el('button');b.type='button';b.dataset.k=k;b.style.setProperty('--c',k?GAMES[k].color:ALLC);b.innerHTML=gameIcon(k||'all',22);b.append(el('span','',label));return b};
  const paintPills=()=>pills.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===sel)));
  const paintEx=()=>{ex.textContent='';(ASK_EX[sel]||ASK_EX['']).forEach(t=>{const b=el('button','',t);b.type='button';b.addEventListener('click',()=>{ta.value=t;run()});ex.append(b)})};
+ const sitCard=x=>{const c=el('div','card coach-sit'),l=el('ul');x.points.forEach(t=>l.append(el('li','',t)));c.append(el('span','tag',GAMES[x.g].short),el('h3','',x.title),el('h4','','What you can do'),l);return c};
+ const paintSits=()=>{sits.textContent='';if(!sel)return;sits.append(el('p','muted','Or pick your situation:'));SITUATIONS[sel].forEach(([title,,points])=>{const b=el('button','',title);b.type='button';b.addEventListener('click',()=>{ta.value=title;out.textContent='';out.append(sitCard({g:sel,title,points}));out.scrollIntoView({block:'nearest'})});sits.append(b)})};
  pills.append(mk('','Any game'),...Object.keys(GAMES).map(k=>mk(k,GAMES[k].short)));
- pills.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;paintPills();paintEx();if(ta.value.trim())run()});
+ pills.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;paintPills();paintEx();paintSits();out.textContent='';if(ta.value.trim())run()});
  function run(){
   const q=ta.value.trim();out.textContent='';
-  if(!q){out.append(el('p','muted','Type what happened first, or tap an example.'));ta.focus();return}
-  const r=askFind(q,sel);
-  if(!r.res.length){const c=el('div','card');c.append(el('p','','Nothing on this site matched those words. Try fewer or simpler words, like the name of a rule or card, or pick a different game.'));out.append(c);return}
-  out.append(el('h2','',r.res.length===1?'Best match':'Best matches'));
+  if(!q){out.append(el('p','muted','Type what is going on first, or tap an example.'));ta.focus();return}
+  const r=askFind(q,sel),sit=coachSituations(q,sel),words=coachWords(q,sel);
+  sit.forEach(x=>out.append(sitCard(x)));
+  if(words.length){const c=el('div','card coach-words'),d=el('dl');words.forEach(x=>{const w=el('div');w.append(el('dt','',x.word+(sel?'':' · '+GAMES[x.g].short)),el('dd','',x.meaning));d.append(w)});c.append(el('h3','','What it means'),d);out.append(c)}
+  if(!r.res.length){if(sit.length||words.length)return;const c=el('div','card');c.append(el('p','','Nothing on this site matched those words. Try fewer or simpler words, like the name of a rule or card, or pick a different game.'));out.append(c);return}
+  out.append(el('h2','',r.res.length===1?'Related page':'Related pages'));
   r.res.forEach(e=>{const c=el('div','card'),t=el('span','tag',e.where);c.append(t,el('h3','',e.title));
    const lo=e.text.toLowerCase();let idx=-1;for(const w of r.words){const i=lo.indexOf(w);if(i>=0&&(idx<0||i<idx))idx=i}
    const st=Math.max(0,idx-40);c.append(el('p','muted',(st?'…':'')+e.text.slice(st,st+200)+(e.text.length>st+200?'…':'')));
@@ -844,7 +850,7 @@ function askPage(){
   out.append(el('p','muted','Not what you needed? Try other words, or open the Rules tab of your game.'))}
  go.addEventListener('click',run);
  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run()}});
- paintPills();paintEx();card.append(pills,lab,ta,row,ex);wrap.append(card,out);app.append(wrap);setNav();
+ paintPills();paintEx();paintSits();card.append(pills,lab,ta,row,ex,sits);wrap.append(card,out);app.append(wrap);setNav();
 }
 function openHelp(){
  if(document.querySelector('.overlay:not([hidden])'))return;
@@ -866,7 +872,7 @@ function openHelp(){
   if(b.dataset.step)return choose(at+ +b.dataset.step);
   if(b.dataset.walk!==undefined)return choose(+b.dataset.walk);
   if(b===go){const g=WALKS[at][0];box.querySelector('.x').click();if((location.hash.split('/')[1]||'')!==g)location.hash='#/'+g;setTimeout(startTour,800)}});
- const rules=el('p','help-rules');rules.append('Stuck on a rule? Open ',a('#/ask','Rule Finder'),'.');
+ const rules=el('p','help-rules');rules.append('Stuck in a game? Ask the ',a('#/ask','Game Coach'),'.');
  const foot=el('p');foot.append(el('span','mut','Game Synergy is fan-made and not affiliated with the game companies. '),a('#/privacy','Privacy Policy'),' \u00b7 ',a('#/terms','Terms of Use'));
  box.append(h2,el('h3','','Walkthroughs'),row,ac,rules,foot);
  box.querySelector('.x').focus()}

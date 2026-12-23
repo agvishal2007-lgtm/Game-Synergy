@@ -114,6 +114,167 @@ uno:[
   quiz('You play your second-to-last card. What must you do?',[['Say UNO',true,'If someone catches you before the next turn starts, you draw 2.'],['Nothing',false,'Say UNO, or risk drawing 2.']]),
   quiz('When may you play Wild Draw Four?',[['When you hold no card of the current color',true,'Otherwise the next player may challenge you.'],['Any time',false,'It has a condition: no card of the current color.']],['Wild Draw Four'])]}]};
 
+/* ---------- More lessons: playing a turn (4 to 6), then playing smart (7 to 9) ---------- */
+const order=(q,list,right,yes,no)=>pick(q,list,L=>L.join('|')===right.join('|')?[true,yes]:[false,no],'order');
+const steps=(q,right,yes)=>{
+ // Mixed the same way every time, and never just the answer forwards or backwards.
+ const n=right.length,order={3:[1,2,0],4:[2,0,3,1],5:[2,4,0,3,1],6:[3,0,4,1,5,2]}[n]||right.map((x,i)=>(i+2)%n);
+ return{t:'seq',q,cards:order.map(i=>right[i]),right,yes}};
+const L=(t,d,...s)=>({t,d,s});
+const MORE={
+vanguard:[
+ L('Set up a game','Deck, first vanguard and opening hand.',
+  say('Before the first turn','Each player has a main deck of exactly 50 cards. A grade 0 goes face down as your first vanguard, then you draw 5 and may return any of them for new ones.',['Barcgal']),
+  quiz('How many cards are in a main deck?',[['Exactly 50',true,'Not more and not fewer.'],['At least 40',false,'A main deck is exactly 50.'],['60',false,'That is the usual number in some other games.']]),
+  quiz('Which card can be your first vanguard?',[['Barcgal, grade 0',true,'The game starts at grade 0.'],['Blaster Blade, grade 2',false,'You ride up to grade 2 later.']],['Barcgal','Blaster Blade'])),
+ L('A whole turn','The phases in order.',
+  say('Six phases','Stand your rested cards, draw, ride, call units in the main phase, battle, then end.'),
+  steps('Put your turn in order.',['Stand','Draw','Ride','Main','Battle','End'],'That is every turn of the game.'),
+  quiz('How many times can you ride in one turn?',[['Once',true,'One ride a turn.'],['As often as you like',false,'You get one ride a turn.']]),
+  quiz('You go first. Can you attack on your first turn?',[['No',true,'The player who goes first cannot attack on their first turn.'],['Yes',false,'Going first means no attack that turn.']])),
+ L('Damage and winning','Damage checks and how you lose.',
+  say('Six damage','Each hit on your vanguard deals damage equal to the attacker’s Critical, usually 1. For each one you check the top card, then put it in your damage zone. Six damage loses.'),
+  quiz('A vanguard with Critical 2 hits you. How many damage checks?',[['Two',true,'One for each point of damage.'],['One',false,'Critical 2 means two.']]),
+  quiz('Which of these also loses you the game?',[['Having no cards left in your deck',true,'Running out of deck loses.'],['Having no cards in hand',false,'An empty hand is risky but not a loss.']])),
+ L('Triggers','What the icons do.',
+  say('Drive and damage checks','A trigger works when it is revealed in a drive check or a damage check. You choose one of your units to get extra power, then you get the trigger’s own effect.',['Flogal','Bringer of Good Luck, Epona','Yggdrasil Maiden, Elaine']),
+  quiz('Which trigger can remove one of your damage?',[['Heal',true,'Only if you have at least as much damage as your opponent.'],['Draw',false,'Draw gives you a card.'],['Critical',false,'Critical adds damage to your attack.']]),
+  quiz('What does a Critical trigger add?',[['1 Critical to a unit',true,'That hit deals one more damage.'],['A card to your hand',false,'That is the Draw trigger.']]),
+  tap('Flogal',/Trigger$/,'Tap the trigger icon.','The icon in the top corner says which trigger it is.')),
+ L('Ability types','When an ability can be used.',
+  say('AUTO, ACT and CONT','AUTO happens by itself when its moment comes. ACT is one you choose to use in your main phase. CONT is always on while its condition is true.',['Blaster Blade','King of Knights, Alfred']),
+  quiz('An ability you choose to use in your main phase is...',[['ACT',true,'You decide when.'],['AUTO',false,'AUTO happens by itself.'],['CONT',false,'CONT is always on.']]),
+  quiz('“When this unit is placed” is which type?',[['AUTO',true,'It happens when that moment arrives.'],['CONT',false,'CONT has no single moment.']]),
+  quiz('What does 1/Turn mean?',[['It can be used once each turn',true,'It is ready again next turn.'],['It lasts one turn',false,'It limits how often you can use it.']])),
+ L('Build a deck','Triggers, grades and limits.',
+  say('The shape of a deck','A deck holds 16 triggers, at most 4 copies of a card, and only a few perfect guards. Most cards share one clan.'),
+  quiz('How many triggers go in a deck?',[['16',true,'Exactly sixteen.'],['8',false,'Too few: a deck holds sixteen.'],['As many as you like',false,'The number is fixed.']]),
+  quiz('How many copies of one card may you run?',[['4',true,'Four at most.'],['1',false,'You may run up to four.'],['8',false,'Four is the limit.']]),
+  quiz('Why keep most cards in one clan?',[['Many abilities only work with their own clan',true,'A mixed deck often cannot use its abilities.'],['Other clans are banned',false,'You may mix, but abilities suffer.']]))],
+yugioh:[
+ L('Set up a duel','Life Points, deck and opening hand.',
+  say('Before turn one','Both players start with 8000 Life Points, shuffle and draw 5. The player going first does not draw and has no Battle Phase on that turn.'),
+  quiz('How many Life Points do you start with?',[['8000',true,'Both players start there.'],['4000',false,'The anime often used 4000. The card game uses 8000.'],['20',false,'That is Magic.']]),
+  quiz('You go first. Do you draw on turn one?',[['No',true,'And you cannot attack that turn.'],['Yes',false,'Only from the second turn of the duel.']])),
+ L('A whole turn','The phases in order.',
+  say('Six phases','Draw, Standby, Main Phase 1, Battle, Main Phase 2, then End.'),
+  steps('Put your turn in order.',['Draw','Standby','Main 1','Battle','Main 2','End'],'That is a full turn.'),
+  quiz('Can you Normal Summon twice in one turn?',[['No, only once',true,'Card effects may let you Special Summon more.'],['Yes',false,'You get one Normal Summon a turn.']])),
+ L('Spells and Traps','Fast cards and set cards.',
+  say('Two other card kinds','Spells are usually played on your own turn. Traps are Set face down first and can be used from the next turn, often on the other player’s turn.',['Monster Reborn','Mirror Force']),
+  quiz('You just Set Mirror Force. Can you use it right away?',[['No, not until a later turn',true,'A Trap must sit face down first.'],['Yes',false,'Traps wait at least until the next turn.']],['Mirror Force']),
+  quiz('Monster Reborn does what?',[['Special Summons a monster from a Graveyard',true,'From either player’s Graveyard.'],['Destroys all attackers',false,'That is Mirror Force.']],['Monster Reborn'])),
+ L('Chains','Who goes first when cards answer cards.',
+  say('Last in, first out','When cards respond to each other they form a chain. The last link resolves first, then back down to the first.',['Mirror Force']),
+  steps('You activate A, they answer with B, you answer with C. In what order do they resolve?',['C','B','A'],'The newest link always goes first.'),
+  quiz('Which answers faster?',[['A Counter Trap, Spell Speed 3',true,'Only another Speed 3 card can answer it.'],['A Normal Spell, Spell Speed 1',false,'Speed 1 cannot answer anything.']])),
+ L('Winning','The ways a duel ends.',
+  say('Three ways','Bring the other player to 0 Life Points, have them unable to draw when they must, or meet a card’s own win condition.'),
+  quiz('Your deck is empty and you must draw. What happens?',[['You lose',true,'Running out counts when you have to draw.'],['You shuffle your Graveyard back',false,'There is no reshuffle.']]),
+  quiz('Summoned Skull (2500) attacks directly. They have 2400 Life Points. What happens?',[['You win',true,'2500 is more than 2400.'],['They have 100 left',false,'2400 − 2500 goes below zero.']],['Summoned Skull'])),
+ L('Build a deck','Sizes and copies.',
+  say('Three piles','A Main Deck of 40 to 60 cards, an Extra Deck of up to 15 and a Side Deck of up to 15. At most 3 copies of a card.'),
+  quiz('Smallest Main Deck?',[['40',true,'Staying near 40 draws your best cards more often.'],['30',false,'The minimum is 40.'],['60',false,'That is the maximum.']]),
+  quiz('How many copies of one card?',[['3',true,'Some cards are limited to 1 or 2.'],['4',false,'Three is the most.']]))],
+magic:[
+ L('Set up a game','Deck, life and opening hand.',
+  say('Before turn one','Decks have at least 60 cards, with at most 4 copies of any card except basic lands. Each player starts at 20 life and draws 7.'),
+  quiz('Starting life?',[['20',true,'In a normal two-player game.'],['8000',false,'That is Yu-Gi-Oh!.']]),
+  quiz('You go first in a two-player game. Do you draw on turn one?',[['No',true,'The first player skips that draw.'],['Yes',false,'Only the second player draws on turn one.']])),
+ L('A whole turn','The parts of a turn in order.',
+  say('Five parts','Beginning (untap, upkeep, draw), first main phase, combat, second main phase, then the end.'),
+  steps('Put your turn in order.',['Untap','Upkeep','Draw','Main','Combat','End'],'That is the shape of every turn.'),
+  quiz('How many lands can you play in a turn?',[['One',true,'Some cards allow more.'],['Any number',false,'One land a turn.']],['Forest'])),
+ L('The stack','Answering spells.',
+  say('Last in, first out','Spells wait on the stack before they happen. Anyone may answer. The newest one resolves first.',['Lightning Bolt','Giant Growth']),
+  quiz('Lightning Bolt targets your Elves. You answer with Giant Growth. Do the Elves survive?',[['Yes, Growth resolves first',true,'A 4/4 survives 3 damage.'],['No, Bolt was cast first',false,'The newest spell resolves first.']],['Llanowar Elves','Lightning Bolt','Giant Growth']),
+  quiz('When can you cast an instant?',[['Almost any time, even on their turn',true,'That is what makes it an instant.'],['Only in your main phase',false,'That limit is for creatures and sorceries.']])),
+ L('Keywords','Words that change combat.',
+  say('Short words, big effects','Flying: only flying or reach can block it. Trample: extra damage goes to the player. Vigilance: attacking does not tap it. Haste: it can attack at once.',['Serra Angel']),
+  quiz('Serra Angel has vigilance. After attacking it is...',[['Still untapped',true,'So it can block on their turn.'],['Tapped',false,'Vigilance keeps it untapped.']],['Serra Angel']),
+  quiz('A creature without haste arrives this turn. Can it attack?',[['No',true,'It must wait until your next turn.'],['Yes',false,'Only haste allows that.']]),
+  quiz('A 5/5 with trample is blocked by a 1/1. How much reaches the player?',[['4',true,'One is enough to destroy the blocker.'],['0',false,'Trample carries the rest over.'],['5',false,'The blocker must take lethal damage first.']])),
+ L('The five colors','What each color likes to do.',
+  say('Five styles','White builds wide and protects. Blue draws and counters. Black destroys at a price. Red burns and rushes. Green has big creatures and more mana.',['Serra Angel','Lightning Bolt','Llanowar Elves']),
+  quiz('Which color is known for direct damage?',[['Red',true,'Lightning Bolt is the classic.'],['White',false,'White protects and gathers.']]),
+  quiz('Which color is known for extra mana and big creatures?',[['Green',true,'Llanowar Elves does the first part.'],['Blue',false,'Blue draws and counters.']])),
+ L('Build a deck','Lands, curve and copies.',
+  say('A simple start','In 60 cards, about 24 lands is a common start, with mostly cheap spells and a few big ones.'),
+  quiz('About how many lands in a 60-card deck?',[['24',true,'Adjust it to how expensive your spells are.'],['8',false,'You would often be stuck.'],['45',false,'You would run out of things to cast.']]),
+  quiz('Your hand is all expensive spells and one land. What should you usually do?',[['Take a mulligan',true,'A hand that cannot be cast loses slowly.'],['Keep it',false,'One land is rarely enough.']]))],
+buddyfight:[
+ L('Set up a game','Flag, buddy and opening cards.',
+  say('Before turn one','Set your flag and your buddy face down, shuffle, and draw six cards. The flag decides which cards your deck can use.'),
+  quiz('How many cards do you draw at the start?',[['6',true,'Then you set your gauge.'],['5',false,'It is six.'],['7',false,'That is Magic.']]),
+  quiz('What does your flag decide?',[['Which World’s cards you can play',true,'Your deck is built around it.'],['Who goes first',false,'The flag is about your cards.']])),
+ L('A whole turn','Four phases.',
+  say('Four phases','Start, Main, Attack, then Final.'),
+  steps('Put your turn in order.',['Start','Main','Attack','Final'],'That is every turn.'),
+  quiz('In the Start phase you may...',[['Charge and Draw',true,'Put a card into your gauge and draw a new one.'],['Attack',false,'Attacks come in the Attack phase.']])),
+ L('Gauge','Your fuel.',
+  say('Paying costs','Cards in your gauge sit face down. Call costs and other costs are paid from it.',['Adventure Continent, Gunvellz']),
+  tap('Adventure Continent, Gunvellz',/^Ability$/,'Tap where the call cost is written.','The cost is in the card’s text.'),
+  quiz('Gunvellz says Call Cost: pay 2 gauge. You have 1. Can you call it?',[['No',true,'The cost must be paid in full.'],['Yes, pay the rest later',false,'Costs are paid at once.']],['Adventure Continent, Gunvellz'])),
+ L('Buddy Call','Your partner arrives.',
+  say('Once a game','When you call your buddy by Buddy Call, you gain 1 life. It works only once a game, so choose the moment.'),
+  quiz('What do you gain from a Buddy Call?',[['1 life',true,'A small bonus that adds up.'],['2 cards',false,'The reward is 1 life.']]),
+  quiz('How often can you Buddy Call?',[['Once a game',true,'Make it count.'],['Once a turn',false,'It is once in the whole game.']])),
+ L('First turn and winning','What limits the first player.',
+  say('Life','Lose all your life, or run out of cards in your deck, and you lose. The player going first only gets one attack and cannot use a link attack.'),
+  quiz('You go first. Can two monsters link attack?',[['No',true,'Not on the first turn of the game.'],['Yes',false,'Link attacks start after that turn.']]),
+  quiz('Your deck runs out. What happens?',[['You lose',true,'Watch your deck when you Charge and Draw often.'],['Nothing',false,'An empty deck loses.']])),
+ L('Items and spells','Your other tools.',
+  say('Beyond monsters','You can equip one item at a time to your flag, and use spells for tricks and defense. Impacts are big finishers.'),
+  quiz('You equip a second item. What happens to the first?',[['It goes to the drop zone',true,'Only one item at a time.'],['You keep both',false,'One at a time.']]),
+  quiz('Which counts toward the size limit of 3?',[['Monsters',true,'Items and spells have no size.'],['Spells',false,'Spells are used and go to the drop zone.']]))],
+bakugan:[
+ L('Set up a game','What you bring.',
+  say('Your kit','Three Bakugan, three Gate Cards (gold, silver and copper) and three Ability Cards.'),
+  quiz('How many Bakugan do you bring?',[['3',true,'Three of each kind of thing.'],['1',false,'You bring three.'],['6',false,'Three, unless you play the big version.']]),
+  quiz('Which three Gate Cards?',[['One gold, one silver, one copper',true,'One of each metal.'],['Any three gold',false,'One of each.']])),
+ L('Roll and stand','Getting a Bakugan on the field.',
+  say('Rolling','Gate Cards go on the table and you roll a Bakugan onto one. A magnet inside opens it when it reaches the metal in the card.',['Drago’s Turf']),
+  quiz('What makes a Bakugan open?',[['Its magnet meeting the metal in a Gate Card',true,'That is called standing.'],['Pressing a button',false,'It opens by rolling onto a card.']]),
+  quiz('When does a battle start?',[['When opposing Bakugan stand on the same Gate Card',true,'Then you compare totals.'],['At the end of each turn',false,'Only when they meet.']])),
+ L('The six attributes','Why the color matters.',
+  say('Six kinds','Pyrus (fire), Aquos (water), Subterra (earth), Haos (light), Darkus (dark) and Ventus (wind). Gate and Ability Cards give different amounts to each.',['Drago’s Turf']),
+  quiz('Which attribute is wind?',[['Ventus',true,'Shun’s attribute.'],['Haos',false,'Haos is light.']]),
+  quiz('Which attribute is fire?',[['Pyrus',true,'Dan and Drago.'],['Aquos',false,'Aquos is water.']])),
+ L('Pick your Gate','Use the card that helps you.',
+  say('Gate Cards','A good Gate Card gives your attribute much more than theirs.',['Drago’s Turf','Lockdown']),
+  quiz('On Drago’s Turf, which attribute gets the most?',[['Pyrus, 200',true,'A strong card for a fire team.'],['Ventus, 20',false,'That is the smallest.']],['Drago’s Turf']),
+  quiz('Your Bakugan is Ventus and theirs is Pyrus. Is Drago’s Turf good for you?',[['No, it favors them',true,'Save it for a better matchup.'],['Yes',false,'They get 200 and you get 20.']])),
+ L('Winning the game','Three Gate Cards.',
+  say('Capture three','The winner of a battle captures the Gate Card. Capture three to win.'),
+  quiz('You stand two of your own Bakugan on one Gate Card. What is that?',[['A Double Stand',true,'One moves on, or you capture the card if there is nowhere to go.'],['A foul',false,'It is a rule of its own.']]),
+  quiz('You hold two Gate Cards and win a battle. What happens?',[['You win the game',true,'That is your third.'],['You need two more',false,'Three is enough.']]))],
+uno:[
+ L('Set up a game','The deal and the first card.',
+  say('The deal','Two to ten players get 7 cards each. Flip the top card to start the pile. The player to the dealer’s left goes first.'),
+  quiz('How many cards each?',[['7',true,'Then flip one to start.'],['5',false,'It is seven.'],['10',false,'It is seven.']]),
+  quiz('Who goes first?',[['The player to the dealer’s left',true,'Play goes on from there.'],['The youngest player',false,'The rules start left of the dealer.']])),
+ L('A whole turn','Play, or draw.',
+  say('Your turn','Play one matching card. If you cannot, draw one. If that card can be played you may play it, otherwise you pass.'),
+  quiz('You draw a card and it matches. May you play it now?',[['Yes',true,'Only the card you just drew.'],['No, wait a turn',false,'You may play it right away.']]),
+  quiz('The top card is Green 2. Can you play Blue 2?',[['Yes, the number matches',true,'Color changes to blue.'],['No, the color differs',false,'A matching number is enough.']],['Green 2','Blue 2'])),
+ L('Action cards','Skip, Reverse and Draw Two.',
+  say('Three tricks','Skip makes the next player miss a turn. Reverse flips direction. Draw Two makes them draw two and miss their turn.',['Red Skip','Red Reverse','Red Draw Two']),
+  quiz('Two players. You play Reverse. What happens?',[['You take another turn',true,'With two players it works like a Skip.'],['Nothing',false,'It acts like a Skip.']],['Red Reverse']),
+  quiz('You are hit by Draw Two. Can you play another Draw Two to pass it on?',[['No, not in the official rules',true,'Stacking is a house rule.'],['Yes',false,'Only if your table agrees on that house rule.']],['Red Draw Two'])),
+ L('Wild cards','Choosing the color.',
+  say('Two wilds','Wild lets you name the color. Wild Draw Four does the same and makes the next player draw four.',['Wild','Wild Draw Four']),
+  quiz('The next player thinks your Wild Draw Four broke the rule. What can they do?',[['Challenge it',true,'If you held the color, you draw four. If not, they draw six.'],['Nothing',false,'They may challenge.']],['Wild Draw Four']),
+  quiz('You hold many blue cards. Which color do you name?',[['Blue',true,'Name what you can follow.'],['Red',false,'Pick the color you hold most.']],['Wild'])),
+ L('Scoring','Points over many rounds.',
+  say('First to 500','The round winner scores everyone else’s cards: numbers at face value, action cards 20, wild cards 50.'),
+  quiz('An opponent is left with Red 7, Red Skip and Wild. How many points?',[['77',true,'7 + 20 + 50.'],['57',false,'Skip is 20 and Wild is 50.'],['27',false,'A Wild is worth 50.']],['Red 7','Red Skip','Wild'])),
+ L('Play smart','Simple habits that win.',
+  say('Three habits','Get rid of high-point cards early, keep a Wild for when you are stuck, and watch who is nearly out.'),
+  quiz('The next player has one card. What is a good play?',[['A Draw Two or a Skip',true,'Stop them from going out.'],['Your lowest number',false,'That lets them finish.']]),
+  quiz('Why not play your Wild first?',[['It saves you when nothing matches',true,'Keep a way out.'],['It is illegal early',false,'It is legal, just often wasteful.']]))]};
+for(const g in MORE)AC[g].push(...MORE[g]);
+const MODS=['Start here','Playing the game','Play smart'];
+
 const GAMENAMES=[['vanguard','Vanguard'],['yugioh','Yu-Gi-Oh!'],['magic','Magic'],['buddyfight','Buddyfight'],['bakugan','Bakugan'],['uno','Uno']];
 const KEY='gs-academy';
 const done=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}};
@@ -147,7 +308,10 @@ function start(g){
   GAMENAMES.forEach(([id,name])=>{const b=btn('ac-game',name,()=>{game_=id;home()});b.setAttribute('aria-pressed',String(id===game_));row.append(b)});
   const meter=el('div','ac-meter');const fill=el('span');fill.style.width=(n/L.length*100)+'%';meter.append(fill);
   body.append(row,el('p','ac-count',`${n} of ${L.length} lessons finished`),meter);
-  L.forEach((les,i)=>{const ok=d[game_+':'+i],b=btn('ac-lesson','',()=>lesson(i));
+  const todo=L.findIndex((x,i)=>!d[game_+':'+i]);
+  if(n&&todo>-1)body.append(btn('ac-next ac-resume',`Continue: ${L[todo].t}`,()=>lesson(todo)));
+  if(todo<0)body.append(el('p','ac-p',`You finished every ${GAMENAMES.find(x=>x[0]===game_)[1]} lesson. Play any of them again, or pick another game.`));
+  L.forEach((les,i)=>{if(i%3===0)body.append(el('h3','ac-mod',MODS[i/3]));const ok=d[game_+':'+i],b=btn('ac-lesson','',()=>lesson(i));
    const t=el('span','ac-lt');t.append(el('b',null,les.t),el('small',null,les.d));
    b.append(el('span','ac-num',String(i+1)),t,el('span','ac-go',ok?'✓ Again':'Start'));body.append(b)});
  }
@@ -160,7 +324,7 @@ function start(g){
    const head=el('div','ac-head');head.append(btn('ac-back','‹ Lessons',home),el('span','ac-count',`${les.t} · ${at+1} of ${les.s.length}`));
    const meter=el('div','ac-meter'),fill=el('span');fill.style.width=(at/les.s.length*100)+'%';meter.append(fill);
    const out=el('div','ac-result');out.setAttribute('aria-live','polite');
-   const next=btn('ac-next',at+1<les.s.length?'Next':'Finish lesson',()=>{if(at+1<les.s.length){at++;step()}else{finish(g+':'+i);home()}});
+   const next=btn('ac-next',at+1<les.s.length?'Next':'Finish lesson',()=>{if(at+1<les.s.length){at++;step()}else{finish(g+':'+i);ended()}});
    next.hidden=s.t!=='say';
    const tell=(ok,text,extra)=>{out.className='ac-result '+(ok?'yes':'no');out.replaceChildren(el('b',null,ok?'Correct':'Not yet'),el('p',null,text),...(extra?[extra]:[]));
     if(ok){next.hidden=false;next.scrollIntoView({behavior:'smooth',block:'nearest'})}};
@@ -175,6 +339,9 @@ function start(g){
     s.cards.forEach((n,k)=>{const t=btn('ac-tile','',()=>{const j=chosen.indexOf(k);j<0?chosen.push(k):chosen.splice(j,1);out.className='ac-result';out.replaceChildren();paint()});
      t.setAttribute('aria-label',n);t.append(picture(g,n),el('span','ac-name',n),el('span','ac-flag','Choose'));tiles.push(t);row.append(t)});
     body.append(row,btn('ac-check','Check',()=>{if(!chosen.length){tell(false,'Choose at least one card first.');return}tell(...s.check(chosen.map(k=>s.cards[k])))}))}
+   if(s.t==='seq'){const chosen=[],chips=[];const paint=()=>chips.forEach(c=>{const j=chosen.indexOf(c.dataset.v);c.setAttribute('aria-pressed',String(j>=0));c.textContent=(j<0?'':(j+1)+'. ')+c.dataset.v});
+    s.cards.forEach(v=>{const c=btn('ac-chip',v,()=>{const j=chosen.indexOf(v);j<0?chosen.push(v):chosen.splice(j,1);out.className='ac-result';out.replaceChildren();paint()});c.dataset.v=v;chips.push(c);row.append(c)});
+    body.append(row,btn('ac-check','Check',()=>{if(chosen.length<s.right.length){tell(false,'Tap every step, first to last.');return}chosen.join('|')===s.right.join('|')?tell(true,s.yes):tell(false,'Not that order. Tap a step again to take it back.')}))}
    if(s.t==='tap'){
     const c=g==='uno'?unoInfo(s.card):lookup(C,s.card),P=c?partsOf(g,c):[],stage=el('div','ac-stage'),pic=picture(g,nameIn(C,s.card));
     stage.append(pic);
@@ -189,6 +356,13 @@ function start(g){
     if(!P.some(p=>s.part.test(p.title)))next.hidden=false;
    }
    body.append(out,next);
+  };
+  const ended=()=>{
+   body.replaceChildren();root.scrollTop=0;const L=AC[g],d=done();
+   const todo=[...L.keys()].filter(k=>k>i&&!d[g+':'+k]).concat([...L.keys()].filter(k=>k<i&&!d[g+':'+k]))[0];
+   body.append(el('h2','ac-title','Lesson finished'),el('p','ac-sub',les.t));
+   if(todo!==undefined)body.append(btn('ac-next',`Next: ${L[todo].t}`,()=>lesson(todo)));
+   body.append(btn('ac-check','All lessons',home));
   };
   step();
  }
