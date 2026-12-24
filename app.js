@@ -504,7 +504,7 @@ PGROUP.yugioh.r.push('varis','mizar');
 for(const k in VILLAINS)for(const v of VILLAINS[k])if(v.grp==='M')PGROUP[k].h.push(v.id);else if(v.grp==='R')PGROUP[k].r.push(v.id);
 /* Villains who end up on the good side. All versions shows where they finish; a single season still shows them as villains. */
 const REDEEMED={
- vanguard:'tetsu asaka kyou leon ibuki kanzaki gaillard raul philip rati shouma sousuke saori arte ruga gaily kazumi verno noa',
+ vanguard:'tetsu asaka kyou leon ibuki kanzaki gaillard philip rati shouma sousuke saori arte ruga gaily kazumi verno noa',
  yugioh:'pegasus marik noah dartz rafael valon alister kagemaru sartorius yubel marcel fujiwara goodwin roman misty devack aporia z-one vetrix faker vector mizar alito girag dumon leo-akaba varis spectre',
  bakugan:'masquerade spectra helios gus airzel philomena',
  buddyfight:'kyoya shido sofia keisetsu'};
