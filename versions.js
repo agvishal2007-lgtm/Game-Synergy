@@ -92,7 +92,7 @@ const VERS={
 /* Vanguard: a version here covers several anime series. eras: the PGEN rows and season tabs in each one.
    Decks from the show are dated by their newest card (release dates are in adecks/vanguard.json); '.' = the deck's own label says it.
    The 2018 cast, the Order rules and the card sets were read on the fan-run Cardfight!! Vanguard Wiki on Dec 22, 2026. */
-{const O='Original',G='G',R='2018 reboot',D='overDress',K='will+Dress',Z='DivineZ',W={O,G,R,D,K,Z},now=[D,K,Z];
+{const O='Season 1',G='G',R='2018 reboot',D='overDress',K='will+Dress',Z='DivineZ',W={O,G,R,D,K,Z},now=[D,K,Z];
  /* The original series is one version per season too. OA is all of them. */
  const O2='Asia Circuit',O3='Link Joker',O4='Legion Mate',OA=[O,O2,O3,O4];
  const os={'Season 1':O,'Season 2':O2,'Asia Circuit':O2,'Season 3':O3,'Link Joker':O3,'Season 4':O4,'Legion Mate':O4};
@@ -115,8 +115,8 @@ const VERS={
  put([D,K],'One-battle refund',"Hexaorb's guaranteed trigger",'Baromagnes refund','Orfist token refund','Free Soul Charge',"Zorga's double order","Loronerol's repeat Songs","Eugene's retire combo");
  put(GA,"Chronojet's guard lock");put([Z],'Swithelm calls a friend','Sarevsael brings back Resurgent Dragon');put([...OA,...GA],'Best refund card for each clan');
  VERS.vanguard={ask:'Which Vanguard are you into?',hideEmpty:1,mixed:['Lore','Formats','Card types','Top Deck'],
-  list:[[O,'2011'],[O2,'2012'],[O3,'2013'],[O4,'2014'],[G,'2014 to 2015'],[G2,'2015 to 2016'],[G3,'2016'],[GN,'2016 to 2017'],[GZ,'2017 to 2018'],[R,'V series, 2018 to 2020'],[D,'2021 to 2022'],[K,'2022 to 2024'],[Z,'2024 onward']],
-  eras:{[O]:['Season 1'],[O2]:['Season 2','Asia Circuit'],[O3]:['Season 3','Link Joker','Neon Messiah'],[O4]:['Season 4','Legion Mate'],[G]:['Vanguard G','G Season 1','G era','Before G'],[G2]:['G: GIRS Crisis','GIRS Crisis','G Season 2'],[G3]:['G: Stride Gate','Stride Gate','G Season 3'],[GN]:['G: NEXT','NEXT','G Season 4'],[GZ]:['G: Z','Z','GZ','G Season 5','G Season 9'],[R]:[R],[D]:['overDress'],[K]:['will+Dress'],[Z]:[Z]},
+  list:[[O,'2011','Original'],[O2,'2012','Original'],[O3,'2013','Original'],[O4,'2014','Original'],[G,'2014 to 2015','G series'],[G2,'2015 to 2016','G series'],[G3,'2016','G series'],[GN,'2016 to 2017','G series'],[GZ,'2017 to 2018','G series'],[R,'2018 to 2020','V series'],[D,'2021 to 2022','Dress series'],[K,'2022 to 2024','Dress series'],[Z,'2024','Divinez series'],['DivineZ Season 2','2024','Divinez series'],['DivineZ Deluxe','2025','Divinez series'],['DivineZ Deluxe Finals','2025','Divinez series'],['DivineZ Parallactic Clash','2026','Divinez series']],
+  eras:{[O]:['Season 1'],[O2]:['Season 2','Asia Circuit'],[O3]:['Season 3','Link Joker','Neon Messiah'],[O4]:['Season 4','Legion Mate'],[G]:['Vanguard G','G Season 1','G era','Before G'],[G2]:['G: GIRS Crisis','GIRS Crisis','G Season 2'],[G3]:['G: Stride Gate','Stride Gate','G Season 3'],[GN]:['G: NEXT','NEXT','G Season 4'],[GZ]:['G: Z','Z','GZ','G Season 5','G Season 9'],[R]:[R],[D]:['overDress'],[K]:['will+Dress'],[Z]:[Z],'DivineZ Season 2':['DivineZ Season 2'],'DivineZ Deluxe':['DivineZ Deluxe'],'DivineZ Deluxe Finals':['DivineZ Deluxe Finals'],'DivineZ Parallactic Clash':['DivineZ Parallactic Clash']},
   later:{aichi:GN,kenji:O},label:h=>/^Movie/.test(h)?O3:os[h]||gs[h]||'',cards,decks,adecks}}
 
 /* Yu-Gi-Oh!: every character has a home series, the first PGEN row they are in, and their season tabs are arcs of it (home: 1).
