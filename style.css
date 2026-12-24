@@ -1359,3 +1359,6 @@ html body .help .help-walk .pick.many{margin:8px 0 0!important}
 html body button.slant,html body button.slant:hover,html body .pick-now,html body .nav-pick.nav-pick,html body .pick.many .pick-list>button,html body .vbar .vlist .stab.stab,html body .vbar .pick-list .stab,html body .funk .funk-now,html body .funk .funk-list button,html body .btn:hover,html body .btn:focus-visible{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 84%,var(--pa,#c4b5fd) 84% 89%,var(--pd,#2a0f4d) 89%);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 html body #nav a[href][aria-current]{background:linear-gradient(112deg,var(--gc) 0 84%,var(--ga) 84% 89%,var(--gd) 89%);text-shadow:0 1px 3px rgba(0,0,0,.65)}
 html body .dd>summary,html body .dd[open]>summary{background:linear-gradient(112deg,var(--team,#e0245e) 0 84%,rgba(255,255,255,.75) 84% 89%,color-mix(in srgb,var(--team,#e0245e) 55%,#000) 89%);text-shadow:0 1px 3px rgba(0,0,0,.65)}
+
+/* Section tabs: keep the corner stripe under the words. */
+html body .gtabs button[aria-pressed=false]{background:linear-gradient(160deg,transparent 0 88%,var(--g) 88% 95%,color-mix(in srgb,var(--g) 55%,#fff) 95% 97%,transparent 97%),var(--panel)}
