@@ -1362,3 +1362,10 @@ html body .dd>summary,html body .dd[open]>summary{background:linear-gradient(112
 
 /* Section tabs: keep the corner stripe under the words. */
 html body .gtabs button[aria-pressed=false]{background:linear-gradient(160deg,transparent 0 88%,var(--g) 88% 95%,color-mix(in srgb,var(--g) 55%,#fff) 95% 97%,transparent 97%),var(--panel)}
+
+/* Drop-down arrows sit beside their words, never on the slash. */
+html body .funk .funk-now::after{content:none}
+html body .funk .funk-now b::after{content:' \25BE';font-style:normal}
+html body .funk.open .funk-now b::after{content:' \25B4'}
+html body .dd>summary::after{margin-right:18%}
+html body .funk .funk-list .funk-n{margin-right:14%}
