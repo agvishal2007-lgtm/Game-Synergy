@@ -435,7 +435,8 @@ const sver=(n,id)=>{const V=VERS[game]||{};if(V.home&&id)return (PGEN[game].list
 const pgens=p=>[...new Set(PGEN[game].list.filter(x=>x.g.some(g=>g[1].includes(p.id))).map(x=>sver(x.n)))];
 /* A character's buddies in the picked version. One with no season on record is always kept. */
 const vbuds=p=>{const B=game==='buddyfight'&&BUDS[p.name];if(!ver||!B||!Object.keys(B).length)return p.partner;return p.partner.filter(n=>(B[ver]||[]).includes(n))};
-const inVer=p=>{const rb=ver&&VERS[game].series;if(rb&&rb.includes(ver)&&(p.seasons||[]).some(s=>rb.includes(s.n)))return p.seasons.some(s=>s.n===ver)||((ADK[game]||{})[p.id]||[]).some((_,i)=>isV(adver(p.id,i),ver))||(typeof ABK!=='undefined'&&(ABK[p.id]||[]).some(([n])=>sver(n)===ver));if(!ver||pgens(p).includes(ver))return true;if((p.seasons||[]).some(s=>((VERS[game].span||{})[s.n]||(VERS[game].span?[sver(s.n)]:[])).includes(ver)))return true;if(VERS[game].eras)return ((ADK[game]||{})[p.id]||[]).some((_,i)=>isV(adver(p.id,i),ver));const o=game==='buddyfight'&&PEOPLE[game].list.filter(q=>q.partner.some(n=>budPage(n)===p));return !!o&&o.some(q=>pgens(q).includes(ver)&&vbuds(q).some(n=>budPage(n)===p))};
+const NOTIN={'vanguard:ibuki':['Original','Asia Circuit','Legion Mate']};
+const inVer=p=>{if(ver&&(NOTIN[game+':'+p.id]||[]).includes(ver))return false;const rb=ver&&VERS[game].series;if(rb&&rb.includes(ver)&&(p.seasons||[]).some(s=>rb.includes(s.n)))return p.seasons.some(s=>s.n===ver)||((ADK[game]||{})[p.id]||[]).some((_,i)=>isV(adver(p.id,i),ver))||(typeof ABK!=='undefined'&&(ABK[p.id]||[]).some(([n])=>sver(n)===ver));if(!ver||pgens(p).includes(ver))return true;if((p.seasons||[]).some(s=>((VERS[game].span||{})[s.n]||(VERS[game].span?[sver(s.n)]:[])).includes(ver)))return true;if(VERS[game].eras)return ((ADK[game]||{})[p.id]||[]).some((_,i)=>isV(adver(p.id,i),ver));const o=game==='buddyfight'&&PEOPLE[game].list.filter(q=>q.partner.some(n=>budPage(n)===p));return !!o&&o.some(q=>pgens(q).includes(ver)&&vbuds(q).some(n=>budPage(n)===p))};
 /* The version a deck from the show belongs to: its own label, then versions.js, then the only version its owner is in. */
 const isV=(d,v)=>Array.isArray(d)?d.includes(v):d===v;
 function adver(id,i){if(VERS[game].eras){const d=VERS[game].adecks[id+':'+i];if(d==='G*'){const a=pgens({id}).filter(n=>VG.includes(n));return a.length?a:VG}if(d==='O*'){const a=pgens({id}).filter(n=>VO.includes(n));return a.length?a:VO}return d||VERS[game].label(ADK[game][id][i][0].split(' \u00b7 ')[0],id)}const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
@@ -504,10 +505,10 @@ PGROUP.yugioh.r.push('varis','mizar');
 for(const k in VILLAINS)for(const v of VILLAINS[k])if(v.grp==='M')PGROUP[k].h.push(v.id);else if(v.grp==='R')PGROUP[k].r.push(v.id);
 /* Villains who end up on the good side. All versions shows where they finish; a single season still shows them as villains. */
 const REDEEMED={
- vanguard:'tetsu asaka kyou leon ibuki kanzaki gaillard philip rati shouma sousuke saori arte ruga gaily kazumi verno noa',
+ vanguard:'tetsu asaka kyou leon ibuki kanzaki gaillard philip rati shouma saori ruga kazumi verno',
  yugioh:'pegasus marik noah dartz rafael valon alister kagemaru sartorius yubel marcel fujiwara goodwin roman misty devack aporia z-one vetrix faker vector mizar alito girag dumon leo-akaba varis spectre',
- bakugan:'masquerade spectra helios gus airzel philomena',
- buddyfight:'kyoya shido sofia keisetsu'};
+ bakugan:'masquerade spectra helios gus philomena',
+ buddyfight:'kyoya keisetsu'};
 const isVil=p=>{const m=ver?eraVil(p):{};if(ver&&ver in m)return m[ver];if(!ver&&(REDEEMED[game]||'').split(' ').includes(p.id))return false;return p.role==='Villain'||MVIL.includes(p.name)};
 const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||PGROUP[k].h.includes(p.id)?'Main characters':PGROUP[k].r.includes(p.id)?'Rivals':isFamily(k,p)?'Family':'Friends';
 // Family of a main character gets its own group. A label must start with the family word, so "Little brother of his best friend" does not count.
@@ -518,15 +519,15 @@ const PORDER=['Main characters','Planeswalkers','Teammates','Mentors','Family','
 // Who appears in each generation: m main, f friend, r rival, v villain, b returning (back, but no longer in their old part).
 const PGEN={
  vanguard:{label:'Generation',list:[
-  ['Season 1','2011','m:aichi,kai,misaki,kamui f:morikawa,izaki,mark,eiji,reiji,nagisa,mai,rekka,suiko,mc-miya r:gouki,kenji,yuri,gai v:ren,tetsu,asaka,kyou n:shin h:emi a:miwa,kourin'],
-  ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:morikawa,takuto,kenji,yuri,gai,mc-miya r:ren,tetsu,asaka,christopher,lee,ali,jillian,sharlene v:leon b:kyou,nagisa,mai h:emi a:miwa,shin,kourin,rekka,suiko'],
-  ['Link Joker','2013','m:aichi,misaki,kamui,naoki,shingo,kourin f:takuto,rekka,suiko,mai,miwa,morikawa,izaki,shin,mark,kenji,yuri,gai v:takuto-reversed,kai b:tetsu,asaka,kyou,nagisa,gouki,jillian,sharlene,christopher,lee h:emi a:ren,leon'],
-  ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki,miwa f:shingo,morikawa,shin,kenji v:kourin,gaillard,raul,philip,rati b:tetsu,asaka,kyou h:emi a:ren,leon,takuto'],
-  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi,tsuneto,kei,karl,saya r:rin,kariya v:kanzaki,ryuzu,shouma b:aichi,misaki,morikawa,ren,kenji o:taiyou n:kamui,ibuki,shin h:mamoru,mikuru a:jaime','Vanguard G'],
-  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion,jaime,luna f:kumi,taiyou,tsuneto,kei,karl v:ryuzu,shouma,am b:gouki,misaki,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,gaillard,rati n:kamui,ibuki,shin h:mamoru a:leon,jillian,sharlene,ren,aichi,kai','Vanguard G'],
+  ['Season 1','2011','m:aichi,kai,misaki,kamui f:morikawa,izaki,mark,eiji,reiji,nagisa,mai,mc-miya r:gouki,kenji,yuri,gai v:ren,tetsu,asaka,kyou n:shin h:emi a:miwa,kourin,rekka,suiko'],
+  ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:morikawa,takuto,kenji,yuri,gai,mc-miya,reiji r:ren,tetsu,asaka,christopher,lee,ali,jillian,sharlene v:leon b:kyou,nagisa,mai h:emi a:miwa,shin,kourin,rekka,suiko'],
+  ['Link Joker','2013','m:aichi,misaki,kamui,naoki,shingo f:takuto,mai,miwa,morikawa,izaki,shin,mark,kenji,yuri,gai,eiji v:takuto-reversed,kai,kourin,rekka,suiko b:tetsu,asaka,kyou,nagisa,gouki,jillian,sharlene,christopher,lee h:emi a:ren,leon'],
+  ['Legion Mate','2014','m:kai,aichi,misaki,kamui,naoki,miwa f:shingo,morikawa,shin,kenji,mark v:kourin,gaillard,raul,philip,rati b:tetsu,asaka,kyou,christopher h:emi a:ren,leon,takuto'],
+  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi,tsuneto,kei,karl,saya r:rin,kariya v:kanzaki,ryuzu,shouma b:aichi,misaki,morikawa,ren,kenji,nagisa o:taiyou n:kamui,ibuki,shin h:mamoru,mikuru a:jaime','Vanguard G'],
+  ['G: GIRS Crisis','2015','m:chrono,tokoha,shion,jaime,luna f:kumi,taiyou,tsuneto,kei,karl v:ryuzu,shouma,am b:gouki,misaki,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,gaillard,rati,nagisa,izaki n:kamui,ibuki,shin h:mamoru a:leon,jillian,sharlene,ren,aichi,kai','Vanguard G'],
   ['G: Stride Gate','2016','m:chrono,tokoha,shion,taiyou,am,luna,kamui,ibuki f:kumi,tsuneto,kei,karl,jaime,saya,shin v:ryuzu,shouma,hiroki,satoru,sousuke,handa b:naoki,miwa,tetsu,asaka h:mamoru,mikuru,rive a:aichi,kai,misaki,ren','Vanguard G'],
   ['G: NEXT','2016','m:chrono,kazuma,taiyou,tokoha,shion f:saya,jaime,tsuneto,kei,karl,nome r:kariya v:kazumi,verno,noa,saori b:kanzaki,aichi,kai,misaki,naoki,shingo,emi,miwa,morikawa t:henri,rin,satoru,kumi n:kamui,shin a:ibuki,am,luna','Vanguard G'],
-  ['G: Z','2017','m:chrono,kazuma,taiyou,tokoha,shion,aichi,ibuki f:hiroki,kazumi,kumi,am,luna v:noa,sousuke,saori,arte,ruga,gaily b:kanzaki,ryuzu,shouma a:kai,kamui,ren,satoru','Vanguard G'],
+  ['G: Z','2017','m:chrono,kazuma,taiyou,tokoha,shion,aichi,ibuki f:hiroki,kazumi,kumi,am,luna,nome v:noa,sousuke,saori,arte,ruga,gaily b:kanzaki,ryuzu,shouma a:kai,kamui,ren,satoru','Vanguard G'],
   ['2018 reboot','2018','m:aichi,kai,misaki,kamui,kourin,shingo,naoki f:izaki,morikawa,leon,nagisa,gouki,kenji,rekka,suiko,mamoru,nome,tsuneto,kei,karl v:ibuki,kyou,ren,asaka,tetsu,takuto h:emi n:shin a:miwa'],
   ['overDress','2021','m:yuyu,megumi,danji,tomari,zakusa r:tohya,mirei,masanori a:haruka'],
   ['will+Dress','2022','m:yuyu,megumi,tomari,zakusa f:urara r:raika,michiru,taizo,tohya,mirei,masanori a:danji'],
