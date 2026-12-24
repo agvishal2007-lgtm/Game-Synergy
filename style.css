@@ -1369,3 +1369,9 @@ html body .funk .funk-now b::after{content:' \25BE';font-style:normal}
 html body .funk.open .funk-now b::after{content:' \25B4'}
 html body .dd>summary::after{margin-right:18%}
 html body .funk .funk-list .funk-n{margin-right:14%}
+
+/* Years and counts at the end of a list row stay left of the slash. */
+html body .vbar.vdrop.one .pick-list .stab small,html body .pick.many:not(.vbar .pick) .pick-list>button>small:last-child{margin-right:16%}
+html body .pick-now.pick-now,html body .pick.many .psec-b.pick-list>button.stab{padding-right:17%}
+html body .pick-now.pick-now{padding-left:17%}
+@media(max-width:759px){html body .vbar.vdrop .pick.many .pick-list .stab.stab{padding-right:18%}html body .vbar.vdrop.one .pick.many .pick-list .stab.stab{padding-right:16px}}

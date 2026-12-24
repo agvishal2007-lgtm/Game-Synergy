@@ -500,8 +500,15 @@ let pq='',pf='';
 const MVIL=['Nicol Bolas, Planeswalker','Tezzeret the Seeker','Ob Nixilis Reignited'];
 // Which group each character sits in. Anyone not listed is a friend; villains are tagged in the data.
 const PGROUP={vanguard:{h:['aichi','kai','misaki','kamui','naoki','shingo','chrono','tokoha','shion'],r:[]},yugioh:{h:['yugi','joey','jaden','yusei','jack','crow','akiza','yuma','astral','yuya','zuzu','yusaku','ai'],r:['kaiba','chazz','zane','aster','shark','kite','declan','gore']},bakugan:{h:['dan','marucho','shun','runo','julie','alice'],r:[]},buddyfight:{h:['gao','drum','tasuku','gaito','yuga','subaru','masato'],r:['noboru','kanata']}};
+PGROUP.yugioh.r.push('varis','mizar');
 for(const k in VILLAINS)for(const v of VILLAINS[k])if(v.grp==='M')PGROUP[k].h.push(v.id);else if(v.grp==='R')PGROUP[k].r.push(v.id);
-const isVil=p=>{const m=ver?eraVil(p):{};return ver&&ver in m?m[ver]:p.role==='Villain'||MVIL.includes(p.name)};
+/* Villains who end up on the good side. All versions shows where they finish; a single season still shows them as villains. */
+const REDEEMED={
+ vanguard:'tetsu asaka kyou leon ibuki kanzaki gaillard raul philip rati shouma sousuke saori arte ruga gaily kazumi verno noa',
+ yugioh:'pegasus marik noah dartz rafael valon alister kagemaru sartorius yubel marcel fujiwara goodwin roman misty devack aporia z-one vetrix faker vector mizar alito girag dumon leo-akaba varis spectre',
+ bakugan:'masquerade spectra helios gus airzel philomena',
+ buddyfight:'kyoya shido sofia keisetsu'};
+const isVil=p=>{const m=ver?eraVil(p):{};if(ver&&ver in m)return m[ver];if(!ver&&(REDEEMED[game]||'').split(' ').includes(p.id))return false;return p.role==='Villain'||MVIL.includes(p.name)};
 const pgroup=(k,p)=>isVil(p)?'Villains':k==='magic'?'Planeswalkers':!PGROUP[k]||PGROUP[k].h.includes(p.id)?'Main characters':PGROUP[k].r.includes(p.id)?'Rivals':isFamily(k,p)?'Family':'Friends';
 // Family of a main character gets its own group. A label must start with the family word, so "Little brother of his best friend" does not count.
 const KIN=/^((big|little|older|younger|late older|twin|adopted( little)?|adoptive|foster) |step-)?(wife|husband|son|daughter|sister|brother|mother|father|grandfather|grandmother|grandson|granddaughter|aunt|uncle|cousin)\b(?! of\b)/i;
