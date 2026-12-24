@@ -51,6 +51,16 @@ function explainStat(g,s,L){
   if(m=s.match(/^(\w+) \+(\d+)/))return[m[1],'+'+m[2],'G-Power for '+m[1]+' Bakugan here.'];
   return['Card type',s,{Gold:'Extra bonuses for certain Bakugan.',Silver:'A basic gate.',Copper:'Has an unusual rule.',Green:'Strong, often tied to one attribute.',Blue:'A simple power boost.',Red:'For one special situation.'}[s.split(' ')[0]]||'']}
  if(g==='uno')return[/points?$/.test(s)?'Points':/card$/.test(s)?'Card type':'Color',s,/points?$/.test(s)?'What it scores for the winner.':''];
+ if(g==='onepiece'){
+  if(m=s.match(/^Cost (.+)/))return['Cost',m[1],'DON!! you rest to play it.'];
+  if(m=s.match(/^Life (.+)/))return['Life',m[1],'Face-down cards you start with.'];
+  if(m=s.match(/^Power (.+)/))return['Power',m[1],'The bigger number wins a battle. A tie goes to the attacker.'];
+  if(m=s.match(/^Counter (.+)/))return['Counter',m[1],'Added when you trash it from your hand while defending.'];
+  if(/^(Leader|Character|Event|Stage)$/.test(s))return['Card type',s,''];
+  if(/^(Slash|Strike|Ranged|Special|Wisdom)$/.test(s))return['Attribute',s,'How it fights.'];
+  if(s==='Red')return['Color',s,'Must match your Leader.'];
+  if(/^ST/.test(s))return['Card number',s,''];
+  return['Type',s,'Other cards may look for it.']}
  return['',s,'']}
 function statRows(g,L){
  const d=el('dl','cv-rows');const bonus=[];
@@ -65,6 +75,7 @@ const WORDS={
  buddyfight:[[/gauge/i,'Gauge','Your energy pile. You pay costs from it.'],[/\[Counter\]/,'Counter','Can be used on the other player\'s turn.'],[/\[Cast Cost\]/,'Cast Cost','What you pay to use the spell or impact.'],[/\[Call Cost\]/,'Call Cost','What you pay to put the monster out.'],[/\[Equip Cost\]/,'Equip Cost','What you pay to hold the item.'],[/Soulguard/,'Soulguard','Drop a card from its soul and it survives.'],[/Penetrate/,'Penetrate','Destroying the center monster also hurts the player.'],[/Double Attack/,'Double Attack','It can attack twice.'],[/Triple Attack/,'Triple Attack','It can attack three times.'],[/Counterattack/,'Counterattack','Hits back if it survives an attack.'],[/\[Move\]/,'Move','Can change spots during the attack phase.'],[/nullif/i,'Nullify','Cancel it.'],[/drop zone/i,'Drop zone','Your used and destroyed cards.'],[/link attack/i,'Link attack','Several cards attack together.']],
  bakugan:[[/G-Power/,'G-Power','A Bakugan\'s strength. The higher one wins.'],[/Power Level/,'Power Level','How many battles have been won: it goes up during the game.'],[/used pile/,'Used pile','Cards and Bakugan already spent.']]};
 WORDS.uno=[];
+WORDS.onepiece=[[/\[Blocker\]/,'Blocker','Rest it to take an attack aimed at another of your cards.'],[/\[Rush\]/,'Rush','Can attack on the turn it is played.'],[/\[Trigger\]/,'Trigger','Used when the card comes out of your Life.'],[/\[Counter\]/,'Counter','Power you add while defending.'],[/\[On Play\]/,'On Play','Happens when the card is played.'],[/\[When Attacking\]/,'When Attacking','Happens when the card attacks.'],[/\[Activate: Main\]/,'Activate: Main','You choose to use it in your Main Phase.'],[/\[Once Per Turn\]/,'Once Per Turn','One time each turn.'],[/\[DON!! x\d\]/,'DON!! x1','Works while the card has at least that many DON!! on it.'],[/K\.O\./,'K.O.','The Character is defeated and goes to the trash.']];
 // Everyday words every player learns first. A card's Key terms leave these out; the full meanings stay in Game Coach.
 const BASICW={vanguard:['AUTO','ACT','CONT','VC','RC','GC','1/Turn','Soul','Retire','Stand','Rest','Boost','Drive check','Damage check','Damage zone','Drop zone','Guard','Shield'],yugioh:['GY','Tribute','Normal Summon','Set','Extra Deck','Target','Once per turn'],magic:['Tap','Graveyard','Mana','Land'],buddyfight:['Gauge','Drop zone','Cast Cost','Call Cost','Equip Cost','Impact'],bakugan:['G-Power','Power Level','Used pile']};
 const specialWord=(g,k)=>!(BASICW[g]||[]).includes(k);

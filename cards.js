@@ -124,7 +124,20 @@ function partsOf(g,c){
   if(pt)add([75,89,21,7],'Power and toughness '+pt,'The first number is the damage it deals, the second is the damage it can take.');
   if(text)add([7,63,86,24],'Rules text',text);
  }
- else if(g==='bakugan'){
+ else if(g==='onepiece'){
+  const cost=find(/^Cost /),life=find(/^Life /),pw=find(/^Power /),ctr=find(/^Counter /),at=T.find(x=>/^(Slash|Strike|Ranged|Special|Wisdom)$/.test(x)),kind=T[0]||'';
+  if(cost)add([3,2.5,11,8],cost,`Rest ${num(cost)} of your active DON!! to play this card.`,true);
+  if(pw)add([66,2,21,6.5],pw,'This card attacks and defends with it. An attack wins if its power is equal or higher.');
+  if(at)add([87,1.5,11,8],at+' attribute','How the card fights. Some effects look for it.',true);
+  if(ctr)add([2,35,6,24],ctr,`Trash this card from your hand while defending to add ${num(ctr)} power for that battle.`);
+  if(P.length&&ctr)P[P.length-1].turn=90;
+  if(life)add([84,84,11,10],life,`You start with ${num(life)} Life cards.`,true);
+  add([25,83.5,50,3.5],kind+' card',{Leader:'Your Leader. It starts face up and stays on the table.',Character:'It goes to your Character area and can attack and block.',Event:'You use it once, then it goes to the trash.',Stage:'It stays beside your Leader. Only 1 at a time.'}[kind]||'');
+  add([12,87.3,75,5],'Name','The card\'s name. Your deck may hold up to 4 cards with the same card number.');
+  add([20,92.5,60,4],'Type: '+(T[T.length-2]||''),'The group the card belongs to. Other cards often ask for it.');
+  add([3,90,10,8],'Color','Red. Your deck may only use your Leader\'s colors.',true);
+  if(text)add([5,61,90,21],'Card text',text);
+ }else if(g==='bakugan'){
   // Bakugan cards come in several layouts, so one box covers the whole column of G-Power numbers.
   const G=['Pyrus','Aquos','Subterra','Haos','Darkus','Ventus'].map(a=>find(new RegExp('^'+a+' '))).filter(Boolean);
   if(G.length)add([2,3,19,69],'G-Power by attribute','Find your Bakugan\'s attribute. It gets that many extra G-Power.\n'+G.join('\n'));

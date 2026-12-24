@@ -42,6 +42,6 @@
  all()})();
 
 /* Drop-downs, buttons and search stripes take the colours of each game's own card back: main, accent, dark. */
-(()=>{const C={vanguard:['#1668c4','#5cc8ff','#050d1a'],magic:['#80522a','#c99a5b','#22150a'],yugioh:['#a94f12','#f0a23c','#160903'],uno:['#cf1b25','#ffd400','#111111'],bakugan:['#d2430d','#ffc233','#3a0d02'],buddyfight:['#c10f2c','#ffffff','#121212']};
+(()=>{const C={vanguard:['#1668c4','#5cc8ff','#050d1a'],magic:['#80522a','#c99a5b','#22150a'],yugioh:['#a94f12','#f0a23c','#160903'],uno:['#cf1b25','#ffd400','#111111'],bakugan:['#d2430d','#ffc233','#3a0d02'],buddyfight:['#c10f2c','#ffffff','#121212'],onepiece:['#26307a','#d9b45a','#0b1030'],onepiece:['#263573','#d6b25e','#0e1233']};
  const paint=()=>{const g=(location.hash.match(/^#\/([a-z]+)/)||[])[1],c=C[g]||(typeof game!=='undefined'&&C[game])||['#7c3aed','#c4b5fd','#2a0f4d'],r=document.documentElement.style;['--pg','--pa','--pd'].forEach((k,i)=>r.setProperty(k,c[i]))};
  addEventListener('hashchange',paint);paint()})();

@@ -33,7 +33,7 @@
  const page=()=>main().firstElementChild;
  // The whole site: the home page, the top bar, then every page of Settings.
  const HOME=[
-  {t:'Pick a game',b:'Six games, each with its own rules, characters, decks and tips. Tap one to open it.',go:at('#/'),el:()=>document.querySelector('main a[href="#/vanguard"]')?.parentElement},
+  {t:'Pick a game',b:'Seven games, each with its own rules and tips. Tap one to open it.',go:at('#/'),el:()=>document.querySelector('main a[href="#/vanguard"]')?.parentElement},
   SEARCH,
   {t:'Light or dark',b:'One tap switches the whole site between light and dark.',el:()=>document.querySelector('.tb-btn[aria-label^="Switch to"]')},
   {t:'Your account',b:'You never need an account to learn. Signing in saves your settings and favorites and carries them to your other devices.',el:()=>document.querySelector('[aria-label^="Account"],.syncpill')},

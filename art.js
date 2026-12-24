@@ -88,7 +88,16 @@ function boardBuddyfight(){
  <text x="200" y="226" text-anchor="middle" fill="#8fd9cf" font-size="11">An item is equipped to your Flag.</text>
  <text x="200" y="244" text-anchor="middle" fill="#8fd9cf" font-size="11">You start with 10 life. Reach 0 and you lose.</text>`,'Buddyfight table diagram (original illustration)','board');
 }
-const BOARDS={buddyfight:boardBuddyfight,vanguard:boardVanguard,yugioh:boardYugioh,magic:boardMagic,bakugan:boardBakugan};
+function boardOnepiece(){
+ const z=(x,y,w,h,l,c='#d9b45a')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#151c4a" stroke="${c}" stroke-width="2"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" fill="#fdf6e3" font-size="11" font-weight="700">${l}</text>`;
+ return svg('0 0 400 270',`<rect width="400" height="270" rx="16" fill="#0b1030"/>
+ <text x="200" y="22" text-anchor="middle" fill="#c9bf9b" font-size="12">One player's side of the table</text>
+ ${z(16,34,56,132,'Life','#8fa0e8')}${z(82,34,302,62,'Character area (up to 5)')}
+ ${z(154,104,70,62,'Leader')}${z(234,104,70,62,'Stage')}${z(314,104,70,62,'Deck','#8fa0e8')}
+ ${z(16,176,70,58,'DON!! deck','#8fa0e8')}${z(96,176,208,58,'Cost area (DON!!)')}${z(314,176,70,58,'Trash','#8fa0e8')}
+ <text x="200" y="256" text-anchor="middle" fill="#c9bf9b" font-size="11">Your opponent's side faces yours, above the Character area.</text>`,'One Piece Card Game table diagram (original illustration)','board');
+}
+const BOARDS={onepiece:boardOnepiece,buddyfight:boardBuddyfight,vanguard:boardVanguard,yugioh:boardYugioh,magic:boardMagic,bakugan:boardBakugan};
 // x: {f:'vanguard'} board | {p:[name,color,motif]} portrait | {k:[name,color,motif]} crest | {m:[card names]} Magic card pictures | {img:'images/x.jpg'} optional real picture
 function figure(x){
  if(!x)return'';
@@ -109,6 +118,7 @@ const GLYPH={
  buddyfight:c=>`<path d="M13 7 V42" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M15 9 H38 L31 17 L38 25 H15Z" fill="#fff" fill-opacity=".96"/><circle cx="25" cy="17" r="3.2" fill="${c}"/>`,
  bakugan:c=>`<circle cx="24" cy="24" r="14" fill="#fff" fill-opacity=".96"/><path d="M10.5 22 Q24 12 37.5 22" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M12 30 Q24 38 36 30" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="3.4" fill="${c}"/>`,
  all:c=>`<rect x="9" y="9" width="13" height="13" rx="3.5" fill="#fff"/><rect x="26" y="9" width="13" height="13" rx="3.5" fill="#fff" fill-opacity=".7"/><rect x="9" y="26" width="13" height="13" rx="3.5" fill="#fff" fill-opacity=".7"/><rect x="26" y="26" width="13" height="13" rx="3.5" fill="#fff"/>`,
+ onepiece:c=>`<circle cx="24" cy="24" r="15" fill="none" stroke="#1b2450" stroke-width="3"/><path d="M36 9 L27 27 L12 39 L21 21Z" fill="#fff" stroke="#1b2450" stroke-width="2"/><circle cx="24" cy="24" r="3" fill="#1b2450"/>`,
  soon:c=>`<circle cx="14" cy="24" r="3.4" fill="#aab4dd"/><circle cx="24" cy="24" r="3.4" fill="#aab4dd"/><circle cx="34" cy="24" r="3.4" fill="#aab4dd"/>`
 };
 /* Each game's logo is the back of its own card. */

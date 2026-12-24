@@ -1,5 +1,17 @@
 /* Game Coach: common situations and what you can do in them. Each row is [title, words to match, answer points]. */
 const SITUATIONS={
+onepiece:[
+ ['What do I do on my turn','turn order what do phase',['Refresh: take back your DON!! and set your cards upright.','Draw 1, then add 2 DON!! from your DON!! deck.','In your Main Phase play cards, give DON!! and attack, in any order.','If you go first: no draw, 1 DON!!, and no attack on your first turn.']],
+ ['My Leader is being attacked','leader attack attacked defend block counter hit guard life',['Rest a Blocker to take the hit for your Leader.','Trash cards with a Counter value, or pay for a Counter Event.','You survive only if your power ends up higher. A tie goes to the attacker.','At high Life you can take the hit and get the card.']],
+ ['Can I attack this','attack target which rested active',['You can always aim at the opposing Leader.','Characters can be attacked only while rested.','Your Character can\'t attack on the turn you play it unless it has Rush.','Neither player can attack on their first turn.']],
+ ['I cannot pay for my card','cost pay cannot don enough expensive',['You need that many active DON!! in your cost area.','DON!! already given to a card can\'t pay costs until you get them back.','Play your cards first, then give out the DON!! that are left.']],
+ ['Where should my DON!! go','don give boost power extra where',['Pay for cards first.','Give the rest to the attacker that needs a little more to get through.','They add power only during your turn, and you get them all back next turn.']],
+ ['My Character was K.O.\'d','ko destroyed lost trash character gone',['It goes to your trash.','Any DON!! on it go back to your cost area, rested.','Check its text for an On K.O. effect.']],
+ ['I already have 5 Characters','full five 5 already room more character limit',['Play the new one and trash one of the five.','That is not a K.O., so On K.O. does nothing.']],
+ ['I took a Life card with a Trigger','trigger life damage card revealed took',['You may show it and use the Trigger right away, then trash it unless the card says otherwise.','Or keep it: add it to your hand without showing it.','Banish trashes the Life card, so there is no Trigger.']],
+ ['My opening hand is bad','mulligan bad hand opening start redraw',['Once, before the game starts, put your whole hand back, shuffle and draw 5.','Look for a cheap Character or two so you have early plays.','You keep the second hand.']],
+ ['I am out of Life','losing low life last close',['The next hit on your Leader loses the game.','Keep cards with Counter values in hand, and a Blocker upright.','Attacking their Characters can leave them fewer ways to hit you.']],
+ ['How do I win','win how beat lose',['Hit their Leader after their Life is gone.','You also win if their deck runs out of cards.']]],
 vanguard:[
  ['I have no cards in hand','empty hand no cards guard',['You cannot guard without cards, so attack their rear-guards to slow them down.','Units with card draw and Draw triggers refill your hand.','Next game, keep back a few cards for guarding.']],
  ['I cannot pay a cost','cost counter blast soul charge pay cannot',['Counter Blast turns face-up damage face down, so you need enough face-up cards.','Soul Blast sends cards from your soul to the drop zone.','If you cannot pay in full, you cannot use the ability.']],

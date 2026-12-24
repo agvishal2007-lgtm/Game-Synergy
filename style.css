@@ -1150,7 +1150,6 @@ img.crisp{filter:url(#gs-crisp)}
 @media(prefers-reduced-motion:reduce){.tour-light,.tour-card{transition:none}}
 .help .help-walk{display:flex;flex-direction:column;align-items:center;gap:12px}
 .help .help-walk .pick{width:100%}
-.help .help-go{min-width:160px}
 .help .help-rules{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
 /* The close button sits above the progress line, not on it. */
 .tour-card{padding-top:34px}.tour-card .tour-x{top:2px;right:8px;line-height:1.2}
@@ -1280,7 +1279,7 @@ html[data-theme=light] .ac-mod{color:color-mix(in srgb,var(--g) 55%,var(--btx))}
 .funk-list{position:static;max-height:none;overflow:visible;box-shadow:none}
 .pbar{align-items:start}
 /* ---- Drop-downs: the same slant as the Show filter, in one colour per page. Colour changes only between real groups. ---- */
-html body .pick-now,html body .nav-pick.nav-pick,html body .pick.many .pick-list>button,html body .vbar .pick-list .stab{--hh:var(--h,var(--pg,#7c3aed));color:#fff;border:0;border-radius:0;box-shadow:none;background:linear-gradient(112deg,var(--hh) 0 58%,color-mix(in srgb,var(--hh) 70%,#fff) 58% 64%,color-mix(in srgb,var(--hh) 55%,#2a0f4d) 64%);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+html body button.slant,html body button.slant:hover,html body .pick-now,html body .nav-pick.nav-pick,html body .pick.many .pick-list>button,html body .vbar .pick-list .stab{--hh:var(--h,var(--pg,#7c3aed));color:#fff;border:0;border-radius:0;box-shadow:none;background:linear-gradient(112deg,var(--hh) 0 58%,color-mix(in srgb,var(--hh) 70%,#fff) 58% 64%,color-mix(in srgb,var(--hh) 55%,#2a0f4d) 64%);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 html body .vlist p.vgrp:nth-of-type(1)~.stab{--h:#7c3aed}
 html body .vlist p.vgrp:nth-of-type(2)~.stab{--h:#0d9488}
 html body .vlist p.vgrp:nth-of-type(3)~.stab{--h:#db2777}
@@ -1308,11 +1307,11 @@ html body .gtabs button[aria-pressed=false]{border:1px solid color-mix(in srgb,v
 .funk-list .funk-n{float:right;margin-left:12px;opacity:.85;font-style:normal}
 .dict-ver{text-align:center;margin:6px 0 0}
 /* ---- Card-back colours: every drop-down (Show included), button and game tile. Learn, Story, Build and Strategy keep their own. ---- */
-html body .pick-now,html body .nav-pick.nav-pick,html body .pick.many .pick-list>button,html body .vbar .vlist .stab.stab,html body .funk .funk-now,html body .funk .funk-list button{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 58%,var(--pa,#c4b5fd) 58% 63%,var(--pd,#2a0f4d) 63%);color:#fff}
+html body button.slant,html body button.slant:hover,html body .pick-now,html body .nav-pick.nav-pick,html body .pick.many .pick-list>button,html body .vbar .vlist .stab.stab,html body .funk .funk-now,html body .funk .funk-list button{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 58%,var(--pa,#c4b5fd) 58% 63%,var(--pd,#2a0f4d) 63%);color:#fff}
 html body .btn{border-color:color-mix(in srgb,var(--pg,#7c3aed) 70%,transparent);background:linear-gradient(112deg,var(--pg,#7c3aed) 0 12px,var(--pa,#c4b5fd) 12px 16px,transparent 16px calc(100% - 16px),var(--pg,#7c3aed) calc(100% - 12px)),var(--panel)}
 html body .btn:hover,html body .btn:focus-visible{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 58%,var(--pa,#c4b5fd) 58% 63%,var(--pd,#2a0f4d) 63%);color:#fff}
 html body label.psearch,html body input.dict-find,html body input#ask-q,html body input#q{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 16px,var(--pa,#c4b5fd) 16px 21px,transparent 21px),var(--panel)}
-#nav a[href="#/magic"]{--gc:#80522a;--ga:#c99a5b;--gd:#22150a}#nav a[href="#/vanguard"]{--gc:#1668c4;--ga:#5cc8ff;--gd:#050d1a}#nav a[href="#/uno"]{--gc:#cf1b25;--ga:#ffd400;--gd:#111111}#nav a[href="#/yugioh"]{--gc:#a94f12;--ga:#f0a23c;--gd:#160903}#nav a[href="#/bakugan"]{--gc:#d2430d;--ga:#ffc233;--gd:#3a0d02}#nav a[href="#/buddyfight"]{--gc:#c10f2c;--ga:#ffffff;--gd:#121212}#nav a[href="#/"]{--gc:#4f46e5;--ga:#c4b5fd;--gd:#1e1b4b}
+#nav a[href="#/magic"]{--gc:#80522a;--ga:#c99a5b;--gd:#22150a}#nav a[href="#/vanguard"]{--gc:#1668c4;--ga:#5cc8ff;--gd:#050d1a}#nav a[href="#/uno"]{--gc:#cf1b25;--ga:#ffd400;--gd:#111111}#nav a[href="#/yugioh"]{--gc:#a94f12;--ga:#f0a23c;--gd:#160903}#nav a[href="#/bakugan"]{--gc:#d2430d;--ga:#ffc233;--gd:#3a0d02}#nav a[href="#/buddyfight"]{--gc:#c10f2c;--ga:#ffffff;--gd:#121212}#nav a[href="#/onepiece"]{--gc:#263573;--ga:#d6b25e;--gd:#0e1233}#nav a[href="#/onepiece"]{--gc:#26307a;--ga:#d9b45a;--gd:#0b1030}#nav a[href="#/"]{--gc:#4f46e5;--ga:#c4b5fd;--gd:#1e1b4b}
 html body #nav a[href]{background:linear-gradient(160deg,transparent 0 72%,var(--gc) 72% 82%,var(--ga) 82% 85%,transparent 85%),var(--panel)}
 html body #nav a[href][aria-current]{background:linear-gradient(112deg,var(--gc) 0 58%,var(--ga) 58% 64%,var(--gd) 64%);color:#fff}
 /* ---- Calmer: full banners only on drop-downs and what is selected. The rest is plain with a thin edge in the game's colour. ---- */
@@ -1326,7 +1325,7 @@ html body label.psearch,html body input.dict-find,html body input#ask-q,html bod
 .gicon:has(.gback){background:none;box-shadow:none;border:0;width:auto;height:auto}
 button>.gback{display:inline-block;vertical-align:middle;margin-right:6px}
 /* Home tiles take their card back's colours (lighter shades, so the Open tag stays readable). */
-.gcard[href="#/magic"]{--c:#c99a5b!important}.gcard[href="#/vanguard"]{--c:#4db8ff!important}.gcard[href="#/uno"]{--c:#ff5a5f!important}.gcard[href="#/yugioh"]{--c:#e8862b!important}.gcard[href="#/bakugan"]{--c:#ffb627!important}.gcard[href="#/buddyfight"]{--c:#ff4d64!important}
+.gcard[href="#/magic"]{--c:#c99a5b!important}.gcard[href="#/vanguard"]{--c:#4db8ff!important}.gcard[href="#/uno"]{--c:#ff5a5f!important}.gcard[href="#/yugioh"]{--c:#e8862b!important}.gcard[href="#/bakugan"]{--c:#ffb627!important}.gcard[href="#/buddyfight"]{--c:#ff4d64!important}.gcard[href="#/onepiece"]{--c:#d9b45a!important}.gcard[href="#/onepiece"]{--c:#d6b25e!important}
 /* ---- Dictionary pictures: an example card, a map of the table, the order of a turn. ---- */
 .dict-ex{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:12px 0 0;padding:0;background:none;border:0;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .dict-ex img{width:110px;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
@@ -1349,3 +1348,14 @@ button>.gback{display:inline-block;vertical-align:middle;margin-right:6px}
 .dict-steps li+li::after{content:'\279C';position:absolute;left:-21px;top:50%;transform:translateY(-50%);color:var(--pa,#c4b5fd);font-size:16px}
 @media(max-width:560px){.dict-mat span{font-size:9.5px;min-height:38px;padding:2px}.dict-mat{gap:3px}.dict-steps{flex-direction:column;gap:22px;align-items:center}.dict-steps li{flex:none;width:100%}.dict-steps li+li::after{left:50%;top:-18px;transform:translateX(-50%) rotate(90deg)}}
 html body .cv-why .cv-keys dt{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 58%,var(--pa,#c4b5fd) 58% 63%,var(--pd,#2a0f4d) 63%);color:#fff}
+
+/* Help buttons: one stack of matching stripes. */
+html body .help button.slant{display:block;width:320px;max-width:100%;min-height:52px;margin:12px auto 0;padding:10px 28px;font:inherit;font-size:18px;font-style:italic;font-weight:900;cursor:pointer}
+html body .help button.slant:hover,html body .help button.slant:focus-visible{filter:brightness(1.18)}
+
+html body .help .help-walk .pick.many{margin:8px 0 0!important}
+
+/* On every slanted button the light slash sits at the right-hand end, clear of the words. */
+html body button.slant,html body button.slant:hover,html body .pick-now,html body .nav-pick.nav-pick,html body .pick.many .pick-list>button,html body .vbar .vlist .stab.stab,html body .vbar .pick-list .stab,html body .funk .funk-now,html body .funk .funk-list button,html body .btn:hover,html body .btn:focus-visible{background:linear-gradient(112deg,var(--pg,#7c3aed) 0 84%,var(--pa,#c4b5fd) 84% 89%,var(--pd,#2a0f4d) 89%);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+html body #nav a[href][aria-current]{background:linear-gradient(112deg,var(--gc) 0 84%,var(--ga) 84% 89%,var(--gd) 89%);text-shadow:0 1px 3px rgba(0,0,0,.65)}
+html body .dd>summary,html body .dd[open]>summary{background:linear-gradient(112deg,var(--team,#e0245e) 0 84%,rgba(255,255,255,.75) 84% 89%,color-mix(in srgb,var(--team,#e0245e) 55%,#000) 89%);text-shadow:0 1px 3px rgba(0,0,0,.65)}

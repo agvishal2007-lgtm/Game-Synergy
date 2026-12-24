@@ -95,7 +95,7 @@ const TL=['History','Generations'];
 const deckFor=t=>{const L=(typeof DECKS!=='undefined'&&DECKS[game])||[];return L.find(d=>(d.from===t&&d.tab===tab)||(d.also||[]).includes(t))};
 /* ---- Extras a card can carry: pictures of real cards, what you pay and get back, steps, a tip, videos and guides ---- */
 const slug=n=>String(n).toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const CDIR={vanguard:['vg','webp'],yugioh:['ygo','webp'],buddyfight:['bf','webp'],bakugan:['bk','webp']};
+const CDIR={vanguard:['vg','webp'],yugioh:['ygo','webp'],buddyfight:['bf','webp'],bakugan:['bk','webp'],onepiece:['op','png']};
 const shotSrc=(g,n)=>CDIR[g]?iv(`images/${CDIR[g][0]}/${slug(n)}.${CDIR[g][1]}`):g==='magic'?(typeof MTGIMG!=='undefined'&&MTGIMG[n])||`https://api.scryfall.com/cards/named?exact=${encodeURIComponent(n)}&format=image&version=normal`:'';
 /* Uno cards are drawn here. Names: "Red 7", "Blue Skip", "Green Reverse", "Yellow Draw Two", "Wild", "Wild Draw Four". */
 const UNOC={Red:'#e5383b',Blue:'#2563eb',Green:'#2f9e44',Yellow:'#f2b705'};
@@ -822,7 +822,7 @@ function openSearch(){
  list.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=[...list.querySelectorAll('.res')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();if(e.key==='ArrowUp'&&i===0)inp.focus();else bs[Math.min(bs.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))].focus()});
  box.append(h2,inp,list);paint();inp.focus()}
 /* ---- Game Coach (searches this site's own rules, no outside service) ---- */
-const ASK_EX={'':['how do I win','mulligan','what is a chain'],magic:['the stack','mulligan','commander damage'],vanguard:['how do I guard','trigger check','ride deck'],uno:['draw four','say uno','stacking'],yugioh:['chain','tribute summon','spell speed'],buddyfight:['size limit','buddy call','link attack'],bakugan:['gate card','double stand','how do I win']};
+const ASK_EX={'':['how do I win','mulligan','what is a chain'],onepiece:['my leader is being attacked','trigger','where should my don go'],magic:['the stack','mulligan','commander damage'],vanguard:['how do I guard','trigger check','ride deck'],uno:['draw four','say uno','stacking'],yugioh:['chain','tribute summon','spell speed'],buddyfight:['size limit','buddy call','link attack'],bakugan:['gate card','double stand','how do I win']};
 const ASK_STOP=new Set('a an the i my me you your yours is are was were be been am do does did done can could would should will to of in on at for from with and or but if then when what whats why how it its this that these those they them their there here just got get gets have has had into out up down not no so as by about after before again also than too very really only some any'.split(' '));
 function askFind(q,gk){
  const raw=q.toLowerCase().replace(/[^a-z0-9\s'+-]/g,' ').split(/\s+/).filter(x=>x.length>1&&!ASK_STOP.has(x));
@@ -883,21 +883,21 @@ function openHelp(){
  const p=(...parts)=>{const e=el('p');parts.forEach(x=>e.append(x));return e};
  const a=(href,t)=>{const e=el('a','',t);e.href=href;e.addEventListener('click',()=>box.querySelector('.x').click());return e};
  // Choose whose walkthrough to see (the page you are on is picked for you), then start it.
- const WALKS=[['','The whole site'],['vanguard','Vanguard'],['yugioh','Yu-Gi-Oh!'],['magic','Magic'],['buddyfight','Buddyfight'],['bakugan','Bakugan'],['uno','Uno']];
+ const WALKS=[['','The whole site'],['vanguard','Vanguard'],['yugioh','Yu-Gi-Oh!'],['magic','Magic'],['buddyfight','Buddyfight'],['bakugan','Bakugan'],['uno','Uno'],['onepiece','One Piece']];
  let at=Math.max(0,WALKS.findIndex(w=>w[0]===(location.hash.split('/')[1]||'')));
  const row=el('div','help-walk');
  row.innerHTML=picker(WALKS.map(([,n],k)=>`<button type="button" class="stab" data-walk="${k}" aria-pressed="${k===at}">${n} walkthrough</button>`),at,WALKS[at][1]+' walkthrough','walks','role="group" aria-label="Pick a walkthrough"');
- const go=el('button','btn help-go','Start');go.type='button';row.append(go);
- const ac=el('button','btn help-ac','Open the Academy');ac.type='button';ac.addEventListener('click',()=>{const g=location.hash.split('/')[1]||'';box.querySelector('.x').click();startAcademy(g)});
+ const ac=el('button','slant help-ac','Open the Academy');ac.type='button';ac.addEventListener('click',()=>{const g=location.hash.split('/')[1]||'';box.querySelector('.x').click();startAcademy(g)});
  const choose=k=>{at=(k+WALKS.length)%WALKS.length;const L=[...row.querySelectorAll('[data-walk]')];L.forEach((x,n)=>x.setAttribute('aria-pressed',String(n===at)));paintPick(L[at])};
  row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('pick-now'))return b.setAttribute('aria-expanded',String(b.closest('.pick').classList.toggle('open')));
   if(b.dataset.step)return choose(at+ +b.dataset.step);
-  if(b.dataset.walk!==undefined)return choose(+b.dataset.walk);
-  if(b===go){const g=WALKS[at][0];box.querySelector('.x').click();if((location.hash.split('/')[1]||'')!==g)location.hash='#/'+g;setTimeout(startTour,800)}});
- const rules=el('p','help-rules');rules.append('Stuck in a game? Ask the ',a('#/ask','Game Coach'),'.');
+  /* Picking a walkthrough starts it. */
+  if(b.dataset.walk!==undefined){choose(+b.dataset.walk);const g=WALKS[at][0];box.querySelector('.x').click();if((location.hash.split('/')[1]||'')!==g)location.hash='#/'+g;setTimeout(startTour,800)}});
+ const coach=el('button','slant help-coach','Game Coach');coach.type='button';coach.addEventListener('click',()=>{box.querySelector('.x').click();location.hash='#/ask'});
+ const rules=el('p','help-rules','Stuck in a game? Game Coach has answers.');
  const foot=el('p');foot.append(el('span','mut','Game Synergy is fan-made and not affiliated with the game companies. '),a('#/privacy','Privacy Policy'),' \u00b7 ',a('#/terms','Terms of Use'));
- box.append(h2,el('h3','','Walkthroughs'),row,ac,rules,foot);
+ box.append(h2,el('h3','','Walkthroughs'),row,ac,coach,rules,foot);
  box.querySelector('.x').focus()}
 {const s=document.getElementById('tb-search'),q=document.getElementById('tb-help');
  s.addEventListener('click',openSearch);q.addEventListener('click',openHelp);

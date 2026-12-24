@@ -23,6 +23,22 @@ const SIZE={'Adventure Continent, Gunvellz':3,'Agent Ninja, Linzo':2,'Accelerate
 const ATK={'Adventure Continent, Gunvellz':8000,'Agent Ninja, Linzo':3000,'Accelerate Ninja, Hayate':2000};
 
 const AC={
+onepiece:[
+ {t:'Read a card',d:'Cost, power and counter.',s:[
+  say('The numbers on a card','Cost is in the top left corner. Power is in the top right. Many Characters also have a Counter value, and a Leader shows Life.'),
+  quiz('Where do you look for a card’s cost?',[['The top left corner',true,'That is how many DON!! you rest to play it.'],['The top right corner',false,'The top right is its power.']]),
+  quiz('Which card has Life instead of a cost?',[['The Leader',true,'Its Life number sets how many Life cards you start with.'],['A Character',false,'Characters have a cost.'],['A Stage',false,'Stages have a cost.']]),
+  quiz('What is a Counter value for?',[['Adding power while you defend',true,'Trash the card from your hand during the Counter Step.'],['Attacking harder',false,'It only helps the player being attacked.']])]},
+ {t:'Pay with DON!!',d:'Rest them to play cards.',s:[
+  say('DON!! cards','They sit in your cost area. To play a card, turn as many active DON!! sideways as its cost.'),
+  quiz('You have 4 active DON!!. Can you play a cost 3 Character and then a cost 2 Character?',[['No, that needs 5',true,'3 + 2 is more than 4.'],['Yes',false,'After the first you have only 1 left.']]),
+  quiz('You have 5 active DON!! and play a cost 3 card. How many can still be used?',[['2',true,'5 − 3 = 2.'],['5',false,'Three of them are rested now.']]),
+  quiz('How much power does one DON!! add when given to a Character?',[['+1000, during your turn',true,'It helps your attacks, not your defense on their turn.'],['+1000, all the time',false,'Only during your turn.'],['+2000',false,'Each one adds 1000.']])]},
+ {t:'Win a battle',d:'Equal power is enough.',s:[
+  say('Comparing power','The attacker wins if its power is equal to or higher than the defender’s. A Character that loses is K.O.’d. A Leader takes 1 damage.'),
+  quiz('A 5000 Character attacks a 5000 Leader. What happens?',[['The Leader takes 1 damage',true,'A tie goes to the attacker.'],['Nothing, it is a tie',false,'Equal power is enough to hit.']]),
+  quiz('A 6000 attack is coming at your 5000 Leader. How much Counter stops it?',[['2000',true,'7000 is higher than 6000.'],['1000',false,'6000 against 6000 is a tie, and a tie still hits.']]),
+  quiz('Which Characters can you attack?',[['Only rested ones',true,'Upright Characters are safe.'],['Any of them',false,'The target has to be rested.']])]}],
 vanguard:[
  {t:'Read a card',d:'Find the numbers that matter.',s:[
   say('Every card tells you four things','Its grade, its power, its shield and its clan. Tap through them on a real card.',['Blaster Blade']),
@@ -122,6 +138,37 @@ const steps=(q,right,yes)=>{
  return{t:'seq',q,cards:order.map(i=>right[i]),right,yes}};
 const L=(t,d,...s)=>({t,d,s});
 const MORE={
+onepiece:[
+ L('Set up a game','Leader, deck, hand and Life.',
+  say('Before the first turn','Put your Leader face up. Shuffle your 50 card deck and draw 5. You may swap the whole hand once. Then place Life cards face down, equal to your Leader’s Life.'),
+  steps('Put setup in order.',['Leader face up','Shuffle the deck','Draw 5','Swap the hand if you want','Place Life cards'],'Then the first player begins.'),
+  quiz('How many cards are in the deck, not counting the Leader and DON!!?',[['Exactly 50',true,'No more and no fewer.'],['At least 40',false,'It is exactly 50.'],['60',false,'That is the usual number in some other games.']]),
+  quiz('Your Leader is red. Which cards may go in your deck?',[['Cards that include the Leader’s color',true,'The Leader decides the colors.'],['Any color',false,'Only your Leader’s colors.']])),
+ L('A whole turn','The phases in order.',
+  say('Five phases','Refresh, Draw, DON!!, Main, then End.'),
+  steps('Put your turn in order.',['Refresh','Draw','DON!!','Main','End'],'That is every turn of the game.'),
+  quiz('You go first. What do you get on your first turn?',[['No draw and 1 DON!!',true,'The player going first also cannot attack yet.'],['1 card and 2 DON!!',false,'That is for later turns.']]),
+  quiz('When do the DON!! you gave out come back?',[['In your next Refresh Phase',true,'Then they are ready to use again.'],['Never',false,'They return every turn.']])),
+ L('Damage and winning','Life cards and how you lose.',
+  say('Life cards','When your Leader takes damage, the top Life card goes to your hand. A hit with no Life left loses the game.'),
+  quiz('Your opponent has 0 Life and you hit their Leader. What happens?',[['You win',true,'That is the finishing hit.'],['Nothing',false,'With no Life left, one more hit wins.']]),
+  quiz('The Life card you take has a Trigger. What may you do?',[['Show it and use the Trigger',true,'You may also just add it to your hand.'],['Put it back as Life',false,'It leaves your Life area.']]),
+  quiz('Your deck reaches 0 cards. What happens?',[['You lose',true,'Keep an eye on your deck.'],['You shuffle the trash back',false,'An empty deck loses.']])),
+ L('Blockers and counters','Two ways to defend.',
+  say('Order of defense','First you may use one Blocker. Then you may add Counter power. Then power is compared.'),
+  steps('Put an attack in order.',['Attack','Block','Counter','Damage'],'Block comes before Counter.'),
+  quiz('What does a Blocker do?',[['Takes the attack instead',true,'Rest it and it becomes the target.'],['Cancels the attack',false,'The attack now hits the Blocker.']]),
+  quiz('Can two Blockers block the same attack?',[['No, one per battle',true,'Choose the best one.'],['Yes',false,'Only one Blocker can be used in a battle.']])),
+ L('Plan your DON!!','Pay first, then boost.',
+  say('One pool, two uses','DON!! pay for cards and add power. Once given to a card, they cannot pay a cost until they come back.'),
+  quiz('You want to play a Character and boost an attack. What comes first?',[['Play the Character',true,'Then give out whatever is left.'],['Give all the DON!! away',false,'You could not pay for the Character after that.']]),
+  quiz('A 5000 attacker faces a 7000 Leader. How many DON!! does it need?',[['2',true,'5000 + 2000 = 7000, and a tie hits.'],['1',false,'6000 is still lower.'],['3',false,'Two are enough.']]),
+  quiz('You already have 5 Characters and play another. What happens?',[['Trash one of the five',true,'It is not a K.O.'],['You cannot play it',false,'You can, by making room.']])),
+ L('Keywords','The words that change a battle.',
+  say('Short words, big effects','Rush, Blocker, Double Attack, Banish and Unblockable.'),
+  quiz('Which lets a Character attack on the turn it is played?',[['Rush',true,'Without it, the Character waits a turn.'],['Blocker',false,'Blocker is for defense.']]),
+  quiz('A Double Attack hit on a Leader deals how much damage?',[['2',true,'Two Life cards leave.'],['1',false,'Double Attack deals 2.']]),
+  quiz('With Banish, what happens to the Life card?',[['It is trashed',true,'Its Trigger cannot be used.'],['It goes to the hand',false,'Banish sends it to the trash.']]))],
 vanguard:[
  L('Set up a game','Deck, first vanguard and opening hand.',
   say('Before the first turn','Each player has a main deck of exactly 50 cards, plus a 5-card ride deck in the newest series: 55 in all. A grade 0 goes face down as your first vanguard, then you draw 5 and may return any of them for new ones.',['Barcgal']),
@@ -273,9 +320,18 @@ uno:[
   quiz('The next player has one card. What is a good play?',[['A Draw Two or a Skip',true,'Stop them from going out.'],['Your lowest number',false,'That lets them finish.']]),
   quiz('Why not play your Wild first?',[['It saves you when nothing matches',true,'Keep a way out.'],['It is illegal early',false,'It is legal, just often wasteful.']]))]};
 for(const g in MORE)AC[g].push(...MORE[g]);
-const MODS=['Start here','Playing the game','Play smart'];
+/* Longer lessons and more of them, from academy2.js. */
+for(const g in AC){const E=(window.ACADEMY2||{})[g];if(!E)continue;const Q=([q,a,y,b,n])=>quiz(q,[[a,true,y],[b,false,n]]);
+ E.add.forEach((list,i)=>{if(AC[g][i])AC[g][i].s.push(...list.map(Q))});
+ E.more.forEach(([t,d,h,p,list])=>AC[g].push(L(t,d,say(h,p),...list.map(Q))))}
+/* The first One Piece lesson taps real cards. */
+AC.onepiece[0].s.splice(1,0,tap('Usopp',/^Cost /,'Tap the cost.','Rest that many DON!! to play it.'),
+ tap('Usopp',/^Power /,'Tap the power.','The bigger number wins a battle, and a tie goes to the attacker.'),
+ tap('Usopp',/^Counter /,'Tap the Counter value.','Trash this card while defending to add that much.'),
+ tap('Monkey.D.Luffy',/^Life /,'Tap the Life on this Leader.','That is how many Life cards you start with.'));
+const MODS=['Start here','Playing the game','Play smart','Going further'];
 
-const GAMENAMES=[['vanguard','Vanguard'],['yugioh','Yu-Gi-Oh!'],['magic','Magic'],['buddyfight','Buddyfight'],['bakugan','Bakugan'],['uno','Uno']];
+const GAMENAMES=[['vanguard','Vanguard'],['yugioh','Yu-Gi-Oh!'],['magic','Magic'],['buddyfight','Buddyfight'],['bakugan','Bakugan'],['uno','Uno'],['onepiece','One Piece']];
 const KEY='gs-academy';
 const done=()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch{}return {...d,...GS_PREFS.get().acad}};
 const finish=id=>GS_PREFS.learned(id);
