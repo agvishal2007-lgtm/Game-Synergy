@@ -396,12 +396,12 @@ function home(){
  const keys=Object.keys(GAMES);
  setAccent(ALLC);
  app.innerHTML=`<div class="enter"><section class="hero"><div class="greet" id="greet"></div><h1 class="grad">Learn the rules. Find your style. Play your way.</h1><p class="muted lead">Pick a game and go from never having played it to playing it your way.</p></section>
+ <button type="button" class="slant home-coach" onclick="location.hash='#/ask'">All Game Coaches</button>
  <h2>Pick your game</h2><div class="grid">${keys.map((k,i)=>{const[s,n]=stats(k);return `<a class="card gcard" href="#/${k}" style="--c:${GAMES[k].color};--i:${i}"><div class="gc-top">${gameIcon(k,56)}<span class="tag live">OPEN</span></div><h3>${GAMES[k].name}</h3><p class="muted">${GAMES[k].blurb}</p><p class="gmeta">${s} sections · ${n} cards</p></a>`}).join('')}
  ${(prefs().hideSoon?[]:SOON).map((n,i)=>`<div class="card dim" style="--i:${keys.length+i}"><div class="gc-top">${gameIcon('soon',44)}<span class="tag">COMING SOON</span></div><h3>${n}</h3></div>`).join('')}</div>
  <h2>Which one are you?</h2><div class="card"><span class="tag live">NEW</span><p class="muted">A few quick questions, then your match, a runner-up and where to start.</p><div class="cq-act">${Object.entries(FQ).map(([k,q])=>`<a class="btn" href="#/${k}">${q.card}</a>`).join('')}</div></div>
  ${favHome()}
- <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search the games, rules, decks and more.</li><li><b>Testing a deck?</b> Open a deck in the Deck Vault and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck in a game?</b> Try the <b>Game Coach</b> below.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
- <h2>Game Coach</h2><a class="card ask-card" href="#/ask"><span class="tag live">NEW</span><h3>Stuck in a game? Ask the coach</h3><p class="muted">Say what is happening or type a word you do not know, and see what you can do, what it means and the rules that match.</p></a>
+ <h2>Quick tips</h2><div class="card"><ul class="tips"><li><b>New to a game?</b> Open it and read <b>Learn</b> first, then <b>Rules</b>. Each level takes about a minute.</li><li><b>Looking for something?</b> Press <kbd>/</kbd> to search the games, rules, decks and more.</li><li><b>Testing a deck?</b> Open a deck in the Deck Vault and press <b>Test hand</b> to see what an opening hand feels like.</li><li><b>Stuck in a game?</b> Press <b>All Game Coaches</b> and pick your game.</li><li><b>Playing on more than one device?</b> Sign in and your settings follow you. You never need an account to learn.</li></ul></div>
  <h2>Guess the Character</h2><a class="card ask-card" href="#/quiz"><span class="tag live">NEW</span><h3>Name the character from a close-up</h3><p class="muted">A quick picture quiz with characters from every game. Three levels, a timer and a best score.</p></a>
  <h2>Battle calculator</h2><a class="card ask-card" href="#/calc"><span class="tag live">NEW</span><h3>Who wins this fight?</h3><p class="muted">Type in power, ATK, G-Power or cards left, and see who wins and by how much. Works for every game, including Uno scoring.</p></a></div>`;
  document.title='Game Synergy';greet();
@@ -936,7 +936,7 @@ function openHelp(){
   if(b.dataset.walk!==undefined){choose(+b.dataset.walk);const g=WALKS[at][0];box.querySelector('.x').click();if((location.hash.split('/')[1]||'')!==g)location.hash='#/'+g;setTimeout(startTour,800)}});
  /* The coach for the game you are looking at, or the list of coaches. */
  const parts=location.hash.split('/'),cg=parts[1]==='ask'?parts[2]:parts[1],cgame=GAMES[cg]?cg:'';
- const coach=el('button','slant help-coach',cgame?GAMES[cgame].short+' Game Coach':'Game Coach');coach.type='button';coach.addEventListener('click',()=>{box.querySelector('.x').click();location.hash='#/ask'+(cgame?'/'+cgame:'')});
+ const coach=el('button','slant help-coach',cgame?GAMES[cgame].short+' Game Coach':'All Game Coaches');coach.type='button';coach.addEventListener('click',()=>{box.querySelector('.x').click();location.hash='#/ask'+(cgame?'/'+cgame:'')});
  const rules=el('p','help-rules','Stuck in a game? Game Coach has answers.');
  const foot=el('p');foot.append(el('span','mut','Game Synergy is fan-made and not affiliated with the game companies. '),a('#/privacy','Privacy Policy'),' \u00b7 ',a('#/terms','Terms of Use'));
  box.append(h2,el('h3','','Walkthroughs'),row,ac,coach,rules,foot);
