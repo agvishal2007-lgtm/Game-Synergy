@@ -190,3 +190,6 @@ TP('Two players or a big group','The table size changes what is good.',['<b>Two 
  buddyfight:{'Card types':{'Monster':['Awakened Deity Dragon, Dolch Gardra','Armorknight Cerberus'],'Item':['Dragonblade, Dragobrave','Staff of Mathaf'],'Spell':['Dragon Breath','Green Dragon Shield'],'Impact':['Gargantua Punisher!!'],'Flag':['Dragon World Flag','Katana World Flag'],'Set':['Starved Yamigedo','Secret Sword, Lethal Formation']}},
  bakugan:{'Gate Cards':{'Gold, silver and bronze':[['Lockdown','Copper'],['Catch-Up','Copper']],'Bonus G-Power':[["Fury's Gate",'Highest for Haos'],['Charging Ground','Highest for Aquos and Ventus']]},'Ability Cards':{'The three colors':[["Posidon's Call",'Green'],['Dragonoid Charge','Blue'],['Water Home','Red']]}}};
 for(const g in PX)for(const t in PX[g])for(const n in PX[g][t]){const k=(GAMES[g].tabs[t]||[]).find(x=>x.t===n);if(k)k.x={...(k.x||{}),cs:PX[g][t][n]};else console.warn('no card',g,t,n)}}
+
+/* What the deck lists taken from each show are, said once in the first lesson. */
+['vanguard','yugioh','buddyfight'].forEach(g=>{const l=GAMES[g].tabs.Learn.find(x=>x.x&&x.x.lv===1);if(l)l.l.push('Deck lists from the show hold the exact cards a character played. The show never reveals a whole deck, so some lists are short and some are over the usual size.')});

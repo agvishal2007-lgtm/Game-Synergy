@@ -1425,3 +1425,55 @@ body:not(:has(#greet)) .brand .logo{flex-direction:row;font-size:clamp(20px,5.4v
 body:not(:has(#greet)) header.brand .tagline{display:none}
 body:not(:has(#greet)) header.brand .logo{margin-bottom:6px}
 @media (max-width:640px){body:not(:has(#greet)) .brand{padding-top:62px}}
+
+/* Deck view header: name, facts, buttons and hint each on their own centred line. */
+html body .dv-head{flex-direction:column;align-items:center;gap:12px;padding:0 40px;margin-bottom:0;text-align:center}
+html body .dv-head h2{flex:0 0 auto;text-wrap:balance}
+html body .dv-head .chips{flex:0 0 auto;justify-content:center}
+html body .dv-head .dv-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+html body .dv-head .dv-acts>.btn{min-width:150px;min-height:44px;margin:0;justify-content:center}
+html body .dv-tap{margin:12px auto 14px;padding:0;background:none;border:0;border-radius:0;font-weight:600;font-size:14px;color:var(--mut)}
+html body .dv-tap::before{content:none}
+html body .dv-epnote{text-align:center}
+@media (max-width:520px){html body .dv-head{padding:0 6px}html body .dv-head h2{padding:0 34px}}
+@media (max-width:520px){html body .dv-head{padding:0}html body .dv-head .dv-acts{width:100%;flex-wrap:nowrap}html body .dv-head .dv-acts>.btn{min-width:0;flex:1 1 0;padding-left:8px;padding-right:8px}}
+.ride-c .ct-e:empty{display:none}
+/* A release date sits under its card name: the word, then the month, both centred. */
+html body .deck .ct-e[data-rel]{display:block;align-self:stretch;width:auto;margin:4px 0 0;white-space:pre-line;text-align:center}
+html body .deck:not(.dates) .ct-e[data-rel]{display:none}
+/* With dates on, the date sits straight under the name. */
+html body .deck.dates .ct-n{min-height:0}
+/* With dates on, cards in a row share the same picture, name and date lines, so every date lands level. */
+html body .deck.dates .ctile{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3;row-gap:5px;align-content:start}
+html body .deck.dates .ride-c>span:not(.ct-e){min-height:2.5em}
+@media(max-width:520px){html body .deck.dates .ride-c>span:not(.ct-e){min-height:3.8em}}
+html body .deck.dates .ride-c>span:not(.ct-e){display:block}
+/* Deck cards are wide enough to read their names without squeezing. */
+html body .deck .dv-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+html body .deck .dv-grid .ct-n{font-size:13px;text-align:center}
+@media(max-width:560px){html body .deck .dv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+/* Wide enough for the card name on one line, with the release date on the next. */
+html body .deck .dv-grid{grid-template-columns:repeat(auto-fill,minmax(194px,1fr))}
+html body .deck .dv-grid .ct-n{font-size:12.5px;display:block;-webkit-line-clamp:none}
+html body .deck .ct-e[data-rel]{white-space:nowrap}
+html body .deck .ride-c>span:not(.ct-e){font-size:11.5px;text-wrap:balance}
+@media(min-width:760px){html body .deck .ride-c>span:not(.ct-e){white-space:nowrap}html body .deck.dates .ride-c>span:not(.ct-e){min-height:0}}
+@media(max-width:560px){html body .deck .dv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html body .deck .ct-e[data-rel]{font-size:11px}}
+html body .deck .dv-grid .ct-n{min-height:0}
+/* Teams: tiles, then one short profile per team. */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
+.tcard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;text-align:center}
+.tcard:hover{border-color:var(--accent)}
+.tcard small{color:var(--mut);font-weight:700}
+.tc-em{width:100%;max-width:220px;height:96px;object-fit:contain;border-radius:10px}
+.tc-faces{display:flex;justify-content:center;margin-top:auto}
+.tc-faces img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--panel);margin-left:-6px}
+.tc-faces img:first-child{margin-left:0}
+.tprofile .thero{text-align:center}
+.tprofile .thero p{max-width:60ch;margin-left:auto;margin-right:auto}
+.tprofile .psec>h2{text-align:center}
+.tprofile .ptiles{justify-content:center}
+.tfacts{padding-left:20px}.tfacts li{margin:8px 0}
+@media(max-width:520px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html body .tprofile .ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+html body .tprofile .ptiles>*{max-width:none;width:auto}
