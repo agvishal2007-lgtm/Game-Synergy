@@ -691,7 +691,7 @@ function profile(id){faces();
  app.innerHTML=`<div class="enter profile${ver&&!VERS[game]?.byCard?' oneseason':''}"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>${profVer(p,picked)}${vnote}
  <section class="phero card">${growth(p)||`<div class="pimg big">${pthumb(p)}</div>`}<div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${pname(p)}</h1>${p.who?`<p class="pwho">${p.who}</p>`:''}${p.d?`<p class="lead">${p.d}</p>`:''}
  ${(FORMS[game+':'+id]||[]).map(([f,t])=>`<figure class="pform"><img src="images/char/${f}.webp" alt="${p.name}, ${t.toLowerCase()}"><figcaption>${t}</figcaption></figure>`).join(' ')}
-  <div class="chips">${[...roleChips(p),p.sub,p.team].filter((c,i,a)=>c&&a.indexOf(c)===i).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+  <div class="chips">${[...roleChips(p),p.sub,seasonTeam(p)].filter((c,i,a)=>c&&a.indexOf(c)===i).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
  <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
  ${game==='vanguard'&&!owner&&VAVU[p.name]?avuHTML(p):PB.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&PB.length>1?'Buddies':PARTNER[game]}</h2>${owner?ptiles([{href:`#/${game}/c/${owner.id}`,img:owner.x&&owner.x.img,name:owner.name,cap:'Buddy of'}]):''}${PB.length&&game==='buddyfight'?buds(PB.map(n=>[n,Object.keys(BUDS[p.name]||{}).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?ptiles(p.partner.map(n=>game==='bakugan'?bkTile(n,p):({name:n,img:game==='bakugan'?iv('images/bk/partner-'+slug(n)+'.webp'):CDIR[game]?shotSrc(game,n):'',card:!!CDIR[game]&&game!=='bakugan'}))):''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${aboutHTML(game,p)}
@@ -754,6 +754,8 @@ const TSEAS=(()=>{const L=(ids,caps={})=>ids.split(' ').map(i=>[i,caps[i]||'']),
   'Team TRY3':all('G,G: GIRS Crisis,G: Stride Gate','chrono tokoha shion'),
   'Team Striders':all('G: NEXT','chrono kazuma taiyou',{chrono:'Leader'}),
   'Quatre Knights':all('Legion Mate','aichi kourin gaillard raul philip rati',{aichi:'Leader',kourin:'Second in command',raul:'Turned on the others'})}})();
+/* A single season's profile names only the team that character was on in that season. */
+const seasonTeam=p=>{if(game!=='vanguard'||!ver)return p.team;const mine=Object.keys(TSEAS).filter(t=>(TSEAS[t][ver]||[]).some(x=>x[0]===p.id));if(mine.length)return mine.join(', ');const moved=/then/.test(p.team||'')&&Object.keys(TSEAS).some(t=>p.team.includes(t));return moved?'':p.team};
 const teamSeasons=(c,p)=>{const V=VERS[game],T=TSEAS[c.t];if(!V||!T)return '';
  const mine=V.list.filter(([v])=>T[v]),on=T[p]?p:'',now=mine.find(x=>x[0]===on);
  const btn=([k,y])=>`<button type="button" class="stab" data-ver="${k}" aria-pressed="${k===on}"><b>${k||'All versions'}</b><small>${y}</small></button>`;
