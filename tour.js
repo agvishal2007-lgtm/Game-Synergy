@@ -37,7 +37,7 @@
   SEARCH,
   {t:'Light or dark',b:'One tap switches the whole site between light and dark.',el:()=>document.querySelector('.tb-btn[aria-label^="Switch to"]')},
   {t:'Your account',b:'You never need an account to learn. Signing in saves your settings and favorites and carries them to your other devices.',el:()=>document.querySelector('[aria-label^="Account"],.syncpill')},
-  {t:'Game Coach',b:'Stuck during a game? Say what is happening or type a word, and see what you can do, what it means and the rules that match.',go:at('#/ask'),el:page},
+  {t:'Game Coach',b:'Stuck during a game? Pick your game’s coach, then say what is happening or type a word, and see what you can do.',go:at('#/ask'),el:page},
   {t:'Appearance',b:'Settings lets you make the site yours. The live preview shows each change as you make it.',go:at('#/settings/appearance'),el:panel('Live preview')},
   {t:'Light and dark',b:'Keep it light, keep it dark, or follow your device.',go:at('#/settings/appearance'),el:panel('Light and dark')},
   {t:'Colors and visibility',b:'Choose an accent color, a background and how strong the contrast is.',go:at('#/settings/appearance'),el:panel('Colors and visibility')},
