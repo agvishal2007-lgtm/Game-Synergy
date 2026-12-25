@@ -113,9 +113,12 @@ function ruleText(t,g){
 const SERN={CV:'Cardfight!! Vanguard',V:'the 2018 reboot',G:'Vanguard G',GC:'Vanguard G: GIRS Crisis and Stride Gate',NX:'Vanguard G: NEXT',Z:'Vanguard G: Z',DM:'Yu-Gi-Oh!',GX:'Yu-Gi-Oh! GX','5D':'Yu-Gi-Oh! 5D\'s',ZX:'Yu-Gi-Oh! ZEXAL',AV:'Yu-Gi-Oh! ARC-V',VR:'Yu-Gi-Oh! VRAINS'};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const epRuns=L=>{const o=[];L.forEach(n=>{const l=o[o.length-1];if(l&&n===l[1]+1)l[1]=n;else o.push([n,n])});return o.map(([a,b])=>a===b?''+a:b===a+1?a+', '+b:a+'–'+b)};
-const epShort=w=>{if(!w)return'';if(typeof w==='string')return'Out '+MON[+w.slice(5)-1]+' '+w.slice(0,4);const r=epRuns(w),c=r.slice(0,2);return'Ep '+c.join(', ')+(r.length>2?'\u00a0+':'')};
+const epShort=w=>{if(!w)return'';if(typeof w==='string')return'Released '+MON[+w.slice(5)-1]+' '+w.slice(0,4);const r=epRuns(w),c=r.slice(0,2);return'Ep '+c.join(', ')+(r.length>2?'\u00a0+':'')};
 function epBox(w,ser,g){
- const e=el('div','cv-ep');
- if(Array.isArray(w))e.append(el('b',null,(w.length>1?'Episodes ':'Episode ')+epRuns(w).join(', ')),el('span',null,(SERN[ser]?SERN[ser]+(/!$/.test(SERN[ser])?' ':'. '):'')+'There may be more.'));
- else e.append(el('b',null,w?'Came out in '+MON[+w.slice(5)-1]+' '+w.slice(0,4):'Episode not recorded'),el('span',null,''+(g==='yugioh'&&!ser?'No episode is listed for this deck, for example because it is from a movie.':'It belongs to this deck, but we don\'t know which episode shows it.')+''+(w?' The release month gives you a rough idea.':'')));
- return e}
+ // Nothing shows until the button is pressed, so it never sits over the card.
+ const e=el('div','cv-when');if(!w)return e;
+ const eps=Array.isArray(w),word=eps?'episodes':'release date';
+ const text=eps?(w.length>1?'Episodes ':'Episode ')+epRuns(w).join(', ')+(SERN[ser]?' of '+SERN[ser]:''):'Released '+MON[+w.slice(5)-1]+' '+w.slice(0,4);
+ const b=el('button','btn','Show '+word),o=el('p','cv-when-t',text);b.type='button';b.setAttribute('aria-expanded','false');o.hidden=true;
+ b.addEventListener('click',()=>{o.hidden=!o.hidden;b.setAttribute('aria-expanded',String(!o.hidden));b.textContent=(o.hidden?'Show ':'Hide ')+word});
+ e.append(b,o);return e}

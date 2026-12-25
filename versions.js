@@ -121,7 +121,7 @@ const VERS={
 
 /* Yu-Gi-Oh!: every character has a home series, the first PGEN row they are in, and their season tabs are arcs of it (home: 1).
    A deck from the show belongs there too, unless its label names GX. [] = only under All: no series on this site owns it. */
-{const Y='Duel Monsters',X='GX',F="5D's",E='ZEXAL',A='ARC-V',V='VRAINS',cards={},decks={},T=GAMES.yugioh.tabs,put=(v,...t)=>t.forEach(x=>cards[x]=v);
+{const Y='Duel Monsters',X='GX',F="5D's",E='ZEXAL',A='ARC-V',V='VRAINS',SV='SEVENS',GR='GO RUSH!!',cards={},decks={},T=GAMES.yugioh.tabs,put=(v,...t)=>t.forEach(x=>cards[x]=v);
  const S={'dark-magician':Y,'blue-eyes':Y,'red-eyes':Y,'elemental-hero':X,'cyber-dragon':X,'evil-hero':X,synchro:F,blackwing:F,utopia:E,pendulum:A,salamangreat:V,cyberse:V};
  for(const d of DECKS.yugioh)decks[d.id]=cards[d.name]=cards[d.name+' matchups']=cards[d.from+' matchups']=S[d.id]?[S[d.id]]:[];
  T.Generations.forEach(x=>{const g=x.g||'';if(/^\d{4}/.test(g)&&g!=='2022')cards[x.t]=/Duel Monsters|Worldwide/.test(g)?[Y]:[X,F,E,A,V].filter(k=>g.includes('\u00b7 '+k))});
@@ -133,7 +133,7 @@ const VERS={
  put([F],'Black Whirlwind search chain','Quillbolt Hedgehog Synchro');put([X],'Miracle Fusion double fuse','Cyberload Fusion recovery','Cyber Dragon Infinity','Adusted Gold HERO search');
  put([Y],'Trade-In draw','Black Stone of Legend loop','Maiden with Eyes of Blue combo','Free Dark Magician','Red-Eyes Fusion from the Deck');
  put([V],"Falco's reusable Traps",'Micro Coder Link Summon');put([],'Gateway of the Six search');put([A],'Monkeyboard Pendulum setup');put([E],'Utopia Double finisher');put([Y,E],'Burn finisher');
- const list=[[Y,'2000 to 2004'],[X,'2004 to 2008'],[F,'2008 to 2011'],[E,'2011 to 2014'],[A,'2014 to 2017'],[V,'2017 to 2019']];
+ const list=[[Y,'2000 to 2004'],[X,'2004 to 2008'],[F,'2008 to 2011'],[E,'2011 to 2014'],[A,'2014 to 2017'],[V,'2017 to 2019'],[SV,'2020 to 2022'],[GR,'2022 to 2025']];
  VERS.yugioh={ask:'Which Yu-Gi-Oh! series are you into?',hideEmpty:1,home:1,mixed:['Lore','Card types'],list,eras:Object.fromEntries(list.map(([k])=>[k,[k]])),later:{},
   label:(h,id)=>h===A?A:/\bGX$/.test(h)?X:sver('',id),cards,decks,adecks:{}}}
 

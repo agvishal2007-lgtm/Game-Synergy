@@ -1375,3 +1375,37 @@ html body .vbar.vdrop.one .pick-list .stab small,html body .pick.many:not(.vbar 
 html body .pick-now.pick-now,html body .pick.many .psec-b.pick-list>button.stab{padding-right:17%}
 html body .pick-now.pick-now{padding-left:17%}
 @media(max-width:759px){html body .vbar.vdrop .pick.many .pick-list .stab.stab{padding-right:18%}html body .vbar.vdrop.one .pick.many .pick-list .stab.stab{padding-right:16px}}
+
+/* Ace, partner and deck cards sit in the middle of their box, in every game. */
+.profile .ptiles{display:flex;flex-wrap:wrap;justify-content:center}
+.profile .ptiles>.ptile{flex:0 1 340px;min-width:min(280px,100%)}
+.profile .tmem .ptiles>.ptile{flex-basis:100%}
+.profile .adks{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.profile .adks>*{flex:0 0 150px;min-width:0}
+.profile .adks>[open]{flex-basis:100%}
+
+/* A character's pictures through the seasons, across the top of All versions. */
+.phero .growth{grid-column:1/-1;flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.growth figure{margin:0;flex:0 1 140px;min-width:96px;text-align:center}
+.growth img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px}
+.growth figcaption{margin-top:6px;font-size:13px;font-weight:700}
+.phero:has(>.growth){flex-direction:column;align-items:center;text-align:center}
+.phero:has(>.growth)>.ptext{width:100%}
+.phero .growth{flex:none}
+.phero:has(>.growth) .ptext div{justify-content:center}
+
+/* A deck box is one button: pressing it opens the whole deck. */
+.dbox>.dbox-go{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:6px;cursor:pointer;background:none;border:0;box-shadow:none;color:inherit;font:inherit}
+.dbox>.dbox-go:hover .dbox-box,.dbox>.dbox-go:focus-visible .dbox-box{transform:translateY(-4px) rotate(-1.5deg)}
+
+/* Episode numbers and release dates show only after pressing Show dates. */
+.deck:not(.dates) .ct-e,.deck:not(.dates) .dv-epnote{display:none}
+
+.cv-when{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 0}.cv-when:empty{display:none}.cv-when-t{margin:0;font-weight:700}
+/* The hint above a deck's cards. */
+.dv-tap{display:flex;align-items:center;justify-content:center;gap:10px;width:fit-content;margin:16px auto 6px;padding:10px 20px;border-radius:999px;font-weight:800;color:var(--text);background:color-mix(in srgb,var(--accent) 22%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 60%,var(--line))}
+.cardv .cv-top{margin-bottom:22px}
+.cardv .cv-when{margin:12px 0 0}
+/* The card name sits over the middle of the card, with equal room both sides. */
+.dialog.cardv .cv-top,.dialog.cardv .cv-text{text-align:center}
+.dialog.cardv .cv-top h2,.dialog.cardv .cv-text>h2{padding:0 44px;margin-left:auto;margin-right:auto;text-align:center}

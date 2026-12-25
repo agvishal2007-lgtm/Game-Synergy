@@ -20,6 +20,8 @@ async function sharpen(im,width){
  const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||!e.target.clientWidth)return;seen.unobserve(e.target);
   const need=e.target.clientWidth*(window.devicePixelRatio||1);sharpen(e.target,need>380?700:400)}),{rootMargin:'300px'});
  const watch=n=>{if(n.nodeType!==1)return;const L=n.tagName==='IMG'?[n]:n.querySelectorAll('img');
+  // The wiki only hands out pictures to a request that does not say which site it came from.
+  for(const i of L)if((i.getAttribute('src')||'').includes('static.wikia.nocookie.net'))i.referrerPolicy='no-referrer';
   for(const i of L)if(LOCAL.test(i.getAttribute('src')||'')&&!i.dataset.sharp){const go=()=>seen.observe(i);i.complete?go():i.addEventListener('load',go,{once:true})}};
  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(watch))).observe(document.documentElement,{childList:true,subtree:true});
  watch(document.body||document.documentElement);
