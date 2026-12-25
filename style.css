@@ -1477,3 +1477,45 @@ html body .deck .dv-grid .ct-n{min-height:0}
 @media(max-width:520px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 html body .tprofile .ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 html body .tprofile .ptiles>*{max-width:none;width:auto}
+.tprofile .thero .tc-em{height:auto;max-height:260px;max-width:min(440px,100%);width:100%}
+
+/* Phones: search on the left and Show on the right, in one row, with the cards close under it. */
+@media(max-width:759px){
+html body .pbar:not(:has(#pgen)){grid-template-columns:minmax(0,1fr) 148px;gap:8px;align-items:start}
+html body .pbar:not(:has(#pgen)) .psearch{max-width:none;height:48px;min-height:0;padding-left:10px}
+html body .pbar:not(:has(#pgen)) .psearch input{min-height:0;height:100%;font-size:16px;text-overflow:ellipsis}
+html body .pbar:not(:has(#pgen))>.psels{display:block;justify-self:stretch;min-width:0}
+html body .pbar:not(:has(#pgen)) .funk{width:100%;max-width:none;position:relative}
+html body .pbar:not(:has(#pgen)) .funk-now{height:48px;padding:4px 8px;justify-content:center}
+html body .pbar:not(:has(#pgen)) .funk-now small{font-size:9px}
+html body .pbar:not(:has(#pgen)) .funk-now b{font-size:14px;line-height:1.2}
+html body .pbar:not(:has(#pgen)) .funk-list{position:absolute;left:auto;right:0;top:100%;width:250px;max-height:min(60vh,420px);overflow:auto}
+html body .pbar+#pbody{margin-top:0}
+html body .pbar+#pbody>.pgroup:first-child{margin-top:14px}
+}
+@media(max-width:759px){html body main .pbar+#pbody{margin-top:8px!important}html body #pbody>.pcount{margin:0}html body #pbody>.pcount+.pgroup{margin-top:8px}}
+@media(max-width:759px){html body .pbar:not(:has(#pgen)) label.psearch{padding:0 6px 0 10px;gap:6px}html body .pbar:not(:has(#pgen)) .psearch input{padding:0}html body .pbar:not(:has(#pgen)) .psearch input::placeholder{font-size:14px}}
+
+/* Trigger symbols are shown no bigger than their printed detail allows. */
+html body .syms img[src*="vg-tg-crit.w"],html body .syms img[src*="vg-tg-draw.w"],html body .syms img[src*="vg-tg-heal.w"],html body .syms img[src*="vg-tg-stand.w"]{height:70px}
+html body .syms img[src*="vg-tg-over"]{height:40px}
+
+/* Small words stay readable on phones, and the walkthrough button keeps one line. */
+@media(max-width:759px){
+html body .dict-mat span{font-size:11px;line-height:1.2}
+html body .dict-mat text,html body main svg text{font-size:max(11px,1em)}
+html body main small{font-size:max(11.5px,.85em)}
+html body .pbar .funk-now small{font-size:11px!important}
+html body .help .pick-now{padding-left:12px;padding-right:44px}
+html body .help .pick-now>span{font-size:17px;white-space:nowrap}
+}
+
+/* Team pictures put together from the members' photos: every photo whole and square, nothing cut off. */
+html body .tcollage{display:flex;align-items:center;justify-content:center;width:100%;max-width:440px;aspect-ratio:3/2;height:auto;max-height:none;margin:0 auto;padding:0;border:0;background:none}
+html body .tcollage>span{display:flex;flex-wrap:wrap;justify-content:center;align-content:center}
+html body .tcollage img{display:block;width:calc(100% / var(--cols));height:auto;aspect-ratio:1;box-sizing:border-box;padding:2px;margin:0;object-fit:cover;border:0;border-radius:10px;max-width:none;max-height:none}
+html body .thero .tcollage{aspect-ratio:auto;max-width:100%}
+html body .thero .tcollage>span{width:min(100%,calc(var(--cols) * 158px))!important}
+html body .thero .tcollage{flex:none;min-height:0;margin:0 auto 12px}
+@media(max-width:759px){html body .tgrid{grid-template-columns:1fr}html body .tcard .tcollage{aspect-ratio:auto;max-width:100%;flex:none}html body .tcard .tcollage>span{width:min(100%,calc(var(--cols) * 92px))!important}}
+html body .tprofile .thero .tc-em.tcollage{max-height:none;max-width:100%;height:auto;margin:0 auto 14px}

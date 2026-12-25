@@ -31,7 +31,7 @@ const UNOSYM={Skip:'Red Skip',Reverse:'Blue Reverse','Draw Two':'Green Draw Two'
 function symRow(g,k){
  const un=g==='uno'&&(UNOSYM[k]||(typeof UNOMORE!=='undefined'&&UNOMORE[k]));if(un&&typeof unoCard==='function')return Object.assign(el('div','syms uno'),{innerHTML:unoCard(un)});
  let L=(SYM[g]||{})[k];if(!L)return null;const vi=typeof ver!=='undefined'&&ver&&VERS[g]?VERS[g].list.findIndex(x=>x[0]===ver):-1;if(vi>=0)L=L.filter(x=>x[2]===undefined||x[2]===(vi>=9?1:0));const d=el('div','syms');
- L.forEach(([f,cap])=>{const fig=el('figure'),im=el('img');im.src='images/sym/'+f+(f.startsWith('mtg-')||f.startsWith('vg-')||f.startsWith('ygo-')||f.startsWith('bk-')?'.webp':'');im.alt=k+' symbol';fig.append(im);if(cap)fig.append(el('figcaption',null,cap));d.append(fig)});return d}
+ L.forEach(([f,cap])=>{const fig=el('figure'),im=el('img');{const u='images/sym/'+f+(f.startsWith('mtg-')||f.startsWith('vg-')||f.startsWith('ygo-')||f.startsWith('bk-')?'.webp':'');im.src=typeof iv==='function'?iv(u):u}im.alt=k+' symbol';fig.append(im);if(cap)fig.append(el('figcaption',null,cap));d.append(fig)});return d}
 // Puts the printed symbol into a card's own text, right where the card shows it.
 function symbolize(root,g){
  const re=g==='vanguard'?/counter[ -]?blast|soul[ -]?blast|counter[ -]?charge|soul[ -]?charge/gi:g==='magic'?/\{[TWUBRGCX]\}/g:null;if(!re)return root;
