@@ -738,7 +738,7 @@ function route(){
  if(pm&&GAMES[pm[1]]&&typeof PEOPLE!=='undefined'&&PEOPLE[pm[1]]){game=pm[1];tab=PEOPLE[game].tab;profile(pm[2])}
  else if(dm&&GAMES[dm[1]]){game=dm[1];const keys=Object.keys(GAMES[game].tabs);tab=keys.includes('Decks')?'Decks':keys[0];page(true);setNav();setTimeout(()=>openDeck(dm[2]));return}
  else if(GAMES[k]){game=k;const keys=Object.keys(GAMES[k].tabs);if(!prev||(prev!==k&&prefs().fresh)||!keys.includes(tab))tab=keys[0];if(pendingTab&&keys.includes(pendingTab))tab=pendingTab;pendingTab=null;page(true)}
- else if(k==='ask'){game='';tab=undefined;askPage()}
+ else if(k==='ask'||k.startsWith('ask/')){const g=k.slice(4);game=GAMES[g]?g:'';tab=undefined;askPage(game)}
  else if(k==='quiz'){game='';tab=undefined;quizPage()}
  else if(Object.hasOwn(FQ,k)){game=FQ[k].game;tab=undefined;findPage(k)}
  else if(k==='calc'){game='';tab=undefined;calcPage()}
@@ -879,31 +879,32 @@ function askFind(q,gk){
   res.push({e,s})}
  res.sort((a,b)=>b.s-a.s);
  return{words:forms.flat(),res:res.slice(0,5).map(r=>r.e)}}
-function askPage(){
- setAccent(ALLC);document.title='Game Coach · Game Synergy';
- let sel='';app.textContent='';
+/* #/ask lists the coaches; #/ask/<game> is that game's own coach. */
+function askPage(sel){
+ const name=sel?GAMES[sel].short+' Game Coach':'Game Coach';
+ setAccent(sel?GAMES[sel].color:ALLC);document.title=name+' · Game Synergy';
+ app.textContent='';
  const wrap=el('div','enter ask');
- wrap.innerHTML='<section class="hero"><p class="eyebrow">Help during a game</p><h1 class="grad">Game Coach</h1><p class="muted lead">Pick your game, then say what is happening or type a word you do not know.</p></section>';
- const card=el('div','card'),pills=el('div','ask-g');pills.setAttribute('role','group');pills.setAttribute('aria-label','Pick a game');
+ wrap.innerHTML=`<section class="hero"><p class="eyebrow">Help during a game</p><h1 class="grad">${name}</h1><p class="muted lead">${sel?'Say what is happening or type a word you do not know.':'Every game has its own coach. Pick yours.'}</p></section>`;
+ if(!sel){const list=el('div','card'),g=el('div','ask-g');
+  Object.keys(GAMES).forEach(k=>{const b=el('button');b.type='button';b.style.setProperty('--c',GAMES[k].color);b.innerHTML=gameIcon(k,22);b.append(el('span','',GAMES[k].short+' coach'));b.addEventListener('click',()=>{location.hash='#/ask/'+k});g.append(b)});
+  list.append(g);wrap.append(list);app.append(wrap);setNav();return}
+ const card=el('div','card'),all=el('button','btn ask-all','‹ All coaches');all.type='button';all.addEventListener('click',()=>{location.hash='#/ask'});
  const ex=el('div','ask-ex'),out=el('div','ask-res'),sits=el('div','ask-sits');out.setAttribute('aria-live','polite');
  const lab=el('label','ask-l','What is going on?');lab.htmlFor='ask-q';
- const ta=el('textarea');ta.id='ask-q';ta.rows=3;ta.placeholder='For example: my opponent chained a card to my spell. What happens first?';
+ const ta=el('textarea');ta.id='ask-q';ta.rows=3;ta.placeholder='For example: '+(ASK_EX[sel]||ASK_EX[''])[0];
  const row=el('div','ask-row'),go=el('button','btn primary','Ask the coach');go.type='button';
  row.append(go,el('span','muted','Answers come from this site’s guides. At a tournament, the judge decides.'));
- const mk=(k,label)=>{const b=el('button');b.type='button';b.dataset.k=k;b.style.setProperty('--c',k?GAMES[k].color:ALLC);b.innerHTML=gameIcon(k||'all',22);b.append(el('span','',label));return b};
- const paintPills=()=>pills.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===sel)));
  const paintEx=()=>{ex.textContent='';(ASK_EX[sel]||ASK_EX['']).forEach(t=>{const b=el('button','',t);b.type='button';b.addEventListener('click',()=>{ta.value=t;run()});ex.append(b)})};
  const sitCard=x=>{const c=el('div','card coach-sit'),l=el('ul');x.points.forEach(t=>l.append(el('li','',t)));c.append(el('span','tag',GAMES[x.g].short),el('h3','',x.title),el('h4','','What you can do'),l);return c};
- const paintSits=()=>{sits.textContent='';if(!sel)return;sits.append(el('p','muted','Or pick your situation:'));SITUATIONS[sel].forEach(([title,,points])=>{const b=el('button','',title);b.type='button';b.addEventListener('click',()=>{ta.value=title;out.textContent='';out.append(sitCard({g:sel,title,points}));out.scrollIntoView({block:'nearest'})});sits.append(b)})};
- pills.append(mk('','Any game'),...Object.keys(GAMES).map(k=>mk(k,GAMES[k].short)));
- pills.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;paintPills();paintEx();paintSits();out.textContent='';if(ta.value.trim())run()});
+ const paintSits=()=>{sits.textContent='';sits.append(el('p','muted','Or pick your situation:'));SITUATIONS[sel].forEach(([title,,points])=>{const b=el('button','',title);b.type='button';b.addEventListener('click',()=>{ta.value=title;out.textContent='';out.append(sitCard({g:sel,title,points}));out.scrollIntoView({block:'nearest'})});sits.append(b)})};
  function run(){
   const q=ta.value.trim();out.textContent='';
   if(!q){out.append(el('p','muted','Type what is going on first, or tap an example.'));ta.focus();return}
   const r=askFind(q,sel),sit=coachSituations(q,sel),words=coachWords(q,sel);
   sit.forEach(x=>out.append(sitCard(x)));
-  if(words.length){const c=el('div','card coach-words'),d=el('dl');words.forEach(x=>{const w=el('div');w.append(el('dt','',x.word+(sel?'':' · '+GAMES[x.g].short)),el('dd','',x.meaning));d.append(w)});c.append(el('h3','','What it means'),d);out.append(c)}
-  if(!r.res.length){if(sit.length||words.length)return;const c=el('div','card');c.append(el('p','','Nothing on this site matched those words. Try fewer or simpler words, like the name of a rule or card, or pick a different game.'));out.append(c);return}
+  if(words.length){const c=el('div','card coach-words'),d=el('dl');words.forEach(x=>{const w=el('div');w.append(el('dt','',x.word),el('dd','',x.meaning));d.append(w)});c.append(el('h3','','What it means'),d);out.append(c)}
+  if(!r.res.length){if(sit.length||words.length)return;const c=el('div','card');c.append(el('p','','Nothing on this site matched those words. Try fewer or simpler words, like the name of a rule or card.'));out.append(c);return}
   out.append(el('h2','',r.res.length===1?'Related page':'Related pages'));
   r.res.forEach(e=>{const c=el('div','card'),t=el('span','tag',e.where);c.append(t,el('h3','',e.title));
    const lo=e.text.toLowerCase();let idx=-1;for(const w of r.words){const i=lo.indexOf(w);if(i>=0&&(idx<0||i<idx))idx=i}
@@ -912,7 +913,7 @@ function askPage(){
   out.append(el('p','muted','Not what you needed? Try other words, or open the Rules tab of your game.'))}
  go.addEventListener('click',run);
  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run()}});
- paintPills();paintEx();paintSits();card.append(pills,lab,ta,row,ex,sits);wrap.append(card,out);app.append(wrap);setNav();
+ paintEx();paintSits();card.append(lab,ta,row,ex,sits);wrap.append(all,card,out);app.append(wrap);setNav();
 }
 function openHelp(){
  if(document.querySelector('.overlay:not([hidden])'))return;
@@ -933,7 +934,9 @@ function openHelp(){
   if(b.dataset.step)return choose(at+ +b.dataset.step);
   /* Picking a walkthrough starts it. */
   if(b.dataset.walk!==undefined){choose(+b.dataset.walk);const g=WALKS[at][0];box.querySelector('.x').click();if((location.hash.split('/')[1]||'')!==g)location.hash='#/'+g;setTimeout(startTour,800)}});
- const coach=el('button','slant help-coach','Game Coach');coach.type='button';coach.addEventListener('click',()=>{box.querySelector('.x').click();location.hash='#/ask'});
+ /* The coach for the game you are looking at, or the list of coaches. */
+ const parts=location.hash.split('/'),cg=parts[1]==='ask'?parts[2]:parts[1],cgame=GAMES[cg]?cg:'';
+ const coach=el('button','slant help-coach',cgame?GAMES[cgame].short+' Game Coach':'Game Coach');coach.type='button';coach.addEventListener('click',()=>{box.querySelector('.x').click();location.hash='#/ask'+(cgame?'/'+cgame:'')});
  const rules=el('p','help-rules','Stuck in a game? Game Coach has answers.');
  const foot=el('p');foot.append(el('span','mut','Game Synergy is fan-made and not affiliated with the game companies. '),a('#/privacy','Privacy Policy'),' \u00b7 ',a('#/terms','Terms of Use'));
  box.append(h2,el('h3','','Walkthroughs'),row,ac,coach,rules,foot);

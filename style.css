@@ -1409,3 +1409,4 @@ html body .pick-now.pick-now{padding-left:17%}
 /* The card name sits over the middle of the card, with equal room both sides. */
 .dialog.cardv .cv-top,.dialog.cardv .cv-text{text-align:center}
 .dialog.cardv .cv-top h2,.dialog.cardv .cv-text>h2{padding:0 44px;margin-left:auto;margin-right:auto;text-align:center}
+.ask .ask-all{display:block;margin:0 auto 14px}
