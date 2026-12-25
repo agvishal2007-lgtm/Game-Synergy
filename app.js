@@ -448,6 +448,10 @@ const inVer=p=>{if(ver&&(NOTIN[game+':'+p.id]||[]).includes(ver))return false;co
 /* The version a deck from the show belongs to: its own label, then versions.js, then the only version its owner is in. */
 const isV=(d,v)=>Array.isArray(d)?d.includes(v):d===v;
 function adver(id,i){if(VERS[game].eras){const d=VERS[game].adecks[id+':'+i];if(d==='G*'){const a=pgens({id}).filter(n=>VG.includes(n));return a.length?a:VG}if(d==='O*'){const a=pgens({id}).filter(n=>VO.includes(n));return a.length?a:VO}return d||VERS[game].label(ADK[game][id][i][0].split(' \u00b7 ')[0],id)}const h=ADK[game][id][i][0].split(' \u00b7 ')[0],V=VERS[game],g=pgens({id});return V.list.some(x=>x[0]===h)?h:V.adecks[id+':'+i]||(ADK[game][id][i][0].includes(' \u00b7 ')||g.length!==1?'':g[0])}
+/* With one season picked, a profile shows that season's decks. A deck tagged to several seasons, such as a movie deck,
+   only stands in when the character has nothing of that season's own. */
+function seasonOnly(id){const own=(ADK[game][id]||[]).some((_,i)=>{const d=adver(id,i);return !Array.isArray(d)&&d===ver});
+ return i=>{const d=adver(id,i);return Array.isArray(d)?!own&&d.includes(ver):d===ver}}
 /* A character's Bakugan in the picked series. A group whose label names no series is always kept. */
 const bkOf=id=>(ABK[id]||[]).filter(([n])=>!ver||!sver(n)||sver(n)===ver);
 /* A combo belongs to a deck when the deck holds every card it uses. */
@@ -691,7 +695,7 @@ function profile(id){faces();
  ${game==='vanguard'&&!owner&&VAVU[p.name]?avuHTML(p):PB.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&PB.length>1?'Buddies':PARTNER[game]}</h2>${owner?ptiles([{href:`#/${game}/c/${owner.id}`,img:owner.x&&owner.x.img,name:owner.name,cap:'Buddy of'}]):''}${PB.length&&game==='buddyfight'?buds(PB.map(n=>[n,Object.keys(BUDS[p.name]||{}).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?ptiles(p.partner.map(n=>game==='bakugan'?bkTile(n,p):({name:n,img:game==='bakugan'?iv('images/bk/partner-'+slug(n)+'.webp'):CDIR[game]?shotSrc(game,n):'',card:!!CDIR[game]&&game!=='bakugan'}))):''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${aboutHTML(game,p)}
  ${SS&&SS.length?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?cap(pron(game,p.id).p)+' story':cap(pron(game,p.id).p)+(ver?' deck in '+ver:' deck, season by season')}</h2>${game==='magic'||game==='bakugan'?'':'<p class="muted">'+(ver?'':'What changed in the deck each season. ')+'The card lists are under Decks from the show.</p>'}${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?SS.map(s=>({...s,b:BUDS[p.name][s.n]})):SS,charId(p.name))}</section>`:''}
- ${(h=>h?`<section class="card psec"><h2>Decks from the show</h2><p class="muted">${ADNOTE} Tap a box to open it.</p>${h}</section>`:'')(charId(p.name)?adeckRest(p.id,SS,ver&&VERS[game]?i=>isV(adver(p.id,i),ver):null):'')}
+ ${(h=>h?`<section class="card psec"><h2>Decks from the show</h2><p class="muted">${ADNOTE} Tap a box to open it.</p>${h}</section>`:'')(charId(p.name)?adeckRest(p.id,SS,ver&&VERS[game]?seasonOnly(p.id):null):'')}
  ${game==='bakugan'&&bkOf(p.id).length?`<section class="card psec"><h2>All ${pron(game,p.id).p} Bakugan</h2>${bkOf(p.id).map(([n,L])=>`${n?`<h3 class="adh">${n}</h3>`:""}<ul class="bkl">${L.map(y=>`<li>${y}</li>`).join('')}</ul>`).join('')}</section>`:''}
  ${game==='magic'&&ds.length?`<section class="card psec"><h2>${game==='magic'?'Decks that play this card':p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">${game==='magic'?'Decks on this site that run a version of this planeswalker.':'Real decks on this site in the same style. They are learning decks, not the exact decks from the show.'}</p><div class="adks">${ds.map(dbBtn).join('')}</div></section>`:''}
  ${rel.length?`<section class="card psec" id="related">${['Allies','Friends','Rivals','Rivals and enemies','Villains'].map(n=>[n,rel.filter(([r,l])=>relGroup(p,r,l)===n)]).filter(x=>x[1].length).map(([n,L])=>`<div class="prelg"><h2>${n}</h2><div class="prel">${L.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${pname(r)}</b><small>${l}</small></span></a>`).join('')}</div></div>`).join('')}</section>`:''}
@@ -725,7 +729,7 @@ function page(anim,focusKey){faces();
  /* Search or a quiz sent you to a card from another version: go back to all versions so it can be seen. */
  if(ver&&pendingCard&&Array.isArray(t)&&t.some(c=>strip(c.t)===pendingCard)&&!vcards(t,tab).some(c=>strip(c.t)===pendingCard)){const all={...prefs().ver};delete all[game];GS_PREFS.set({ver:all});ver=''}
  setAccent(g.color);let[sec,cnt]=stats(game);if(ver){sec=vtabs(game).length;cnt=Object.entries(g.tabs).reduce((n,[tn,v])=>n+(Array.isArray(v)?vcards(v,tn).length:v==='people'?PEOPLE[game].list.filter(inVer).length:0),0)}
- app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${verBar()}${Object.entries(FQ).filter(([k,q])=>q.game===game&&!(ver&&(VERS[game].noquiz||[]).includes(ver))).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card} ›</a>`).join('')}${menu()}
+ app.innerHTML=`<div class="${anim?'enter':''}"><div class="ghead"><div class="gicon">${gameIcon(game,84)}</div><div><h1>${g.name}</h1><p class="muted">${g.blurb}</p><div class="chips"><span class="chip">${sec} sections</span><span class="chip">${cnt} cards</span></div></div></div>${verBar()}<div class="cq-row">${Object.entries(FQ).filter(([k,q])=>q.game===game&&!(ver&&(VERS[game].noquiz||[]).includes(ver))).map(([k,q])=>`<a class="btn cq-top" href="#/${k}">${q.card}\u00a0›</a>`).join('')}<a class="btn cq-top" href="#/ask/${game}">${g.short} Game Coach\u00a0›</a></div>${menu()}
  ${t=='search'?search():t=='words'?dictHTML():t=='people'?people():(tab==='Generations'?guideHTML():'')+(game==='magic'&&tab==='Combos'&&inV(VERS.magic.cards['Infinite life drain'])?combo():'')+(vgone(tab,t)?verNone(tab):'')+sectioned(tab,tab==='Combos'?byDeck(vcards(t,tab)):vcards(t,tab),TL.includes(tab))+(tab==='Decks'?showDecks():'')}</div>`;
  if(focusKey){const el=[...app.querySelectorAll('[data-group],[data-tab],[data-a]')].find(e=>(e.dataset.group?'g:'+e.dataset.group:e.dataset.tab||e.dataset.a)===focusKey);if(el)el.focus({preventScroll:true})}
  if(t=='people')filterPeople();
@@ -1056,3 +1060,8 @@ function openDeck(id){
   .catch(()=>{status.textContent='Card pictures could not load. You may be offline. The decklist still works.'})
  }
 }
+
+/* A way back up on long pages: it shows once you are well down the page. */
+{const b=el('button','to-top','↑ Top');b.type='button';b.hidden=true;b.setAttribute('aria-label','Back to the top of the page');
+ b.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+ addEventListener('scroll',()=>{b.hidden=scrollY<innerHeight*1.5},{passive:true});addEventListener('hashchange',()=>{b.hidden=true});document.body.append(b)}

@@ -34,6 +34,10 @@ const CALC={
   f:[['g1','Your Bakugan\'s G-Power',450],['gate1','Your Gate Card bonus',0],['ab1','Your Ability Card bonuses',0],['g2','Opponent\'s G-Power',400],['gate2','Their Gate Card bonus',0],['ab2','Their Ability Card bonuses',0]],
   run(v){const a=v.g1+v.gate1+v.ab1,b=v.g2+v.gate2+v.ab2;
    return{ok:a>b?true:a<b?false:null,big:a>b?'Your Bakugan wins':a<b?'Their Bakugan wins':'It is a tie',lines:[`Your total: ${a} Gs. Theirs: ${b} Gs.`,a===b?'Check your rulebook for how ties are settled.':`The gap is ${Math.abs(a-b)} Gs.`,'Gate and Ability Cards can also change who wins in other ways, so read each card.']}}},
+ onepiece:{t:'Power against power',d:'An attack succeeds when the attacker\'s power is equal to or higher than the defender\'s power. Counter cards add power to the card being attacked.',
+  f:[['ap','Attacker power',5000],['don','DON!! given to the attacker (+1000 each, on your turn)',0],['abonus','Other power bonuses',0],['tgt','Target',['A Leader','A rested Character']],['dbl','Attacker has Double Attack',false],['dp','Defender power',5000],['counter','Counter power added',0]],
+  run(v){const atk=v.ap+v.don*1000+v.abonus,def=v.dp+v.counter,hit=atk>=def;
+   return{ok:hit,big:hit?'The attack succeeds':'The attack fails',lines:[`Attack: ${atk.toLocaleString()} power. Defense: ${def.toLocaleString()}.`,hit?(v.tgt===0?`The Leader takes ${v.dbl?2:1} damage from Life.`:'The Character is K.O.\'d.'):`The defender is ${(def-atk).toLocaleString()} power ahead.`,hit?`To stop it, use a Blocker, or add at least ${((Math.floor((atk-def)/1000)+1)*1000).toLocaleString()} counter power.`:'Nothing happens to the defender.']}}},
  uno:{t:'Round score',d:'When someone plays their last card, they score points for every card still in the other players\' hands. The first player to 500 points wins.',
   f:[['num','Total of the number cards left (face value)',0],['act','Skip, Reverse and Draw Two cards left',0],['wild','Wild and Wild Draw Four cards left',0],['have','Winner\'s score before this round',0]],
   run(v){const pts=v.num+v.act*20+v.wild*50,tot=v.have+pts;
@@ -58,7 +62,7 @@ function calcPage(){
   C.f.forEach(([id,label,def])=>{const row=cel('label','calc-row');
    if(Array.isArray(def)){row.append(cel('span',null,label));const s=cel('select');def.forEach((o,i)=>{const op=cel('option',null,o);op.value=i;s.append(op)});inputs[id]=s;row.append(s)}
    else if(typeof def==='boolean'){row.classList.add('chk');const c=cel('input');c.type='checkbox';c.checked=def;inputs[id]=c;row.append(c,cel('span',null,label))}
-   else{row.append(cel('span',null,label));const n=cel('input');n.type='number';n.inputMode='numeric';n.value=def;n.min='0';n.step=gk==='vanguard'||gk==='buddyfight'?'1000':gk==='yugioh'?'100':gk==='bakugan'?'10':'1';inputs[id]=n;row.append(n)}
+   else{row.append(cel('span',null,label));const n=cel('input');n.type='number';n.inputMode='numeric';n.value=def;n.min='0';n.step=(gk==='onepiece'&&id!=='don')||gk==='vanguard'||gk==='buddyfight'?'1000':gk==='yugioh'?'100':gk==='bakugan'?'10':'1';inputs[id]=n;row.append(n)}
    form.append(row)});
   const calc=()=>{const v={};for(const k in inputs){const e=inputs[k];v[k]=e.type==='checkbox'?e.checked:e.tagName==='SELECT'?+e.value:Math.max(0,+e.value||0)}
    const r=C.run(v);out.className='calc-out '+(r.ok===true?'win':r.ok===false?'lose':'even');out.innerHTML='';out.append(cel('p','calc-big',r.big));const ul=cel('ul');r.lines.forEach(l=>ul.append(cel('li',null,l)));out.append(ul)};

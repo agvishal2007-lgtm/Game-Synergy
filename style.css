@@ -1410,5 +1410,18 @@ html body .pick-now.pick-now{padding-left:17%}
 .dialog.cardv .cv-top,.dialog.cardv .cv-text{text-align:center}
 .dialog.cardv .cv-top h2,.dialog.cardv .cv-text>h2{padding:0 44px;margin-left:auto;margin-right:auto;text-align:center}
 .ask .ask-all{display:block;margin:0 auto 14px}
-html body button.slant.home-coach{display:block;width:340px;max-width:100%;min-height:56px;margin:22px auto 6px;padding:10px 28px;font:inherit;font-size:19px;font-style:italic;font-weight:900;cursor:pointer;border:0;color:#fff}
+html body button.slant.home-coach{display:block;width:230px;max-width:100%;min-height:42px;margin:6px auto 0;padding:6px 20px;font:inherit;font-size:15px;font-style:italic;font-weight:900;cursor:pointer;border:0;color:#fff}
 html body button.slant.home-coach:hover,html body button.slant.home-coach:focus-visible{filter:brightness(1.18)}
+.to-top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.to-top[hidden]{display:none}
+
+/* The quiz and coach buttons sit side by side on a game page, so the lessons start higher. */
+.cq-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.cq-row .cq-top{flex:1 1 220px;max-width:320px;margin:0}
+.cq-row+.gmenu{margin-top:24px}
+/* A smaller header away from the home page, so each page's own content comes up sooner. */
+body:not(:has(#greet)) .brand{padding-top:14px}
+body:not(:has(#greet)) .brand .logo{flex-direction:row;font-size:clamp(20px,5.4vw,30px);gap:10px}
+body:not(:has(#greet)) header.brand .tagline{display:none}
+body:not(:has(#greet)) header.brand .logo{margin-bottom:6px}
+@media (max-width:640px){body:not(:has(#greet)) .brand{padding-top:62px}}
