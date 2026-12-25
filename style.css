@@ -1519,3 +1519,10 @@ html body .thero .tcollage>span{width:min(100%,calc(var(--cols) * 158px))!import
 html body .thero .tcollage{flex:none;min-height:0;margin:0 auto 12px}
 @media(max-width:759px){html body .tgrid{grid-template-columns:1fr}html body .tcard .tcollage{aspect-ratio:auto;max-width:100%;flex:none}html body .tcard .tcollage>span{width:min(100%,calc(var(--cols) * 92px))!important}}
 html body .tprofile .thero .tc-em.tcollage{max-height:none;max-width:100%;height:auto;margin:0 auto 14px}
+
+/* "Pick your game" sits close under the All Game Coaches button. */
+html body .home-coach+h2{margin-top:12px!important}
+
+/* The coaches button sits just under the welcome words. */
+html body .hero:has(+.home-coach){padding-bottom:4px!important;margin-bottom:0!important}
+html body .enter>.hero+.home-coach{margin-top:12px!important}
