@@ -689,7 +689,7 @@ function profile(id){faces();
  const rel=p.rel.map(([rid,lbl])=>[P.list.find(x=>x.id===rid),lbl]).filter(r=>r[0]&&((VERS[game]||{}).byCard||inVer(r[0])));
  setTimeout(foldProfile);
  app.innerHTML=`<div class="enter profile${ver&&!VERS[game]?.byCard?' oneseason':''}"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>${profVer(p,picked)}${vnote}
- <section class="phero card">${growth(p)||`<div class="pimg big">${pthumb(p)}</div>`}<div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${pname(p)}</h1>${p.who?`<p class="pwho">${p.who}</p>`:''}${p.d?`<p class="lead">${p.d}</p>`:''}
+ <section class="phero card">${growth(p)||`<div class="pimg big">${pthumb(p)}</div>`}<div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${pname(p)}</h1>${p.who?`<p class="pwho">${p.who}</p>`:''}${p.d?`<p class="lead">${p.d}${finalTurn(p)}</p>`:''}
  ${(FORMS[game+':'+id]||[]).map(([f,t])=>`<figure class="pform"><img src="images/char/${f}.webp" alt="${p.name}, ${t.toLowerCase()}"><figcaption>${t}</figcaption></figure>`).join(' ')}
   <div class="chips">${[...roleChips(p),seasonSub(p),seasonTeam(p)].filter((c,i,a)=>c&&a.indexOf(c)===i).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
  <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
@@ -754,6 +754,10 @@ const TSEAS=(()=>{const L=(ids,caps={})=>ids.split(' ').map(i=>[i,caps[i]||'']),
   'Team TRY3':all('G,G: GIRS Crisis,G: Stride Gate','chrono tokoha shion'),
   'Team Striders':all('G: NEXT','chrono kazuma taiyou',{chrono:'Leader'}),
   'Quatre Knights':all('Legion Mate','aichi kourin gaillard raul philip rati',{aichi:'Leader',kourin:'Second in command',raul:'Turned on the others'})}})();
+/* Who else calls "Final Turn" (Vanguard wiki list): the seasons they call it in, so a season page only says it when true. */
+const FTURN=(()=>{const S1='Season 1',S2='Asia Circuit',S3='Link Joker',S4='Legion Mate',G='G',GC='G: GIRS Crisis',A=' Also calls \'Final Turn\', the phrase Kai introduced.';
+ return {ren:[[S1,S3],' Shares Kai\'s habit of calling \'Final Turn\'.'],aichi:[[S1],' Also calls \'Final Turn\', the phrase Kai introduced; in Season 1 it comes with PSYqualia.'],misaki:[[S1],A],gouki:[[S1],A],kyou:[[S1,S2],A],tetsu:[[S1,S3],A],miwa:[[S1,S3],A],morikawa:[[S1],' Also calls \'Final Turn\', the phrase Kai introduced, in the English dub.'],kiriya:[[S1],A],kenji:[[S2],A],leon:[[S2],' Also calls \'Final Turn\', the phrase Kai introduced, while PSYqualia has a hold on Leon.'],naoki:[[S3],A],gaillard:[[S4],A],raul:[[S4],A],shouma:[[G],A],jaime:[[G],A],shion:[[GC],A],tsuneto:[['G: NEXT'],A],tohya:[['overDress'],A]}})();
+const finalTurn=p=>{const f=game==='vanguard'&&FTURN[p.id];return f&&(!ver||f[0].includes(ver))?f[1]:''};
 /* A single season's profile names only the clan or deck type used in that season, going by that season's decks. */
 const seasonSub=p=>{const sub=p.sub||'';if(!ver||!/ · |, later|, once/.test(sub))return sub;const rows=((typeof ADK!=='undefined'&&ADK[game])||{})[p.id]||[],mine=rows.filter((r,i)=>adver(p.id,i)===ver);
  if(game==='vanguard')return [...new Set(mine.map(r=>String(r[0]).split(' · ').pop().replace(/\s*\(.*\)$/,'')))].join(' · ');
