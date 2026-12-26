@@ -507,10 +507,11 @@ const SROLE={g:{kamui:'Mentor and ally to Chrono',ibuki:'Mentor, rival and ally'
 /* On All versions, a character's season pictures side by side, oldest first, for anyone with two or more. */
 const GERAS=[['s1','Season 1'],['s2','Asia Circuit'],['lj','Link Joker'],['lm','Legion Mate'],['g','G series']];
 /* Season pictures for the other games, keyed by version name. */
-const OPIC={bakugan:{dan:{'Battle Brawlers':'dan-bk1','New Vestroia':'dan-bk2','Gundalian Invaders':'dan-bk3','Mechtanium Surge':'dan-bk4'}},buddyfight:{gao:{'Season 1':'gao-bf1','Hundred':'gao-bfh','Triple D':'gao-bfd','Ace':'gao-bfa'}}};
+const OPIC={bakugan:{shun:{'Battle Brawlers':'shun-bk1','New Vestroia':'shun-bk2','Gundalian Invaders':'shun-bk3','Mechtanium Surge':'shun-bk4'},marucho:{'Battle Brawlers':'','New Vestroia':'marucho-bk2','Gundalian Invaders':'marucho-bk3','Mechtanium Surge':'marucho-bk4'},dan:{'Battle Brawlers':'dan-bk1','New Vestroia':'dan-bk2','Gundalian Invaders':'dan-bk3','Mechtanium Surge':'dan-bk4'}},buddyfight:{tasuku:{'Season 1':'tasuku-bf1','Hundred':'tasuku-bfh','Triple D':'tasuku-bfd','Ace':'tasuku-bfa'},gao:{'Season 1':'gao-bf1','Hundred':'gao-bfh','Triple D':'gao-bfd','Ace':'gao-bfa'}}};
 const opic=f=>iv(`images/char/${f}.jpg`);
+/* An empty name means the character's usual picture already shows that season. */
 const growth=p=>{if(ver)return '';
- if(game!=='vanguard'){const o=(OPIC[game]||{})[p.id];return o?`<div class="growth">${Object.entries(o).map(([n,f])=>`<figure><img src="${opic(f)}" alt="${p.name} in ${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div>`:''}
+ if(game!=='vanguard'){const o=(OPIC[game]||{})[p.id];return o?`<div class="growth">${Object.entries(o).map(([n,f])=>`<figure><img src="${f?opic(f):p.img0||p.x.img}" alt="${p.name} in ${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div>`:''}
  /* Season 1 uses the picture the site shows for that season, when there is no separate file for it. */
  const s1=p.x&&!SFACE.s1.split(' ').includes(p.id)&&prows('Season 1').g.some(([,ids])=>ids.includes(p.id));
  const L=GERAS.filter(([e])=>SFACE[e].split(' ').includes(p.id)||e==='s1'&&s1);if(L.length<2)return '';
