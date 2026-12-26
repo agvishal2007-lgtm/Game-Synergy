@@ -14,3 +14,5 @@
 - Every handoff: above the copy block, say in plain words which model and effort to pick, with a short reason; repeat it inside the block. Pick it for the next task, not from habit.
 - Card pictures (King V, Dec 22, 2026): sharp and readable in every game, small and zoomed. New cards need an entry in hires/<game>.json (see sharp.js). Never outline or dim a card to point at a part: show an upright close-up below it, with the same wording as the side panel.
 - No highlights on cards (King V, Dec 22, 2026; standard, every game): parts are tapped directly, with no boxes, fills, rings or hover colour on the card.
+- Every change applies to every game and every character (King V, Dec 26, 2026; standard): never only the page or person he showed. Season pages show only that season's facts (team, clan or deck type, deck, picture). Check the other games, and say which ones lack the data.
+- Standing rules go in this file and the Notion rules page, not in Claude memory (King V, Dec 26, 2026): memory is only for simple things and is not the source for rules.
