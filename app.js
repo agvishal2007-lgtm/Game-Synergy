@@ -492,9 +492,9 @@ const verNone=t=>`<div class="card vnone"><h3>No ${(TINFO[t]||[t])[0].toLowerCas
 const SERA={'Season 1':'s1','Asia Circuit':'s2','Link Joker':'lj','Legion Mate':'lm'};
 /* Season pictures with the background removed. */
 const SPNG={'Asia Circuit':'kai','Legion Mate':'misaki'};
-const SFACE={s1:'aichi',s2:'aichi kai ren asaka misaki kamui',lj:'aichi kai rekka kamui misaki',lm:'aichi kamui kai misaki',g:'aichi kai misaki kamui naoki shingo emi shin miwa morikawa izaki nagisa asaka tetsu ibuki',v:'aichi kai misaki kamui ibuki ren kenji miwa morikawa izaki nagisa gouki kyou leon'};
+const SFACE={s1:'aichi tetsu kyou kourin shin',s2:'aichi kai ren asaka misaki kamui tetsu miwa kourin suiko morikawa kyou rekka kenji yuri christopher lee leon sharlene jillian',lj:'aichi kai rekka kamui misaki ren asaka tetsu kyou naoki shingo miwa morikawa kourin suiko kenji yuri leon sharlene jillian',lm:'aichi kamui kai misaki ren asaka tetsu naoki shingo miwa morikawa kourin kenji leon sharlene jillian gaillard philip rati raul',g:'leon aichi kai misaki kamui naoki shingo emi shin miwa morikawa izaki nagisa asaka tetsu ibuki',v:'aichi kai misaki kamui ibuki ren kenji miwa morikawa izaki nagisa gouki kyou leon'};
 /* Each team's page lists its members, with the picture from the season being looked at. */
-const TMEM={"Team Q4": [["aichi", "Leader in seasons 1 and 2"], ["kai", ""], ["misaki", ""], ["kamui", ""], ["shin", "Manager"]], "Team Asteroid": [["ren", "Leader"], ["tetsu", "Team member who becomes the coach"], ["asaka", "The team’s Assassin"], ["kai", "Original member, back in Season 2"], ["kyou", "Season 1, thrown out, back later"]], "Team Caesar": [["kenji", "Leader"], ["gai", ""], ["yuri", ""]], "Team S.I.T. Genius": [["christopher", "Leader"], ["lee", ""], ["ali", ""]], "Team TRY3": [["chrono", ""], ["tokoha", ""], ["shion", ""]], "Team Striders": [["chrono", "Leader"], ["kazuma", ""], ["taiyou", ""]], "Team Trinity Dragon": [["tsuneto", "Leader"], ["kei", ""], ["karl", ""]], "Team Demise": [["ibuki", "Former coach"], ["shouma", ""], ["rin", ""], ["kariya", ""], ["taiyou", "Former member"]], "Team Dreadnought": [["leon", "Leader"], ["sharlene", ""], ["jillian", ""]], "Team Blackout": [["megumi", "Leader in DivineZ"], ["danji", "First leader"], ["yuyu", "Former leader"], ["tohya", "Former leader"], ["tomari", ""], ["zakusa", ""], ["urara", ""]], "Team Daybreak": [["mirei", "Leader"], ["haruka", ""], ["danji", ""], ["masanori", "Left the team"]], "Rummy Labyrinth": [["am", ""], ["luna", ""], ["saya", "Leader for the U20"]], "Jaime Flowers": [["tokoha", ""], ["kumi", ""], ["satoru", ""]], "The Company": [["ryuzu", "Leader"], ["shouma", ""], ["hiroki", ""], ["satoru", ""], ["sousuke", ""], ["handa", ""], ["am", "Left the team"], ["luna", ""]], "Quatre Knights": [["aichi", "Leader"], ["kourin", "Second in command"], ["gaillard", ""], ["raul", "Turned on the others"], ["philip", ""], ["rati", ""]]};
+const TMEM={"Team Q4": [["aichi", "Leader in seasons 1 and 2"], ["kai", ""], ["misaki", ""], ["kamui", ""], ["shin", "Manager"]], "Team Asteroid": [["ren", "Leader"], ["tetsu", "Team member who becomes the coach"], ["asaka", "The team’s Assassin"], ["kai", "Original member, back in Season 2"], ["kyou", "Season 1, thrown out, back later"]], "Team Caesar": [["kenji", "Leader"], ["gai", ""], ["yuri", ""]], "Team S.I.T. Genius": [["christopher", "Leader"], ["lee", ""], ["ali", ""]], "Team TRY3": [["chrono", ""], ["tokoha", ""], ["shion", ""]], "Team Striders": [["chrono", "Leader"], ["kazuma", ""], ["taiyou", ""]], "Team Trinity Dragon": [["tsuneto", "Leader"], ["kei", ""], ["karl", ""]], "Team Demise": [["ibuki", "Former coach"], ["shouma", ""], ["rin", ""], ["kariya", ""], ["taiyou", "Former member"]], "Team Dreadnought": [["leon", "Leader"], ["sharlene", ""], ["jillian", ""]], "Team Blackout": [["megumi", "Leader in DivineZ"], ["danji", "First leader"], ["yuyu", "Former leader"], ["tohya", "Former leader"], ["tomari", ""], ["zakusa", ""], ["urara", ""]], "Team Daybreak": [["mirei", "Leader"], ["haruka", ""], ["danji", ""], ["masanori", "Left the team"]], "Rummy Labyrinth": [["am", ""], ["luna", ""], ["saya", "Leader for the U20"]], "Jaime Flowers": [["tokoha", ""], ["kumi", ""], ["satoru", ""]], "The Company": [["ryuzu", "Leader"], ["shouma", ""], ["hiroki", ""], ["satoru", ""], ["sousuke", ""], ["handa", ""], ["am", "Left the team"], ["luna", ""]], "Ultra Rare": [["suiko", ""], ["kourin", ""], ["rekka", ""]], "Quatre Knights": [["gaillard", ""], ["raul", "Turned on the others"], ["philip", ""], ["rati", ""]]};
 const TFULL={'Team Q4':'Team Quadrifoglio (Italian for four-leaf clover)','Team Asteroid':'Team Foo Fighter Apex Limited 4 (AL4)'};
 const TPIC={'Team Q4':'q4','Team Asteroid':'asteroid','Team Caesar':'caesar','Team S.I.T. Genius':'sit','Team TRY3':'try3','Team Striders':'striders','Team Trinity Dragon':'trinity','Team Demise':'demise','Team Dreadnought':'dreadnought','Team Blackout':'blackout','Team Daybreak':'daybreak','Rummy Labyrinth':'rummy','Jaime Flowers':'jaime','The Company':'company','Quatre Knights':'quatre'};
 (GAMES.vanguard.tabs.Teams||[]).forEach(c=>{if(TPIC[c.t])(c.x=c.x||{}).em=`images/team/${TPIC[c.t]}.${TPIC[c.t]==='daybreak'?'png':'webp'}`;if(TFULL[c.t])c.l=[`<b>Full name:</b> ${TFULL[c.t]}`,...(c.l||[])];if(TMEM[c.t])(c.x=c.x||{}).mem=TMEM[c.t]});
@@ -506,19 +506,24 @@ SGUIDE.yugioh=[["Duel Monsters", "Duel Monsters (2000)", [["Story", "Yugi Mutou 
 const SROLE={g:{kamui:'Mentor and ally to Chrono',ibuki:'Mentor, rival and ally'}};
 /* On All versions, a character's season pictures side by side, oldest first, for anyone with two or more. */
 const GERAS=[['s1','Season 1'],['s2','Asia Circuit'],['lj','Link Joker'],['lm','Legion Mate'],['g','G series']];
-const growth=p=>{if(game!=='vanguard'||ver)return '';
+/* Season pictures for the other games, keyed by version name. */
+const OPIC={bakugan:{dan:{'Battle Brawlers':'dan-bk1','New Vestroia':'dan-bk2','Gundalian Invaders':'dan-bk3','Mechtanium Surge':'dan-bk4'}},buddyfight:{gao:{'Season 1':'gao-bf1','Hundred':'gao-bfh','Triple D':'gao-bfd','Ace':'gao-bfa'}}};
+const opic=f=>iv(`images/char/${f}.jpg`);
+const growth=p=>{if(ver)return '';
+ if(game!=='vanguard'){const o=(OPIC[game]||{})[p.id];return o?`<div class="growth">${Object.entries(o).map(([n,f])=>`<figure><img src="${opic(f)}" alt="${p.name} in ${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div>`:''}
  /* Season 1 uses the picture the site shows for that season, when there is no separate file for it. */
  const s1=p.x&&!SFACE.s1.split(' ').includes(p.id)&&prows('Season 1').g.some(([,ids])=>ids.includes(p.id));
  const L=GERAS.filter(([e])=>SFACE[e].split(' ').includes(p.id)||e==='s1'&&s1);if(L.length<2)return '';
- return `<div class="growth">${L.map(([e,n])=>`<figure><img src="${e==='s1'&&s1?p.img0||p.x.img:`images/char/${p.id}-${e}.${e==='g'?'webp':(SPNG[n]||'').split(' ').includes(p.id)?'png':'jpg'}`}" alt="${p.name} in ${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div>`};
-const faces=()=>{if(game!=='vanguard'||!PEOPLE.vanguard)return;syncVer();const era=VG.includes(ver)?'g':ver==='2018 reboot'?'v':SERA[ver]||'';for(const p of PEOPLE.vanguard.list){if(!p.x)continue;if(p.img0===undefined)p.img0=p.x.img;const has=era&&SFACE[era].split(' ').includes(p.id),png=era==='v'&&!['aichi','kai','misaki','kamui','ibuki'].includes(p.id);if(p.role0===undefined)p.role0=p.role;p.role=(SROLE[era]||{})[p.id]||p.role0;p.x.img=has?`images/char/${p.id}-${era}.${SERA[ver]?(SPNG[ver]||'').split(' ').includes(p.id)?'png':'jpg':png?'png':'webp'}`:p.img0}};
+ return `<div class="growth">${L.map(([e,n])=>`<figure><img src="${e==='s1'&&s1?p.img0||p.x.img:iv(`images/char/${p.id}-${e}.${e==='g'?(GJPG.includes(p.id)?'jpg':'webp'):(SPNG[n]||'').split(' ').includes(p.id)?'png':'jpg'}`)}" alt="${p.name} in ${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div>`};
+const faces=()=>{if(OPIC[game]&&PEOPLE[game]){syncVer();for(const p of PEOPLE[game].list){const o=OPIC[game][p.id];if(!o||!p.x)continue;if(p.img0===undefined)p.img0=p.x.img;p.x.img=o[ver]?opic(o[ver]):p.img0}return}
+ if(game!=='vanguard'||!PEOPLE.vanguard)return;syncVer();const era=VG.includes(ver)?'g':ver==='2018 reboot'?'v':SERA[ver]||'';for(const p of PEOPLE.vanguard.list){if(!p.x)continue;if(p.img0===undefined)p.img0=p.id==='lee'?iv('images/char/lee-s2.jpg'):p.x.img;const has=era&&SFACE[era].split(' ').includes(p.id),png=era==='v'&&!['aichi','kai','misaki','kamui','ibuki'].includes(p.id);if(p.role0===undefined)p.role0=p.role;p.role=(SROLE[era]||{})[p.id]||p.role0;p.x.img=has?iv(`images/char/${p.id}-${era}.${SERA[ver]?(SPNG[ver]||'').split(' ').includes(p.id)?'png':'jpg':png?'png':era==='g'&&GJPG.includes(p.id)?'jpg':'webp'}`):p.img0}};
 function pickVer(v){
  const all={...prefs().ver};if(v)all[game]=v;else delete all[game];GS_PREFS.set({ver:all});
  for(const k in SECM)if(k.startsWith(game+'/'))delete SECM[k];
  if(VERS[game].hideEmpty&&tab==='Variants'&&v)tab=Object.keys(GAMES[game].tabs)[0];
  const m=location.hash.match(/^#\/[a-z]+\/c\/([a-z0-9-]+)$/),y=scrollY;
  const t=location.hash.match(/^#\/[a-z]+\/team\/([a-z0-9-]+)$/);
- if(m)profile(m[1]);else if(t){syncVer();teamPage(t[1])}else page(false);
+ if(m)profile(m[1]);else if(/\/c\/[a-z0-9-]+\/team\//.test(location.hash))route();else if(t){syncVer();teamPage(t[1])}else page(false);
  scrollTo(0,y)}
 /* ---- Character dex and profile pages ---- */
 let pq='',pf='';
@@ -547,7 +552,7 @@ const PGEN={
   ['Asia Circuit','2012','m:aichi,kai,misaki,kamui f:morikawa,takuto,kenji,yuri,gai,mc-miya,reiji r:ren,tetsu,asaka,christopher,lee,ali,jillian,sharlene v:leon b:kyou,nagisa,mai h:emi a:miwa,shin,kourin,rekka,suiko'],
   ['Link Joker','2013','m:aichi,misaki,kamui,naoki,shingo f:takuto,mai,miwa,morikawa,izaki,shin,mark,kenji,yuri,gai,eiji v:takuto-reversed,kai,kourin,rekka,suiko b:tetsu,asaka,kyou,nagisa,gouki,jillian,sharlene,christopher,lee h:emi a:ren,leon'],
   ['Legion Mate','2014','m:kai,misaki,kamui,naoki,miwa f:shingo,morikawa,shin,kenji,mark v:aichi,kourin,gaillard,raul,philip,rati b:tetsu,asaka,kyou,christopher h:emi a:ren,leon,takuto'],
-  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi,tsuneto,kei,karl,saya r:rin,kariya v:kanzaki,ryuzu,shouma b:aichi,misaki,morikawa,ren,kenji,nagisa o:taiyou n:kamui,ibuki,shin h:mamoru,mikuru a:jaime','Vanguard G'],
+  ['Vanguard G','2014','m:chrono,tokoha,shion f:kumi,tsuneto,kei,karl,saya r:rin,kariya,shouma v:kanzaki,ryuzu b:aichi,misaki,morikawa,ren,kenji,nagisa o:taiyou n:kamui,ibuki,shin h:mamoru,mikuru a:jaime','Vanguard G'],
   ['G: GIRS Crisis','2015','m:chrono,tokoha,shion,jaime,luna f:kumi,taiyou,tsuneto,kei,karl v:ryuzu,shouma,am b:gouki,misaki,naoki,shingo,emi,miwa,morikawa,tetsu,asaka,kyou,gaillard,rati,nagisa,izaki n:kamui,ibuki,shin h:mamoru a:leon,jillian,sharlene,ren,aichi,kai','Vanguard G'],
   ['G: Stride Gate','2016','m:chrono,tokoha,shion,taiyou,am,luna,kamui,ibuki f:kumi,tsuneto,kei,karl,jaime,saya,shin v:ryuzu,shouma,hiroki,satoru,sousuke,handa b:naoki,miwa,tetsu,asaka h:mamoru,mikuru,rive a:aichi,kai,misaki,ren','Vanguard G'],
   ['G: NEXT','2016','m:chrono,kazuma,taiyou,tokoha,shion f:saya,jaime,tsuneto,kei,karl,nome r:kariya v:kazumi,verno,noa,saori b:kanzaki,aichi,kai,misaki,naoki,shingo,emi,miwa,morikawa t:henri,rin,satoru,kumi n:kamui,shin a:ibuki,am,luna','Vanguard G'],
@@ -616,18 +621,20 @@ function prows(v){
  const M=new Map(),seen=new Set();
  for(const x of R)if(sver(x.n)===v)for(const[n,L]of x.g){if(!M.has(n))M.set(n,[]);L.forEach(id=>{if(!seen.has(id)){seen.add(id);M.get(n).push(id)}})}
 
- const more=PEOPLE[game].list.filter(p=>!seen.has(p.id)&&inVer(p)).map(p=>p.id);if(more.length)M.set('Also appears',more);
+ const keep=ver;ver=v;const more=PEOPLE[game].list.filter(p=>!seen.has(p.id)&&inVer(p)).map(p=>p.id);ver=keep;if(more.length)M.set('Also appears',more);
  return {g:[...M].filter(x=>x[1].length)}}
 function pbody(){
  const P=PEOPLE[game],pg=VERS[game]?ver:pgen,G=pg&&prows(pg);
  const groups=G?G.g.map(([n,ids])=>[n,ids.map(id=>P.list.find(p=>p.id===id)).filter(Boolean)]):PORDER.map(n=>[n,P.list.filter(p=>pgroup(game,p)===n)]).filter(x=>x[1].length);
  let buddies=[];
  if(game==='buddyfight'){buddies=buddyList(groups.flatMap(x=>x[1]));const own=new Set(buddies.map(b=>b.page).filter(Boolean));groups.forEach(g=>g[1]=g[1].filter(p=>!own.has(p)))}
- const all=groups.flatMap(x=>x[1]),roles=game==='magic'?[...new Set([...all.map(p=>p.role),...groups.filter(x=>x[0]==='Villains').map(x=>x[0])].filter(Boolean))]:groups.map(x=>x[0]);if(buddies.length)roles.push('Buddies');let ci=0;
+ const all=groups.flatMap(x=>x[1]),roles=game==='magic'?[...new Set([...all.map(p=>p.role),...groups.filter(x=>x[0]==='Villains').map(x=>x[0])].filter(Boolean))]:groups.map(x=>x[0]);if(buddies.length)roles.push('Buddies');if(rivalTeams())roles.push('Rival teams');let ci=0;
  if(pf&&!roles.includes(pf))pf='';
  proles=roles;
  return `<p class="muted pcount" id="pcount" role="status"></p>
- ${groups.map(([n,L])=>`<section class="pgroup"><h2>${n} <small>${L.length}</small></h2><div class="pgrid">${L.map(p=>`<a class="card pcard" href="#/${game}/c/${p.id}" data-r="${p.role||''}" data-g="${n}" data-n="${(p.name+' '+(p.nick||'')+' '+(p.who||'')+' '+p.sub+' '+p.team+' '+p.role+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}" ${idx(ci++)}><div class="pimg">${pthumb(p)}</div>${isFav('c:'+game+':'+p.id)?`<span class="pfav" title="Favorite" aria-label="Favorite">\u2605</span>`:''}${p.who?`<span class="tag who">${p.who}</span>`:p.role&&(!PTAG[p.role]||PTAG[p.role]===n)?`<span class="tag">${p.role}</span>`:''}<h3>${pname(p)}</h3>${p.sub?`<p class="muted">${p.sub}</p>`:''}<span class="pmore">Open profile &rsaquo;</span></a>`).join('')}</div></section>`).join('')}${buddies.length?`<section class="pgroup"><h2>Buddies <small>${buddies.length}</small></h2><div class="pgrid">${buddies.map(b=>budCard(b,ci++)).join('')}</div></section>`:''}`}
+ ${groups.map(([n,L])=>`<section class="pgroup"><h2>${n} <small>${L.length}</small></h2><div class="pgrid">${L.map(p=>`<a class="card pcard" href="#/${game}/c/${p.id}" data-r="${p.role||''}" data-g="${n}" data-n="${(p.name+' '+(p.nick||'')+' '+(p.who||'')+' '+p.sub+' '+p.team+' '+p.role+' '+p.partner.join(' ')).toLowerCase().replace(/"/g,'')}" ${idx(ci++)}><div class="pimg">${pthumb(p)}</div>${isFav('c:'+game+':'+p.id)?`<span class="pfav" title="Favorite" aria-label="Favorite">\u2605</span>`:''}${p.who?`<span class="tag who">${p.who}</span>`:p.role&&(!PTAG[p.role]||PTAG[p.role]===n)?`<span class="tag">${p.role}</span>`:''}<h3>${pname(p)}</h3>${p.sub?`<p class="muted">${p.sub}</p>`:''}<span class="pmore">Open profile &rsaquo;</span></a>`).join('')}</div></section>`).join('')}${rivalTeams()}${buddies.length?`<section class="pgroup"><h2>Buddies <small>${buddies.length}</small></h2><div class="pgrid">${buddies.map(b=>budCard(b,ci++)).join('')}</div></section>`:''}`}
+/* Rival teams are their own group, apart from single rivals. */
+const rivalTeams=()=>{const L=vcards(GAMES[game].tabs.Teams||[],'Teams').filter(c=>c.g==='Rival team'&&!(c.x&&c.x.h));return L.length?`<section class="pgroup"><h2>Rival teams <small>${L.length}</small></h2><div class="pgrid">${L.map((c,i)=>{const names=teamMembers(c,ver).map(p=>p.name);return `<a class="card pcard rteam" href="#/${game}/team/${teamSlug(c.t)}" data-r="" data-g="Rival teams" data-n="${(c.t+' '+names.join(' ')+' rival team').toLowerCase().replace(/"/g,'')}" ${idx(i)}><div class="pimg">${teamPic(c,ver)}</div><div class="pcbody"><h3>${c.t}</h3></div></a>`}).join('')}</div></section>`:''};
 /* Buddyfight: buddies get their own section on the Characters page. A buddy with its own page moves here from the other groups. */
 const budImg=n=>BIMG[n]?`<img src="${iv('images/char/'+BIMG[n]+'.webp')}" alt="" loading="lazy">`:`<img src="${iv('images/bf/'+slug(n)+'.webp')}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nopic');this.remove()">`;
 function buddyList(owners){
@@ -675,24 +682,34 @@ function profVer(p,picked){const V=VERS[game];if(!V||V.byCard)return '';
  const on=mine.some(x=>x[0]===picked)?picked:'',now=mine.find(x=>x[0]===on);
  const btn=([k,y])=>`<button type="button" class="stab" data-ver="${k}" aria-pressed="${k===on}"><b>${k||'All versions'}</b><small>${y}</small></button>`;
  return `<section class="vbar vdrop one" aria-labelledby="vbar-h"><p id="vbar-h">${p.name}'s profile</p><div class="pick many"><div class="pick-bar"><button type="button" class="pick-now" aria-expanded="false"><span>${on||'All versions'}</span><small>${now?now[1]:mine.length+' to pick from'}</small></button></div><div class="pick-list vlist" role="group" aria-labelledby="vbar-h">${btn(['','Everything together'])}${mine.map(btn).join('')}</div></div></section>`}
-function profile(id){faces();
+/* A character has three views: all versions, one season, and a team profile that shows only their time on that team. */
+const teamSeason=c=>{const T=TSEAS[c.t];return T&&ver&&T[ver]?ver:''};
+const EVIL=['kai-lj','kenji-lj','rekka-lj','sharlene-lj','jillian-lj'];
+const bestSeason=(c,p)=>{const T=TSEAS[c.t];if(!T)return '';const L=Object.keys(T).filter(k=>T[k].some(x=>x[0]===p.id));return [...L].reverse().find(k=>!EVIL.includes(p.id+'-'+(VG.includes(k)?'g':SERA[k])))||L.pop()||''};
+/* All versions of a team profile: the person as they grow through their seasons with that team, and no other time. */
+const teamGrowth=(c,p)=>{const T=TSEAS[c.t]||{},L=[];for(const k of Object.keys(T)){if(!T[k].some(x=>x[0]===p.id))continue;const src=teamLook(p,k);if(!L.some(x=>x[1]===src))L.push([k,src])}
+ return L.length<2?`<div class="pimg big"><img alt="${p.name}" src="${L.length?L[0][1]:teamLook(p,'')}"></div>`:`<div class="growth">${L.map(([n,src])=>`<figure><img src="${src}" alt="${p.name} in ${n}"><figcaption>${n}</figcaption></figure>`).join('')}</div>`};
+const teamsOf=id=>((GAMES[game].tabs||{}).Teams||[]).filter(c=>!(c.x&&c.x.h)&&teamMembers(c,'').some(p=>p.id===id));
+function profile(id,tc){faces();
  const P=PEOPLE[game],i=P.list.findIndex(p=>p.id===id),p=P.list[i],g=GAMES[game];
  if(!p){app.innerHTML=`<div class="enter"><p class="pback"><a href="#/${game}">&lsaquo; Back to ${g.short||g.name}</a></p><div class="card"><h3>Character not found</h3><p class="muted">That page doesn't exist. Pick someone from the list instead.</p></div></div>`;return}
  setAccent(g.color);syncVer();
  /* A character who is not in the picked version keeps their full page, with a note saying so. */
- const picked=ver,here=inVer(p);if(!here)ver='';
- const vnote=!picked||VERS[game].byCard||(here&&(profVer(p,picked)||/^(SEVENS|GO RUSH)/.test(picked)))?'':`<div class="vnote" role="status"><span>${here?`Showing <b>${picked}</b> only.${VERS[game].eras&&ADK[game]&&!((ADK[game]||{})[p.id]||[]).some((_,i)=>isV(adver(p.id,i),picked))?' None of their decks from it are on this site yet.':''}`:`<b>${p.name}</b> is not in ${picked}, so this page shows everything.`}</span><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
- const SS=p.seasons&&ver&&!VERS[game].byCard?p.seasons.filter(s=>(s.v?[s.v]:(VERS[game].span||{})[s.n]||[sver(s.n,p.id)]).includes(ver)&&(s.t||(s.l&&s.l.length)||!charId(p.name)||adeckFor(charId(p.name),s.n).length||sdecks(s).length)):p.seasons,VL=picked&&here?P.list.filter(inVer):P.list,vi=VL.indexOf(p),PB=vbuds(p);
+ const stored=ver;if(tc)ver=teamSeason(tc);
+ const tkeys=tc&&!ver&&TSEAS[tc.t]?Object.keys(TSEAS[tc.t]):null;
+ const picked=ver,here=tc?true:inVer(p);if(!here)ver='';
+ const vnote=tc||!picked||VERS[game].byCard||(here&&(profVer(p,picked)||/^(SEVENS|GO RUSH)/.test(picked)))?'':`<div class="vnote" role="status"><span>${here?`Showing <b>${picked}</b> only.${VERS[game].eras&&ADK[game]&&!((ADK[game]||{})[p.id]||[]).some((_,i)=>isV(adver(p.id,i),picked))?' None of their decks from it are on this site yet.':''}`:`<b>${p.name}</b> is not in ${picked}, so this page shows everything.`}</span><button type="button" class="btn" data-ver="">Show all versions</button></div>`;
+ const SS=p.seasons&&(ver||tkeys)&&!VERS[game].byCard?p.seasons.filter(s=>(s.v?[s.v]:(VERS[game].span||{})[s.n]||[sver(s.n,p.id)]).some(v=>ver?v===ver:tkeys.includes(v))&&(s.t||(s.l&&s.l.length)||!charId(p.name)||adeckFor(charId(p.name),s.n).length||sdecks(s).length)):p.seasons,VL=tc?teamMembers(tc,picked):picked&&here?P.list.filter(inVer):P.list,vi=VL.indexOf(p),PB=vbuds(p);
  const cid=charId(p.name),sk=new Set((SS||[]).filter(s=>!cid||!adeckFor(cid,s.n).length).flatMap(s=>sdecks(s)).map(d=>d.id));
  const ds=pdecks(game,p).filter(d=>!sk.has(d.id)&&((VERS[game]||{}).byCard||vdeck(d.id))),prev=VL[(vi+VL.length-1)%VL.length],next=VL[(vi+1)%VL.length];
  const owner=p.partnerOf&&P.list.find(x=>x.id===p.partnerOf);
  const rel=p.rel.map(([rid,lbl])=>[P.list.find(x=>x.id===rid),lbl]).filter(r=>r[0]&&((VERS[game]||{}).byCard||inVer(r[0])));
  setTimeout(foldProfile);
- app.innerHTML=`<div class="enter profile${ver&&!VERS[game]?.byCard?' oneseason':''}"><p class="pback"><a href="#/${game}">&lsaquo; All ${P.tab.toLowerCase()}</a></p>${profVer(p,picked)}${vnote}
- <section class="phero card">${growth(p)||`<div class="pimg big">${pthumb(p)}</div>`}<div class="ptext"><p class="eyebrow">${g.short||g.name} · ${P.tab}</p><h1>${pname(p)}</h1>${p.who?`<p class="pwho">${p.who}</p>`:''}${p.d?`<p class="lead">${p.d}${finalTurn(p)}</p>`:''}
- ${(FORMS[game+':'+id]||[]).map(([f,t])=>`<figure class="pform"><img src="images/char/${f}.webp" alt="${p.name}, ${t.toLowerCase()}"><figcaption>${t}</figcaption></figure>`).join(' ')}
+ app.innerHTML=`<div class="enter profile${ver&&!VERS[game]?.byCard?' oneseason':''}"><p class="pback"><a href="${tc?`#/${game}/team/${teamSlug(tc.t)}`:`#/${game}`}">&lsaquo; ${tc?tc.t:'All '+P.tab.toLowerCase()}</a></p>${tc?teamSeasons(tc,picked):profVer(p,picked)}${vnote}
+ <section class="phero card">${tc?(picked?`<div class="pimg big"><img alt="${p.name}" src="${teamLook(p,picked)}"></div>`:teamGrowth(tc,p)):growth(p)||`<div class="pimg big">${pthumb(p)}</div>`}<div class="ptext"><p class="eyebrow">${g.short||g.name} · ${tc?tc.t+' profile':P.tab}</p><h1>${pname(p)}</h1>${p.who?`<p class="pwho">${p.who}</p>`:''}${p.d?`<p class="lead">${p.d}${finalTurn(p)}</p>`:''}
+ ${(tc?[]:FORMS[game+':'+id]||[]).map(([f,t])=>`<figure class="pform"><img src="images/char/${f}.webp" alt="${p.name}, ${t.toLowerCase()}"><figcaption>${t}</figcaption></figure>`).join(' ')}
   <div class="chips">${[...roleChips(p),seasonSub(p),seasonTeam(p)].filter((c,i,a)=>c&&a.indexOf(c)===i).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
- <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}</div></div></section>
+ <div class="pact">${ds.length&&!p.seasons?`<button type="button" class="primary" data-deck="${ds[0].id}">View ${ds[0].name} deck &rsaquo;</button>`:''}${favBtn('c:'+game+':'+p.id,p.name)}${rel.length?`<button type="button" class="btn" data-jump="related">Friends and rivals</button>`:''}${tc?`<a class="btn" href="#/${game}/c/${p.id}">Full profile</a>`:teamsOf(p.id).map(c=>`<a class="btn" href="#/${game}/c/${p.id}/team/${teamSlug(c.t)}">${c.t} profile</a>`).join('')}</div></div></section>
  ${game==='vanguard'&&!owner&&VAVU[p.name]?avuHTML(p):PB.length||owner?`<section class="card psec"><h2>${owner?'Partner':BUDS[p.name]&&PB.length>1?'Buddies':PARTNER[game]}</h2>${owner?ptiles([{href:`#/${game}/c/${owner.id}`,img:owner.x&&owner.x.img,name:owner.name,cap:'Buddy of'}]):''}${PB.length&&game==='buddyfight'?buds(PB.map(n=>[n,Object.keys(BUDS[p.name]||{}).filter(s=>BUDS[p.name][s].includes(n)).join(', ')])):p.partner.length?ptiles(p.partner.map(n=>game==='bakugan'?bkTile(n,p):({name:n,img:game==='bakugan'?iv('images/bk/partner-'+slug(n)+'.webp'):CDIR[game]?shotSrc(game,n):'',card:!!CDIR[game]&&game!=='bakugan'}))):''}${p.deckType?`<p class="muted">Deck type: ${p.deckType}.</p>`:''}</section>`:''}
  ${aboutHTML(game,p)}
  ${SS&&SS.length?`<section class="card psec"><h2>${game==='magic'?'Story':game==='bakugan'?cap(pron(game,p.id).p)+' story':(ver?ver+' ':'')+'Deck(s)'}</h2>${game==='magic'||game==='bakugan'?'':'<p class="muted">'+(ver?'':'What changed in the deck each season.'+(game==='vanguard'?' Where the show has no set ride deck, a deck’s ride line is one card picked for each grade; in the show, the ride changes from fight to fight.':''))+'</p>'}${p.animeIntro?`<p>${p.animeIntro}</p>`:''}${seasons(BUDS[p.name]?SS.map(s=>({...s,b:BUDS[p.name][s.n]})):SS,charId(p.name))}</section>`:''}
@@ -700,9 +717,9 @@ function profile(id){faces();
  ${game==='bakugan'&&bkOf(p.id).length?`<section class="card psec"><h2>All ${pron(game,p.id).p} Bakugan</h2>${bkOf(p.id).map(([n,L])=>`${n?`<h3 class="adh">${n}</h3>`:""}<ul class="bkl">${L.map(y=>`<li>${y}</li>`).join('')}</ul>`).join('')}</section>`:''}
  ${game==='magic'&&ds.length?`<section class="card psec"><h2>${game==='magic'?'Decks that play this card':p.seasons?'More decks to try':'Decks to try'}</h2><p class="muted">${game==='magic'?'Decks on this site that run a version of this planeswalker.':'Real decks on this site in the same style. They are learning decks, not the exact decks from the show.'}</p><div class="adks">${ds.map(dbBtn).join('')}</div></section>`:''}
  ${rel.length?`<section class="card psec" id="related">${['Allies','Friends','Rivals','Rivals and enemies','Villains'].map(n=>[n,rel.filter(([r,l])=>relGroup(p,r,l)===n)]).filter(x=>x[1].length).map(([n,L])=>`<div class="prelg"><h2>${n}</h2><div class="prel">${L.map(([r,l])=>`<a href="#/${game}/c/${r.id}"><span class="pimg sm">${pthumb(r)}</span><span><b>${pname(r)}</b><small>${l}</small></span></a>`).join('')}</div></div>`).join('')}</section>`:''}
- <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}">${next.name} &rsaquo;</a></nav>
+ <nav class="pnav" aria-label="More characters"><a href="#/${game}/c/${prev.id}${tc?'/team/'+teamSlug(tc.t):''}">&lsaquo; ${prev.name}</a><a href="#/${game}/c/${next.id}${tc?'/team/'+teamSlug(tc.t):''}">${next.name} &rsaquo;</a></nav>
  </div>`;
- ver=picked;document.title=p.name+' · '+g.name+' · Game Synergy';
+ ver=tc?stored:picked;document.title=p.name+(tc?' · '+tc.t:'')+' · '+g.name+' · Game Synergy';
  loadStory(game)}
 /* ---- Section menu: every game's sections sit under the same few choices. A section not listed here falls under Learn, so nothing can go missing. ---- */
 const TGROUPS={
@@ -741,19 +758,22 @@ const teamSlug=n=>String(n).replace(/<[^>]+>/g,'').toLowerCase().replace(/[^a-z0
 const teamFaces=c=>((c.x&&c.x.mem)||[]).map(([id])=>PEOPLE[game].list.find(p=>p.id===id)).filter(p=>p&&p.x&&p.x.img);
 /* A team's picture for each season it has one, the same idea as the character pictures. */
 /* A team's picture is built from its members' own photos: that season's members and looks, or everyone on All versions. */
-const teamLook=(p,v)=>{const base=p.img0!==undefined?p.img0:p.x&&p.x.img;if(game!=='vanguard'||!v)return base;const era=VG.includes(v)?'g':SERA[v]||'';return era&&SFACE[era].split(' ').includes(p.id)?`images/char/${p.id}-${era}.${SERA[v]?(SPNG[v]||'').split(' ').includes(p.id)?'png':'jpg':'webp'}`:base};
+const TLOOK={christopher:'images/char/christopher-s2.jpg',lee:'images/char/lee-s2.jpg'};
+const GJPG=['leon']; // G series pictures saved as jpg rather than webp
+const teamLook=(p,v)=>{if(game==='vanguard'&&TLOOK[p.id])return iv(TLOOK[p.id]);const base=p.img0!==undefined?p.img0:p.x&&p.x.img;if(game!=='vanguard'||!v)return base;const era=VG.includes(v)?'g':SERA[v]||'';return era&&SFACE[era].split(' ').includes(p.id)?iv(`images/char/${p.id}-${era}.${SERA[v]?(SPNG[v]||'').split(' ').includes(p.id)?'png':'jpg':GJPG.includes(p.id)?'jpg':'webp'}`):base};
 const teamMembers=(c,v)=>{const T=TSEAS[c.t],ids=v&&T&&T[v]?T[v].map(x=>x[0]):[...new Set([...((c.x&&c.x.mem)||[]).map(x=>x[0]),...Object.values(T||{}).flat().map(x=>x[0])])];return ids.map(id=>((PEOPLE[game]||{}).list||[]).find(x=>x.id===id)).filter(p=>p&&p.x&&p.x.img)};
-const teamPic=(c,v)=>{const M=teamMembers(c,v);if(M.length<2)return c.x&&c.x.em?`<img class="tc-em" src="${iv(c.x.em)}" alt="" loading="lazy">`:'';const n=M.length,cols=n===4?2:n<=3?n:Math.ceil(n/Math.ceil(n/4));const rows=Math.ceil(n/cols),w=Math.min(100/cols,100/1.5/rows);return `<span class="tc-em tcollage"><span style="width:${cols*w}%;--cols:${cols}">${M.map(p=>`<img src="${iv(teamLook(p,v))}" alt="${p.name}" loading="lazy">`).join('')}</span></span>`};
+const teamPic=(c,v)=>{const M=teamMembers(c,v);if(M.length<2)return c.x&&c.x.em?`<img class="tc-em" src="${iv(c.x.em)}" alt="" loading="lazy">`:'';const n=M.length,cols=n===4?2:n<=3?n:Math.ceil(n/Math.ceil(n/4));const rows=Math.ceil(n/cols),w=Math.min(100/cols,100/1.5/rows);return `<span class="tc-em tcollage"><span style="width:${cols*w}%;--cols:${cols}">${M.map(p=>`<img src="${iv(teamLook(p,v||bestSeason(c,p)))}" alt="${p.name}" loading="lazy">`).join('')}</span></span>`};
 /* Who was in each Vanguard team in each season, so a team has a page per season like a character does. */
 const TSEAS=(()=>{const L=(ids,caps={})=>ids.split(' ').map(i=>[i,caps[i]||'']),all=(names,ids,caps)=>Object.fromEntries(names.split(',').map(n=>[n,L(ids,caps)])),al4={ren:'Leader',tetsu:'Team member who becomes the coach',asaka:'The team’s Assassin'},q4={aichi:'Leader',shin:'Manager'};
  return {'Team Q4':{'Season 1':L('aichi kai misaki kamui shin',{...q4,kai:'First leader'}),'Asia Circuit':L('aichi misaki kamui shin',q4),'G: GIRS Crisis':L('kai kamui misaki'),'G: NEXT':L('aichi kai kamui misaki',q4)},
   'Team Asteroid':{'Season 1':L('ren tetsu asaka kyou',{...al4,kyou:'Fourth place, until Kai wins it'}),'Asia Circuit':L('ren tetsu asaka kai',{...al4,kai:'Back in the fourth place'}),'G: GIRS Crisis':L('ren tetsu asaka kyou',{...al4,kyou:'Back on the team'})},
   'Team Caesar':all('Season 1','kenji gai yuri',{kenji:'Leader'}),
-  'Team S.I.T. Genius':all('Asia Circuit','christopher lee ali',{christopher:'Leader'}),
-  'Team Dreadnought':all('Asia Circuit','leon sharlene jillian',{leon:'Leader'}),
+  'Team S.I.T. Genius':all('Asia Circuit,Link Joker','christopher lee ali',{christopher:'Leader'}),
+  'Team Dreadnought':all('Asia Circuit,Link Joker,G: GIRS Crisis','leon sharlene jillian',{leon:'Leader'}),
   'Team TRY3':all('G,G: GIRS Crisis,G: Stride Gate','chrono tokoha shion'),
   'Team Striders':all('G: NEXT','chrono kazuma taiyou',{chrono:'Leader'}),
-  'Quatre Knights':all('Legion Mate','aichi kourin gaillard raul philip rati',{aichi:'Leader',kourin:'Second in command',raul:'Turned on the others'})}})();
+  'Quatre Knights':all('Legion Mate','gaillard raul philip rati',{raul:'Turned on the others'}),
+  'Ultra Rare':all('Season 1,Asia Circuit,Link Joker','suiko kourin rekka')}})();
 /* Who else calls "Final Turn" (Vanguard wiki list): the seasons they call it in, so a season page only says it when true. */
 const FTURN=(()=>{const S1='Season 1',S2='Asia Circuit',S3='Link Joker',S4='Legion Mate',G='G',GC='G: GIRS Crisis',A=' Also calls \'Final Turn\', the phrase Kai introduced.';
  return {ren:[[S1,S3],' Shares Kai\'s habit of calling \'Final Turn\'.'],aichi:[[S1],' Also calls \'Final Turn\', the phrase Kai introduced; in Season 1 it comes with PSYqualia.'],misaki:[[S1],A],gouki:[[S1],A],kyou:[[S1,S2],A],tetsu:[[S1,S3],A],miwa:[[S1,S3],A],morikawa:[[S1],' Also calls \'Final Turn\', the phrase Kai introduced, in the English dub.'],kiriya:[[S1],A],kenji:[[S2],A],leon:[[S2],' Also calls \'Final Turn\', the phrase Kai introduced, while PSYqualia has a hold on Leon.'],naoki:[[S3],A],gaillard:[[S4],A],raul:[[S4],A],shouma:[[G],A],jaime:[[G],A],shion:[[GC],A],tsuneto:[['G: NEXT'],A],tohya:[['overDress'],A]}})();
@@ -775,7 +795,7 @@ function teamPage(slug){
  const c=(GAMES[game].tabs.Teams||[]).find(x=>teamSlug(x.t)===slug);if(!c){location.hash='#/'+game;return}
  setAccent(GAMES[game].color);document.title=c.t+' · '+GAMES[game].name+' · Game Synergy';
  const parts=String(c.d||'').match(/[^.!?]+[.!?]+(\s|$)/g)||[c.d||''],lead=parts.slice(0,2).join('').trim(),rest=parts.slice(2).join('').trim();
- const T=TSEAS[c.t],one=ver&&T&&T[ver]?ver:'',mem=(one?T[one]:(c.x&&c.x.mem)||[]).map(([id,cap])=>{const p=PEOPLE[game].list.find(x=>x.id===id);return p&&{href:`#/${game}/c/${id}`,img:p.x&&p.x.img,name:p.name,cap}}).filter(Boolean);
+ const T=TSEAS[c.t],one=ver&&T&&T[ver]?ver:'',mem=(one?T[one]:(c.x&&c.x.mem)||[]).map(([id,cap])=>{const p=PEOPLE[game].list.find(x=>x.id===id);return p&&{href:`#/${game}/c/${id}/team/${slug}`,img:teamLook(p,one||bestSeason(c,p)),name:p.name,cap}}).filter(Boolean);
  const fold=(h,body)=>`<section class="card psec"><details class="fold"><summary><h2>${h}</h2></summary>${body}</details></section>`;
  app.innerHTML=`<div class="enter profile tprofile"><button type="button" class="btn tback">‹ All teams</button>${teamSeasons(c,ver)}${ver&&T&&!one?`<div class="vnote" role="status"><span>${c.t} is not listed in <b>${ver}</b>, so this page shows everything.</span></div>`:''}<section class="card thero">${teamPic(c,one)}<h1>${c.t}</h1>${c.g?`<span class="tag">${c.g}</span>`:''}<p>${lead}</p></section>${mem.length?`<section class="card psec"><h2>${one?one+' members':'Members'}</h2>${ptiles(mem)}</section>`:''}${rest&&!one?fold('About the team',`<p>${rest}</p>`):''}${(c.l||[]).length&&!one?fold('More about the team',`<ul class="tfacts">${c.l.map(y=>`<li>${y}</li>`).join('')}</ul>`):''}</div>`;
  app.querySelector('.tback').addEventListener('click',()=>{pendingTab='Teams';location.hash='#/'+game});
@@ -783,6 +803,8 @@ function teamPage(slug){
 function route(){
  stop();step=0;const k=location.hash.slice(2),prev=game;
  const pm=k.match(/^([a-z]+)\/c\/([a-z0-9-]+)$/);
+ const um=k.match(/^([a-z]+)\/c\/([a-z0-9-]+)\/team\/([a-z0-9-]+)$/);
+ if(um&&GAMES[um[1]]&&typeof PEOPLE!=='undefined'&&PEOPLE[um[1]]){game=um[1];tab='Teams';syncVer();const c=(GAMES[game].tabs.Teams||[]).find(x=>teamSlug(x.t)===um[3]);if(c&&PEOPLE[game].list.some(p=>p.id===um[2])){profile(um[2],c);setNav();scrollTo(0,0);return}location.hash='#/'+game+'/c/'+um[2];return}
  const dm=k.match(/^([a-z]+)\/d\/([a-z0-9-]+)$/);
  const tm=k.match(/^([a-z]+)\/team\/([a-z0-9-]+)$/);
  if(tm&&GAMES[tm[1]]&&GAMES[tm[1]].tabs.Teams){game=tm[1];tab='Teams';syncVer();teamPage(tm[2]);return}
